@@ -4,11 +4,25 @@ This document describes the architecture of Slate Workspace Pro, where every
 application lives, which files Google AI Studio can edit directly, and how to
 rebuild the compiled application frames. Read this before making UI changes.
 
+## Documentation index
+
+The complete current inventory and redesign reference are in `docs/`:
+
+- [TAB_INVENTORY.md](docs/TAB_INVENTORY.md) — all 38 navigation tabs, global controls, and hosted Shopify Control.
+- [APP_CAPABILITY_MATRIX.md](docs/APP_CAPABILITY_MATRIX.md) — capability comparison and overlap analysis.
+- [UI_ARCHITECTURE.md](docs/UI_ARCHITECTURE.md) — global layout and per-tab structure diagrams.
+- [TAB_RELATIONSHIPS.md](docs/TAB_RELATIONSHIPS.md) — shared context and potential future relationships.
+- [SOURCE_MAP.md](docs/SOURCE_MAP.md) — editable source, runtime frames, and compiled-only boundaries.
+- [AI_STUDIO_REFERENCE.md](docs/AI_STUDIO_REFERENCE.md) — consolidated redesign reference and preservation requirements.
+
+The current composition has **38 navigation tabs**: 25 original Career Engine tabs and 13 integrated Slate application tabs. `Session Log` and `Settings` are separate topbar controls. Shopify Control is hosted inside the existing `Shopify` tab and is not an additional navigation tab.
+
 ## 1. Application architecture
 
 Slate Workspace Pro is a **single-page UI composition** served by one dev server.
-There is no backend, database, or cross-app integration — all 14 applications
-are UI-only and run isolated.
+There is no backend, database, or cross-app integration — the 38 navigation
+tabs are UI-only compositions. Thirteen standalone Slate applications run in
+sandboxed frames, and Shopify Control runs inside the existing Shopify tab.
 
 ```
 E:\slate-workspace-pro\
@@ -34,15 +48,15 @@ E:\slate-workspace-pro\
 - The Career Engine shell is the outer chrome: header, left tab belt
   (`nav.ce-tabs-belt`), right panels (Target Settings, Action Desk), and a
   center workspace (`main.ce-body > section.flex-1.min-w-0`).
-- The 13 additional apps are **cross-origin-isolated iframes** injected into
+- The 13 additional apps are **same-origin sandboxed iframes** injected into
   the center workspace by `workspace-pro-tabs.js`. Each iframe keeps its own
   state; visited frames stay mounted (hidden) so switching tabs preserves
-  state.
-- `public/frames/local-only.js` is injected into every framed entry point. It
+  state. Shopify Control uses the same host inside the existing Shopify tab.
+- `public/frames/local-only.js` is injected into framed entry points. It
   blocks API calls, cross-origin fetch/XHR, WebSocket, EventSource, and
-  beacons, and replaces the Portfolio Site's external Google Maps iframe with
-  a local-unavailable panel. Do not remove it — it is what keeps the workspace
-  offline-safe.
+  beacons. The copied Portfolio Site HTML separately replaces its external
+  Google Maps iframe with a local-unavailable panel. Plain CDN script/link
+  requests can still occur in legacy HTML tools. Do not remove the guard.
 
 ## 2. Entry points and commands
 
@@ -183,8 +197,8 @@ Two tiers:
 
 | App | Editable path |
 |---|---|
-| ArduPlan | `apps/arduplan/arduplan.html` (frame serves this file directly) |
-| Slate Asset & Project Library | `apps/slate-asset-project-library/` — `index.html`, `src/*.js`, `styles/*.css` are served raw |
+| ArduPlan | `apps/arduplan/arduplan.html` — editable single-file source; the served frame is a guarded copy and must be refreshed after edits |
+| Slate Asset & Project Library | `apps/slate-asset-project-library/` — editable `index.html`, `src/*.js`, `styles/*.css`; the served frame includes guard/host adjustments |
 | Shopify Control | `apps/shopify-control/index.html` — single self-contained file; the frame copy at `public/frames/shopify-control/index.html` differs only by the injected `/frames/local-only.js` tag. After editing the source, re-copy it and re-add that tag (see §3a). |
 
 **Tier B — editable source, compiled frame (edits need a rebuild, §6):**
@@ -239,18 +253,19 @@ Then refresh the frame:
 3. Verify in the browser at `http://127.0.0.1:4310/` — open the tab, confirm
    the UI renders, switch away and back to confirm state preservation.
 
-For Tier A apps no build is needed — edit the served files directly and
-hard-refresh the frame (or restart the dev server).
+For Tier A apps, edit the source HTML/JS and then refresh the guarded frame
+copy (or restart the dev server). Do not assume the frame is byte-identical to
+source because it may contain the local-only guard or host adjustments.
 
 `dist/` and `dist-frame/` outputs are gitignored; only `public/frames/` content
 is committed.
 
 ## 7. Rules for redesign work in AI Studio
 
-1. **Preserve functionality**: keep every tab id/label in
-   `workspace-pro-tabs.js` and `application-tabs.json` unless explicitly asked
-   to change; keep `local-only.js` injected; keep iframes persistent (do not
-   convert to reload-per-click).
+1. **Preserve functionality**: preserve all 38 navigation labels and the
+   hosted Shopify relationship unless explicitly asked to change them; keep
+   `local-only.js` injected; keep iframes persistent (do not convert to
+   reload-per-click). See `docs/TAB_INVENTORY.md`.
 2. **Stay inside the center workspace**: new UI must render inside
    `#workspace-pro-application-host`; do not add elements that overflow the
    viewport or the `main.ce-body` section.
@@ -259,9 +274,11 @@ is committed.
 4. **Respect the frozen shell**: the compiled shell bundle is not editable
    source — do not paste minified code into prompts expecting a rebuild; there
    is none.
-5. **Keep demo data fictional**: profile/demo content was sanitized for upload
-   (demo persona "Alex Morgan", `example.com` contacts). Do not reintroduce
-   real names, emails, phone numbers, or personal documents.
+5. **Protect private data**: do not include credentials, private user data,
+   private databases, or personal documents in prompts or uploaded source.
+   The separate operator disposition for legacy application data is recorded
+   in `audit/phase-2-live-privacy-disposition.json`; it does not authorize
+   unrelated personal content or new service connections.
 6. **Verify before committing**: run `npm run lint` and `npm run build` in
    `apps/career-engine`, and spot-check at least the edited tab plus one
    unaffected tab for regressions.
