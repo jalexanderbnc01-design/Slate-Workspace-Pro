@@ -1,15 +1,17 @@
 {
   "name": "slate-workspace-pro",
-  "version": "0.1.0",
   "private": true,
-  "description": "Independent Slate Workspace Pro application workspace",
+  "version": "0.1.0",
+  "description": "Integrated career workspace featuring Career Profile, Job Tracker & Analyzer, AI Resume Builder, and Cover Letter Maker with live multi-page preview and editable DOCX/PDF export.",
+  "type": "module",
+  "workspaces": [
+    "apps/career-engine"
+  ],
   "scripts": {
-    "dev": "npm --prefix apps/career-engine run dev",
-    "dev:career-engine": "npm --prefix apps/career-engine run dev",
-    "build": "npm --prefix apps/career-engine run build",
-    "build:career-engine": "npm --prefix apps/career-engine run build",
-    "start": "npm --prefix apps/career-engine run start",
-    "lint": "npm --prefix apps/career-engine run lint"
+    "dev": "npm run dev --workspace=apps/career-engine",
+    "build": "npm run build --workspace=apps/career-engine",
+    "start": "npm run start --workspace=apps/career-engine",
+    "lint": "npm run lint --workspace=apps/career-engine"
   },
   "engines": {
     "node": ">=20"

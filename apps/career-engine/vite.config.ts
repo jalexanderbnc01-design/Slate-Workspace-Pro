@@ -44,8 +44,12 @@ export default defineConfig(() => {
       dedupe: ['react', 'react-dom', 'motion', 'lucide-react'],
     },
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true as const,
       // Keep HMR independent from the original Slate/AI Studio development server.
       hmr: process.env.DISABLE_HMR === 'true' ? false : { port: 24679 },
+      ws: process.env.DISABLE_HMR === 'true' ? false as const : undefined,
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

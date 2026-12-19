@@ -22,7 +22,7 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = Number(process.env.PORT) || 4310;
+const PORT = Number(process.env.PORT) || 3000;
 const MODEL_NAME = 'gemini-4-hydrogen';
 
 function getAiClient(): GoogleGenAI {
@@ -691,7 +691,12 @@ If targetScope is "full_letter", return all paragraphs revised in updatedParagra
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      root: __dirname,
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        ...(process.env.DISABLE_HMR === 'true' ? { hmr: false, ws: false } : {}),
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
