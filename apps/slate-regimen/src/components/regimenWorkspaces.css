@@ -1,0 +1,94 @@
+/* Regimen workspace layout primitives (shared by the rebuilt workspaces).
+   Dark tokens only. Real data is supplied by the components; these classes only compose it. */
+
+.wsPage { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; background: #111312; color: #e8ebe8; font-size: 12px; }
+.wsToolbar { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px; border-bottom: 1px solid #2a302c; background: #141715; flex-wrap: wrap; }
+.wsTitle { min-width: 0; }
+.wsEyebrow { font-size: 10px; letter-spacing: .12em; color: #7d877d; text-transform: uppercase; }
+.wsTitle h1 { margin: 2px 0 0; font-size: 17px; font-weight: 650; color: #f1f3f0; letter-spacing: 0; }
+.wsSpacer { flex: 1; }
+.wsSegment { display: inline-flex; border: 1px solid #2d3430; border-radius: 8px; overflow: hidden; }
+.wsSegment button { background: transparent; color: #9aa398; border: 0; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+.wsSegment button + button { border-left: 1px solid #2d3430; }
+.wsSegment button[aria-pressed="true"], .wsSegment button.active { background: #26302a; color: #f1f3f0; }
+.wsInput, .wsSelect, .wsTextarea { background: #0d0f0e; border: 1px solid #2d3430; color: #e8ebe8; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; min-width: 0; }
+.wsTextarea { width: 100%; min-height: 64px; resize: vertical; box-sizing: border-box; }
+.wsButton { background: #1d231f; color: #dfe5dc; border: 1px solid #323b35; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.wsButton:disabled { opacity: .45; cursor: default; }
+.wsButton.primary { background: #8c9a7e; color: #101410; border-color: #8c9a7e; font-weight: 600; }
+.wsButton.ghost { background: transparent; border-color: transparent; color: #9aa398; }
+
+.wsBody { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(240px, 300px); flex: 1; min-height: 0; }
+.wsBody.two { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); }
+.wsBody.three-wide { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) minmax(260px, 340px); }
+.wsBody.inspectorRight { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }
+.wsPanel { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; background: #151816; border-right: 1px solid #2a302c; }
+.wsPanel:last-child { border-right: 0; }
+.wsPanelHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 8px 12px; border-bottom: 1px solid #2a302c; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #8c968b; flex-shrink: 0; }
+.wsPanelHead b { color: #e8ebe8; font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 12px; }
+.wsPanelBody { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px; }
+.wsPanelBody.flush { padding: 0; }
+.wsPanel details { border-bottom: 1px solid #2a302c; }
+.wsPanel details > summary { cursor: pointer; list-style: none; padding: 8px 12px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #8c968b; display: flex; justify-content: space-between; }
+.wsPanel details > summary::-webkit-details-marker { display: none; }
+.wsPanel details > summary::after { content: "▸"; color: #6f786f; }
+.wsPanel details[open] > summary::after { content: "▾"; }
+.wsPanel details > div { padding: 4px 12px 12px; }
+
+.wsRowList { display: flex; flex-direction: column; }
+.wsRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 34px; padding: 6px 12px; border-bottom: 1px solid #1f2522; background: transparent; color: inherit; text-align: left; border-left: 0; border-right: 0; border-top: 0; font: inherit; width: 100%; cursor: pointer; }
+.wsRow:hover { background: #1a201c; }
+.wsRow.active { background: #1f2a22; box-shadow: inset 2px 0 0 #8c9a7e; }
+.wsRow span.wsMuted, .wsMuted { color: #7d877d; font-size: 11px; }
+.wsRowTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e8ebe8; }
+
+.wsTable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.wsTable th { position: sticky; top: 0; background: #141715; color: #7d877d; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; text-align: left; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #2a302c; }
+.wsTable td { padding: 7px 10px; border-bottom: 1px solid #1f2522; color: #d9ded7; vertical-align: middle; }
+.wsTable tr.active td { background: #1f2a22; }
+.wsTable tr:hover td { background: #171c19; }
+.wsTable td.num, .wsTable th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.wsStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; background: #2a302c; border-bottom: 1px solid #2a302c; }
+.wsStat { background: #151816; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wsStat b { font-size: 20px; font-weight: 650; color: #f1f3f0; font-variant-numeric: tabular-nums; }
+.wsStat span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #7d877d; }
+
+.wsBar { height: 6px; background: #232925; border-radius: 4px; overflow: hidden; }
+.wsBar > i { display: block; height: 100%; background: #8c9a7e; border-radius: 4px; }
+.wsBar > i.warn { background: #c49a5a; }
+.wsBar > i.over { background: #c4675a; }
+
+.wsState { padding: 18px 12px; color: #7d877d; font-size: 12px; line-height: 1.5; }
+.wsState strong { display: block; color: #cfd6cc; font-weight: 600; margin-bottom: 4px; }
+.wsStatus { padding: 8px 12px; margin: 8px 12px 0; border: 1px solid #3a4a3c; background: #1a221c; border-radius: 8px; color: #c8d3c4; font-size: 12px; }
+.wsStatus.error { border-color: #6b3b35; background: #241816; color: #e2b4ac; }
+
+.wsKV { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; font-size: 12px; }
+.wsKV dt { color: #7d877d; }
+.wsKV dd { margin: 0; color: #e8ebe8; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+
+.wsChips { display: flex; gap: 6px; flex-wrap: wrap; }
+.wsChip { font-size: 11px; color: #b9c3b5; border: 1px solid #2d3430; border-radius: 999px; padding: 2px 8px; }
+
+/* Responsive: stack panels below 1100px so no panel is clipped. */
+@media (max-width: 1100px) {
+  .wsBody, .wsBody.two, .wsBody.three-wide, .wsBody.inspectorRight { grid-template-columns: minmax(0, 1fr); }
+  .wsPanel { border-right: 0; border-bottom: 1px solid #2a302c; max-height: 420px; }
+}
+
+/* Check-in dialog: dark assessment surface (legacy Tailwind light classes overridden). */
+.checkInModal { background: #171a18 !important; border-color: #2d3430 !important; color: #e8ebe8 !important; }
+.checkInModal [class*="bg-[#F9F7F2]"], .checkInModal [class*="bg-[#EFEDE6]"], .checkInModal [class*="bg-white"], .checkInModal [class*="bg-[#FAF3E8]"] { background-color: #1d231f !important; border-color: #2d3430 !important; }
+.checkInModal [class*="bg-[#EBF2EC]"] { background-color: #16241b !important; }
+.checkInModal [class*="text-[#2D332A]"], .checkInModal [class*="text-[#525B4E]"], .checkInModal [class*="text-[#626B5D]"] { color: #e8ebe8 !important; }
+.checkInModal [class*="text-[#7D8678]"], .checkInModal [class*="text-[#8C9A7E]"] { color: #9aa398 !important; }
+.checkInModal [class*="border-[#D8D4C8]"], .checkInModal [class*="border-[#E2DFD5]"] { border-color: #2d3430 !important; }
+.checkInModal [class*="bg-[#2D332A]"] { background-color: #8c9a7e !important; color: #101410 !important; }
+.checkInModal [class*="bg-[#E2DFD5]"] { background-color: #2a302c !important; }
+.checkInModal [class*="bg-[#8C9A7E]"] { background-color: #8c9a7e !important; }
+
+/* Dark form and surface overrides for embedded editors (for example TaskRecordEditor) inside dark workspaces. */
+.regimenDarkForm [class*="bg-white"], .regimenDarkForm [class*="bg-[#FBFAF6]"], .regimenDarkForm [class*="bg-[#FCFBF8]"], .regimenDarkForm [class*="bg-[#F9F7F2]"], .regimenDarkForm [class*="bg-[#F4F2EB]"], .regimenDarkForm [class*="bg-[#FAF9F5]"] { background-color: #171a18 !important; }
+.regimenDarkForm [class*="text-[#2D332A]"], .regimenDarkForm [class*="text-[#30372D]"], .regimenDarkForm [class*="text-[#3E463A]"], .regimenDarkForm [class*="text-[#4C5546]"] { color: #e8ebe8 !important; }
+.regimenDarkForm [class*="border-[#"] { border-color: #2d3430 !important; }

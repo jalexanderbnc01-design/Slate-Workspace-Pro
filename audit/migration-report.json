@@ -1,0 +1,223 @@
+{
+  "phase": "0G",
+  "destination": "E:/slate-workspace-pro",
+  "generated_utc": "2026-12-19T15:07:44.251497+00:00",
+  "total_files_copied": 659,
+  "total_files_excluded": 962,
+  "source_hashes_verified": 1621,
+  "destination_hashes_verified": 659,
+  "destination_secret_findings": 0,
+  "errors": [],
+  "applications": [
+    {
+      "application": "Career Engine",
+      "source": "E:/slate/Career-Engine-doc",
+      "destination": "E:/slate-workspace-pro/apps/career-engine",
+      "files_copied": 70,
+      "files_excluded": 7,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=package.json; lockfiles=2; declared dependencies=13; missing imported dependencies=2",
+      "status": "PARTIAL",
+      "missing_dependencies": [
+        {
+          "path": "firebase-applet-config.json",
+          "referenced_by": [
+            "src/firebase.ts"
+          ],
+          "reason": "credential configuration excluded; operator must supply approved configuration"
+        },
+        {
+          "path": "src/data/defaultData.ts",
+          "referenced_by": [
+            "src/store/CareerContext.tsx"
+          ],
+          "reason": "imported data excluded pending privacy review"
+        }
+      ]
+    },
+    {
+      "application": "Slate Workspace",
+      "source": "E:/slate/slate/apps/slate-workspace",
+      "destination": "E:/slate-workspace-pro/apps/slate-workspace",
+      "files_copied": 76,
+      "files_excluded": 17,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=package.json; lockfiles=2; declared dependencies=14",
+      "status": "PARTIAL",
+      "missing_dependencies": []
+    },
+    {
+      "application": "Slate Notes",
+      "source": "E:/slate/slate/apps/slate-notes",
+      "destination": "E:/slate-workspace-pro/apps/slate-notes",
+      "files_copied": 72,
+      "files_excluded": 668,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=package.json; lockfiles=1; declared dependencies=13; missing imported dependencies=1",
+      "status": "PARTIAL",
+      "missing_dependencies": [
+        {
+          "path": "stylo_local.json",
+          "referenced_by": [
+            "src/db/localDb.ts"
+          ],
+          "reason": "local content database excluded pending privacy review"
+        }
+      ]
+    },
+    {
+      "application": "Slate Regimen",
+      "source": "E:/slate/slate/apps/habit-tracker",
+      "destination": "E:/slate-workspace-pro/apps/slate-regimen",
+      "files_copied": 189,
+      "files_excluded": 223,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=package.json; lockfiles=2; declared dependencies=15",
+      "status": "PASS",
+      "missing_dependencies": []
+    },
+    {
+      "application": "Smart Sheets",
+      "source": "E:/slate/slate/ui/shell/src/ui/windows/smart-sheets/gemini-runtime",
+      "destination": "E:/slate-workspace-pro/apps/smart-sheets",
+      "files_copied": 22,
+      "files_excluded": 0,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=package.json; lockfiles=1; declared dependencies=13",
+      "status": "PASS",
+      "missing_dependencies": []
+    },
+    {
+      "application": "Human Core",
+      "source": "E:/slate/slate/apps/human-core",
+      "destination": "E:/slate-workspace-pro/apps/human-core",
+      "files_copied": 31,
+      "files_excluded": 7,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=package.json; lockfiles=1; declared dependencies=10; missing imported dependencies=1",
+      "status": "PARTIAL",
+      "missing_dependencies": [
+        {
+          "path": "src/data/mockData.ts",
+          "referenced_by": [
+            "src/App.tsx"
+          ],
+          "reason": "imported data excluded pending privacy review"
+        }
+      ]
+    },
+    {
+      "application": "LEXSTRATUM",
+      "source": "E:/slate/external-apps/LEXSTRATUM",
+      "destination": "E:/slate-workspace-pro/apps/lexstratum",
+      "files_copied": 41,
+      "files_excluded": 28,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=package.json; lockfiles=1; declared dependencies=11; missing imported dependencies=3",
+      "status": "PARTIAL",
+      "missing_dependencies": [
+        {
+          "path": "src/data/seedPortfolio.ts",
+          "referenced_by": [
+            "src/store/caseDatabase.ts"
+          ],
+          "reason": "imported seed database excluded pending privacy review"
+        },
+        {
+          "path": "src/data/seedExtensions.ts",
+          "referenced_by": [
+            "src/data/seedPortfolio.ts",
+            "src/modules/PracticeAreaWorkspaceModule.tsx"
+          ],
+          "reason": "imported seed data excluded pending privacy review"
+        },
+        {
+          "path": "lexstratum_knowledge.db",
+          "referenced_by": [
+            "server/legalDb.ts"
+          ],
+          "reason": "private database excluded; a new empty database would be required"
+        }
+      ]
+    },
+    {
+      "application": "Slate Calendar",
+      "source": "E:/slate/slate/apps/calendar",
+      "destination": "E:/slate-workspace-pro/apps/slate-calendar",
+      "files_copied": 40,
+      "files_excluded": 5,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=package.json; lockfiles=1; declared dependencies=10",
+      "status": "PASS",
+      "missing_dependencies": []
+    },
+    {
+      "application": "ArduPlan",
+      "source": "E:/slate/slate/ui/shell/smart-sheets-gemini/arduplan.html",
+      "destination": "E:/slate-workspace-pro/apps/arduplan",
+      "files_copied": 1,
+      "files_excluded": 0,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=none; lockfiles=0; declared dependencies=0",
+      "status": "PASS",
+      "missing_dependencies": []
+    },
+    {
+      "application": "Slate Asset & Project Library",
+      "source": "E:/slate/slate/apps/slate-asset-project-library",
+      "destination": "E:/slate-workspace-pro/apps/slate-asset-project-library",
+      "files_copied": 22,
+      "files_excluded": 0,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=none; lockfiles=0; declared dependencies=0",
+      "status": "PASS",
+      "missing_dependencies": []
+    },
+    {
+      "application": "Slate Universal Preview",
+      "source": "E:/slate/external-apps/SLATE-UNIVERSAL-PREVIEW",
+      "destination": "E:/slate-workspace-pro/apps/universal-preview",
+      "files_copied": 95,
+      "files_excluded": 7,
+      "hash_verification": "PASS",
+      "dependencies": "package.json=package.json; lockfiles=2; declared dependencies=18",
+      "status": "PASS",
+      "missing_dependencies": []
+    }
+  ],
+  "conditional_applications": [
+    {
+      "application": "Slate OS",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os",
+      "destination": "E:/slate-workspace-pro/apps/slate-os",
+      "files_copied": 0,
+      "files_excluded": "not in approved copy manifest",
+      "hash_verification": "NOT APPLICABLE",
+      "dependencies": "source tree present; privacy and generated-artifact review required before any copy",
+      "status": "BLOCKED",
+      "placeholder": true
+    },
+    {
+      "application": "Persona Messaging",
+      "source": "E:/slate/slate/apps/signal",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging",
+      "files_copied": 0,
+      "files_excluded": "not in approved copy manifest",
+      "hash_verification": "NOT APPLICABLE",
+      "dependencies": "source tree present; privacy and generated-artifact review required before any copy",
+      "status": "BLOCKED",
+      "placeholder": true
+    },
+    {
+      "application": "VPN Client Dashboard",
+      "source": "E:/slate/vpn-client-dashboard",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard",
+      "files_copied": 0,
+      "files_excluded": "not in approved copy manifest",
+      "hash_verification": "NOT APPLICABLE",
+      "dependencies": "VPN candidate contains only index.html and hashed runtime assets; editable source not established",
+      "status": "BLOCKED",
+      "placeholder": true
+    }
+  ]
+}

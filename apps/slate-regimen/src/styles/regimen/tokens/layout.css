@@ -1,0 +1,36 @@
+/* Regimen V2 — Layout Tokens
+ * Shell dimensions: topbar, sidebar, inspector, context-bar.
+ * Source: Figma reference .app, .topbar, aside geometry.
+ */
+
+:root {
+  /* ── Shell Chrome ─────────────────────────────────────────────────── */
+  --regimen-layout-topbar:      64px;   /* Figma ref .topbar height */
+  --regimen-layout-context-bar: 52px;   /* secondary nav/tab bar */
+  --regimen-layout-statusbar:   37px;   /* bottom status row */
+
+  /* ── Navigation Rail ──────────────────────────────────────────────── */
+  --regimen-layout-sidebar:     218px;  /* Figma ref .app --sidebar */
+  --regimen-layout-inspector:   304px;  /* Figma ref .app --inspect */
+
+  /* Shell variant (wider sidebar for SG shell) */
+  --regimen-layout-sidebar-shell:    244px;  /* sg-shell --sidebar */
+  --regimen-layout-inspector-shell:  292px;  /* sg-shell --inspect */
+
+  /* Responsive breakpoints */
+  --regimen-layout-sidebar-compact:  190px;
+  --regimen-layout-sidebar-narrow:   180px;
+
+  /* ── Content Widths ───────────────────────────────────────────────── */
+  --regimen-layout-content-xs:   640px;
+  --regimen-layout-content-sm:   768px;
+  --regimen-layout-content-md:   1024px;
+  --regimen-layout-content-lg:   1280px;
+  --regimen-layout-content-xl:   1320px;
+  --regimen-layout-content-2xl:  1500px;
+
+  /* ── Grid ─────────────────────────────────────────────────────────── */
+  --regimen-layout-gap-grid:     var(--regimen-space-4);  /* 16px */
+  --regimen-layout-gap-column:   var(--regimen-space-5);  /* 20px */
+  --regimen-layout-gap-row:      var(--regimen-space-4);  /* 16px */
+}

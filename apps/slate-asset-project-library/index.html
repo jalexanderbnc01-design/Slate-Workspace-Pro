@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asset Vault — Lifecycle &amp; Portfolio Intelligence</title>
+  <meta name="description" content="Local-first asset lifecycle management, project tracking, relationship graphing, and portfolio intelligence workspace.">
+  <meta property="og:title" content="Asset Vault — Lifecycle &amp; Portfolio Intelligence">
+  <meta property="og:description" content="Local-first asset lifecycle management, project tracking, relationship graphing, and portfolio intelligence workspace.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/vault.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-mark">
+      <div class="brand-badge" aria-hidden="true">▲</div>
+      <strong class="brand">Asset Vault</strong>
+    </div>
+    <span class="header-meta">V14 · Asset Operations &amp; Portfolio Intelligence</span>
+    <span class="spacer"></span>
+    <button id="cmdPaletteBtn" title="Command Palette (Ctrl/Cmd + K)"><span class="mono">⌘K</span> Search &amp; Commands</button>
+    <button id="themeToggleBtn" title="Toggle light/dark theme">☀ Light</button>
+    <button id="newAssetHeaderBtn" class="primary">＋ New Asset</button>
+    <span id="saveState" class="header-meta save-indicator">Opening database…</span>
+  </header>
+
+  <nav id="mainNav" class="main-nav" aria-label="Primary sections"></nav>
+  <div id="workspaceTabs" class="workspace-tabs hidden" aria-label="Open workspace tabs"></div>
+
+  <main class="app-shell">
+    <aside id="leftNav" class="left-nav" aria-label="Workspace navigation"></aside>
+    <div id="leftResizer" class="resizer" role="separator" aria-orientation="vertical" title="Resize navigation panel"></div>
+    <section class="center-pane">
+      <div id="viewHeading"></div>
+      <div id="content"></div>
+    </section>
+    <div id="rightResizer" class="resizer" role="separator" aria-orientation="vertical" title="Resize inspector panel"></div>
+    <aside id="rightInspector" class="right-inspector" aria-label="Inspector"></aside>
+  </main>
+
+  <footer class="app-footer">
+    <span id="foot">V14 • INITIALIZING</span>
+    <span>Local-First IndexedDB • Alt+1..9 Tabs • Ctrl+Z Undo • ◫ Dock Split • ⌘K</span>
+  </footer>
+
+  <div id="toastBar" class="toast-bar hidden" role="status" aria-live="polite"></div>
+  <div id="quickPreviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+  <div id="commandPaletteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card cmd-card">
+      <input id="cmdPaletteInput" placeholder="Jump to asset, project, view, or command… (Esc to close)">
+      <div id="cmdPaletteResults" class="cmd-results"></div>
+    </div>
+  </div>
+  <div id="contextMenu" class="context-menu hidden" role="menu"></div>
+
+  <!-- V14 Drag & Drop Overlay and Modals -->
+  <div id="globalDropOverlay" class="global-drop-overlay hidden" aria-hidden="true">
+    <div class="global-drop-content">
+      <div class="drop-icon">📥</div>
+      <h3>Drop files or folders anywhere to import into Asset Vault</h3>
+      <p>Supports bulk registration, local file storage, and persistent URI references</p>
+    </div>
+  </div>
+  <div id="importReviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="importReviewTitle"></div>
+  <div id="relationshipModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="relationshipModalTitle"></div>
+
+  <input id="import" type="file" accept="application/json" hidden>
+  <input id="csvImportInput" type="file" accept=".csv,text/csv" hidden>
+  <input id="folderScanInput" type="file" webkitdirectory multiple hidden>
+  <input id="archiveScanInput" type="file" accept=".zip,application/zip" multiple hidden>
+
+  <!-- V12 host & regression compatibility hooks backed by V14 modular runtime -->
+  <script>
+    function openCompatVaultDB(){return indexedDB.open('SlateAssetVault',1);}
+    function validate12(d){return window.validate12?window.validate12(d):d;}
+    function exportData(){if(window.exportData)return window.exportData();}
+    function boot12(){if(window.boot12)return window.boot12();}
+  </script>
+  <script type="module" src="./src/app.js"></script>
+  <script src="./slate-host-adapter.js"></script>
+</body>
+</html>

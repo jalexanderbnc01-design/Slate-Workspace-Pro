@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:4311/",
+  "title": "Slate Workspace Pro — Career Engine",
+  "modules": [
+    {
+      "label": "Profile",
+      "present": true
+    },
+    {
+      "label": "Jobs",
+      "present": true
+    },
+    {
+      "label": "Resumes",
+      "present": true
+    },
+    {
+      "label": "Cover Letters",
+      "present": true
+    },
+    {
+      "label": "Review",
+      "present": true
+    },
+    {
+      "label": "Documents",
+      "present": true
+    }
+  ],
+  "unavailable": true,
+  "workspaceRequests": [],
+  "pageErrors": [],
+  "health": {
+    "ok": true,
+    "aiConfigured": false
+  },
+  "pass": true
+}

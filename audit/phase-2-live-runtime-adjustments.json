@@ -1,0 +1,13 @@
+{
+  "root": "E:\\slate-workspace-pro\\apps\\career-engine\\public\\apps\\career-engine",
+  "adjustments": [
+    {
+      "path": "portfolio-site\\index.html",
+      "change": "Replaced external Google Maps iframe with local unavailable status"
+    },
+    {
+      "path": "data-matrix.html",
+      "change": "Corrected local WASM path and disabled CDN fallback"
+    }
+  ]
+}

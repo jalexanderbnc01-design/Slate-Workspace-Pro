@@ -1,0 +1,132 @@
+/* ── Tooltip ──────────────────────────────────────────────────────────── */
+.regimen-ui-tooltip-wrap { position: relative; display: inline-flex; }
+.regimen-ui-tooltip {
+  position: absolute;
+  z-index: 100;
+  background: var(--regimen-color-nav-bg);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  border-radius: var(--regimen-radius-sm);
+  box-shadow: var(--regimen-shadow-md);
+  color: var(--regimen-color-text);
+  font-size: var(--regimen-text-xs);
+  padding: var(--regimen-space-1) var(--regimen-space-2);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: regimen-tooltip-in var(--regimen-duration-fast) var(--regimen-ease-enter);
+}
+@keyframes regimen-tooltip-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+.regimen-ui-tooltip--top    { bottom: calc(100% + var(--regimen-space-2)); left: 50%; transform: translateX(-50%); }
+.regimen-ui-tooltip--bottom { top: calc(100% + var(--regimen-space-2)); left: 50%; transform: translateX(-50%); }
+.regimen-ui-tooltip--left   { right: calc(100% + var(--regimen-space-2)); top: 50%; transform: translateY(-50%); }
+.regimen-ui-tooltip--right  { left: calc(100% + var(--regimen-space-2)); top: 50%; transform: translateY(-50%); }
+
+/* ── Dropdown / ContextMenu ──────────────────────────────────────────── */
+.regimen-ui-dropdown { position: relative; display: inline-flex; }
+.regimen-ui-dropdown__menu {
+  position: absolute;
+  top: calc(100% + var(--regimen-space-1));
+  min-width: 160px;
+  background: var(--regimen-color-nav-bg);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  border-radius: var(--regimen-radius-sm);
+  box-shadow: var(--regimen-shadow-md);
+  z-index: 50;
+  padding: var(--regimen-space-1) 0;
+  animation: regimen-tooltip-in var(--regimen-duration-fast) var(--regimen-ease-enter);
+}
+.regimen-ui-dropdown__menu--start { left: 0; }
+.regimen-ui-dropdown__menu--end { right: 0; }
+.regimen-ui-dropdown__item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--regimen-space-2);
+  padding: var(--regimen-space-2) var(--regimen-space-3);
+  font-size: var(--regimen-text-sm);
+  color: var(--regimen-color-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--regimen-font-sans);
+  transition: background var(--regimen-duration-fast);
+}
+.regimen-ui-dropdown__item:hover { background: var(--regimen-color-hover); }
+.regimen-ui-dropdown__item:disabled { opacity: 0.4; cursor: not-allowed; }
+.regimen-ui-dropdown__item--checked { color: var(--regimen-color-accent); }
+.regimen-ui-dropdown__item-icon { color: var(--regimen-color-text-muted); flex-shrink: 0; }
+.regimen-ui-dropdown__item-label { flex: 1; }
+.regimen-ui-dropdown__check { flex-shrink: 0; }
+.regimen-ui-dropdown__sep { height: 1px; background: var(--regimen-color-border); margin: var(--regimen-space-1) 0; }
+
+/* ── ContextMenu ──────────────────────────────────────────────────────── */
+.regimen-ui-ctx-wrap { display: contents; }
+.regimen-ui-ctx-menu {
+  min-width: 160px;
+  background: var(--regimen-color-nav-bg);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  border-radius: var(--regimen-radius-sm);
+  box-shadow: var(--regimen-shadow-lg);
+  z-index: 999;
+  padding: var(--regimen-space-1) 0;
+  animation: regimen-tooltip-in var(--regimen-duration-fast) var(--regimen-ease-enter);
+}
+
+/* ── Popover ──────────────────────────────────────────────────────────── */
+.regimen-ui-popover-wrap { position: relative; display: inline-flex; }
+.regimen-ui-popover {
+  position: absolute;
+  min-width: 200px;
+  background: var(--regimen-color-nav-bg);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  border-radius: var(--regimen-radius-md);
+  box-shadow: var(--regimen-shadow-lg);
+  z-index: 50;
+  animation: regimen-tooltip-in var(--regimen-duration-fast) var(--regimen-ease-enter);
+}
+.regimen-ui-popover--top    { bottom: calc(100% + var(--regimen-space-2)); left: 0; }
+.regimen-ui-popover--bottom { top: calc(100% + var(--regimen-space-2)); left: 0; }
+.regimen-ui-popover--left   { right: calc(100% + var(--regimen-space-2)); top: 0; }
+.regimen-ui-popover--right  { left: calc(100% + var(--regimen-space-2)); top: 0; }
+.regimen-ui-popover__header { display: flex; align-items: center; justify-content: space-between; padding: var(--regimen-space-3); border-bottom: var(--regimen-border-width-1) solid var(--regimen-color-border); }
+.regimen-ui-popover__title { font-size: var(--regimen-text-sm); font-weight: var(--regimen-weight-medium); color: var(--regimen-color-text); }
+.regimen-ui-popover__close { background: none; border: none; cursor: pointer; color: var(--regimen-color-text-muted); display: flex; align-items: center; padding: 2px; border-radius: var(--regimen-radius-xs); }
+.regimen-ui-popover__close:hover { color: var(--regimen-color-text); }
+.regimen-ui-popover__body { padding: var(--regimen-space-3); font-size: var(--regimen-text-sm); color: var(--regimen-color-text); }
+
+/* ── Dialog ───────────────────────────────────────────────────────────── */
+.regimen-ui-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+  animation: regimen-backdrop-in var(--regimen-duration-panel) var(--regimen-ease-enter);
+}
+@keyframes regimen-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+.regimen-ui-dialog {
+  background: var(--regimen-color-bg);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  border-radius: var(--regimen-radius-lg);
+  box-shadow: var(--regimen-shadow-2xl);
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  animation: regimen-dialog-in var(--regimen-duration-panel) var(--regimen-ease-enter);
+  position: relative;
+}
+@keyframes regimen-dialog-in { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: none; } }
+.regimen-ui-dialog--sm { width: 380px; }
+.regimen-ui-dialog--md { width: 520px; }
+.regimen-ui-dialog--lg { width: 720px; }
+.regimen-ui-dialog--xl { width: 960px; }
+.regimen-ui-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--regimen-space-4); padding: var(--regimen-space-5) var(--regimen-space-6); border-bottom: var(--regimen-border-width-1) solid var(--regimen-color-border); }
+.regimen-ui-dialog__title { font-size: var(--regimen-text-md); font-weight: var(--regimen-weight-semibold); color: var(--regimen-color-text); }
+.regimen-ui-dialog__desc { font-size: var(--regimen-text-sm); color: var(--regimen-color-text-muted); margin-top: var(--regimen-space-1); }
+.regimen-ui-dialog__close { flex-shrink: 0; display: flex; align-items: center; color: var(--regimen-color-text-muted); background: none; border: none; cursor: pointer; padding: var(--regimen-space-1); border-radius: var(--regimen-radius-xs); }
+.regimen-ui-dialog__close:hover { color: var(--regimen-color-text); background: var(--regimen-color-hover); }
+.regimen-ui-dialog__body { flex: 1; overflow-y: auto; padding: var(--regimen-space-6); }
+.regimen-ui-dialog__footer { padding: var(--regimen-space-4) var(--regimen-space-6); border-top: var(--regimen-border-width-1) solid var(--regimen-color-border); display: flex; gap: var(--regimen-space-3); justify-content: flex-end; }

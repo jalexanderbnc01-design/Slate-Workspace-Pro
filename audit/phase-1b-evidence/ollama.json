@@ -1,0 +1,8 @@
+{
+  "provider": "ollama",
+  "endpoint": "http://127.0.0.1:11434",
+  "model": "gpt-oss:20b",
+  "httpStatus": 200,
+  "responsePresent": true,
+  "done": true
+}

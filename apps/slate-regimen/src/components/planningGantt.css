@@ -1,0 +1,471 @@
+/* Planning Gantt — synchronized activity table and canvas.
+   One scroll container and one grid template keep rows aligned across both columns. */
+
+.plannerGantt {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--regimen-color-bg, #111315);
+  color: var(--regimen-color-text, #e6e8eb);
+  font-family: var(--regimen-font-sans, Inter, system-ui, sans-serif);
+  font-size: var(--regimen-text-sm, 12px);
+}
+
+.plannerGanttToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--regimen-color-border-subtle, #262a30);
+  background: var(--regimen-color-surface, #17191d);
+}
+
+.plannerGanttNav,
+.plannerGanttScale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.plannerGanttToolbar .plannerGanttTitle {
+  margin-left: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plannerGanttScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.plannerGanttGrid {
+  min-width: 820px;
+}
+
+.plannerGanttHead,
+.plannerGanttRow {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.plannerGanttHead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--regimen-color-surface, #17191d);
+  border-bottom: 1px solid var(--regimen-color-border, #2c3138);
+}
+
+.plannerGanttLeft {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 60px 56px;
+  align-items: center;
+  min-width: 0;
+  border-right: 1px solid var(--regimen-color-border-subtle, #262a30);
+}
+
+.plannerGanttHeadCell {
+  padding: 6px 8px;
+  color: var(--regimen-color-text-muted, #8a9099);
+  font-size: var(--regimen-text-2xs, 10px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.plannerGanttNum {
+  text-align: right;
+  font-family: var(--regimen-font-mono, 'DM Mono', monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.plannerGanttAxis {
+  display: grid;
+  min-width: 0;
+  font-family: var(--regimen-font-mono, 'DM Mono', monospace);
+  font-size: var(--regimen-text-2xs, 10px);
+  color: var(--regimen-color-text-muted, #8a9099);
+}
+
+.plannerGanttAxis > span {
+  padding: 6px 0;
+  text-align: center;
+  border-left: 1px solid var(--regimen-color-border-subtle, #262a30);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.plannerGanttAxis > span.today {
+  color: var(--regimen-color-today, #f5b84b);
+  font-weight: 600;
+}
+
+.plannerGanttGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--regimen-color-border-subtle, #262a30);
+  background: var(--regimen-color-bg-deep, #0d0f12);
+  color: var(--regimen-color-text-soft, #b8bdc5);
+  text-align: left;
+  cursor: pointer;
+}
+
+.plannerGanttGroup b {
+  font-weight: 600;
+}
+
+.plannerGanttGroup small {
+  color: var(--regimen-color-text-muted, #8a9099);
+  font-family: var(--regimen-font-mono, 'DM Mono', monospace);
+}
+
+.plannerGanttGroup-undated {
+  cursor: default;
+}
+
+.plannerGanttRow {
+  height: 30px;
+  border-bottom: 1px solid var(--regimen-color-border-subtle, #262a30);
+}
+
+.plannerGanttRow:hover {
+  background: var(--regimen-color-hover, rgba(255, 255, 255, 0.03));
+}
+
+.plannerGanttRow-undated .plannerGanttCanvas span {
+  color: var(--regimen-color-text-muted, #8a9099);
+  font-style: italic;
+  padding-left: 8px;
+  line-height: 30px;
+}
+
+.plannerGanttName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plannerGanttName.selected {
+  background: var(--regimen-color-selected-bg, rgba(94, 166, 255, 0.14));
+  box-shadow: inset 2px 0 0 var(--regimen-color-selected-accent, #5ea6ff);
+}
+
+.plannerGanttTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plannerGanttKind {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  line-height: 14px;
+  text-align: center;
+  border-radius: 3px;
+  font-family: var(--regimen-font-mono, 'DM Mono', monospace);
+  font-size: 9px;
+  background: var(--regimen-color-surface-elevated, #22252b);
+  color: var(--regimen-color-text-soft, #b8bdc5);
+}
+
+.plannerGanttKind-calendar { color: var(--regimen-activity-calendar-fg, #7fb6ff); }
+.plannerGanttKind-task { color: var(--regimen-activity-task-fg, #9be19b); }
+.plannerGanttKind-habit { color: var(--regimen-activity-habit-fg, #f5c26b); }
+.plannerGanttKind-automation { color: var(--regimen-activity-automation-fg, #c9a7ff); }
+.plannerGanttKind-project { color: var(--regimen-activity-project-fg, #ff9fb0); }
+
+.plannerGanttLock {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid var(--regimen-color-border, #2c3138);
+  color: var(--regimen-color-text-muted, #8a9099);
+  font-family: var(--regimen-font-mono, 'DM Mono', monospace);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+
+.plannerGanttCell {
+  padding: 0 8px;
+  color: var(--regimen-color-text-soft, #b8bdc5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plannerGanttCanvas {
+  position: relative;
+  height: 30px;
+  min-width: 0;
+  background-image: linear-gradient(to right, var(--regimen-color-border-subtle, #262a30) 1px, transparent 1px);
+  background-size: calc(100% / var(--gantt-days, 7)) 100%;
+}
+
+.plannerGanttToday {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--regimen-color-today, #f5b84b);
+  pointer-events: none;
+}
+
+.plannerGanttBar {
+  position: absolute;
+  top: 5px;
+  height: 20px;
+  min-width: 6px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--regimen-activity-task-border, #3f6b3f);
+  border-radius: 4px;
+  background: var(--regimen-activity-task-bg, #1d2d1d);
+  color: var(--regimen-color-text, #e6e8eb);
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plannerGanttBar > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--regimen-activity-task-bar, rgba(155, 225, 155, 0.22));
+  pointer-events: none;
+}
+
+.plannerGanttBar > span {
+  position: relative;
+  display: block;
+  padding: 0 6px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plannerGanttBar-calendar {
+  border-color: var(--regimen-activity-calendar-border, #3a5a80);
+  background: var(--regimen-activity-calendar-bg, #1a2433);
+}
+.plannerGanttBar-habit {
+  border-color: var(--regimen-activity-habit-border, #7a5f2a);
+  background: var(--regimen-activity-habit-bg, #2b2415);
+}
+.plannerGanttBar-automation {
+  border-color: var(--regimen-activity-automation-border, #5a4a80);
+  background: var(--regimen-activity-automation-bg, #241f33);
+}
+.plannerGanttBar-project {
+  border-color: var(--regimen-activity-project-border, #7a3f50);
+  background: var(--regimen-activity-project-bg, #2e1a20);
+}
+
+.plannerGanttBar.selected,
+.plannerGanttMilestone.selected {
+  outline: 2px solid var(--regimen-color-focus-ring, #5ea6ff);
+  outline-offset: 1px;
+}
+
+.plannerGanttMilestone {
+  position: absolute;
+  top: 9px;
+  width: 11px;
+  height: 11px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--regimen-activity-project-fg, #ff9fb0);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.plannerGanttEmpty {
+  padding: 16px 10px;
+  color: var(--regimen-color-text-muted, #8a9099);
+}
+
+@media (max-width: 1180px) {
+  .plannerGanttHead,
+  .plannerGanttRow {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+}
+
+.plannerGanttTools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.plannerGanttJump input {
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--regimen-color-border, #2c3138);
+  border-radius: 4px;
+  background: var(--regimen-color-bg-deep, #0d0f12);
+  color: var(--regimen-color-text, #e6e8eb);
+  font-family: var(--regimen-font-mono, 'DM Mono', monospace);
+  font-size: 11px;
+}
+
+.plannerGanttNavigator {
+  position: relative;
+  height: 18px;
+  margin: 4px 10px 0;
+  border: 1px solid var(--regimen-color-border-subtle, #262a30);
+  border-radius: 4px;
+  background: var(--regimen-color-bg-deep, #0d0f12);
+  cursor: pointer;
+}
+
+.plannerGanttNavigator:focus-visible {
+  outline: 2px solid var(--regimen-color-focus-ring, #5ea6ff);
+  outline-offset: 1px;
+}
+
+.plannerGanttThumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  min-width: 6px;
+  border-radius: 3px;
+  background: var(--regimen-color-selected-accent, #5ea6ff);
+  opacity: 0.55;
+}
+
+.plannerGanttNavigatorExtent {
+  position: absolute;
+  top: 1px;
+  left: 6px;
+  font-family: var(--regimen-font-mono, 'DM Mono', monospace);
+  font-size: 9px;
+  color: var(--regimen-color-text-muted, #8a9099);
+  pointer-events: none;
+}
+
+.plannerGanttNavigatorExtent.end {
+  left: auto;
+  right: 6px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.plannerGanttStatus {
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--regimen-color-border-subtle, #262a30);
+  color: var(--regimen-color-text-muted, #8a9099);
+  font-size: 11px;
+}
+
+.plannerGanttBar.critical {
+  border-color: var(--regimen-color-error, #ff7b7b);
+  box-shadow: 0 0 0 1px var(--regimen-color-error, #ff7b7b);
+}
+
+/* Dependency connectors (Phase 14 visualization). Drawn in the scroll content, so they scroll and resize with the rows. */
+.plannerGanttGrid {
+  position: relative;
+}
+
+.plannerGanttLinks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.plannerGanttLink {
+  fill: none;
+  stroke: var(--regimen-color-text-muted, #8a9099);
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+
+.plannerGanttLink marker path,
+#plannerGanttArrow path {
+  fill: var(--regimen-color-text-muted, #8a9099);
+}
+
+.plannerGanttLink.related {
+  stroke: var(--regimen-color-selected-accent, #5ea6ff);
+  stroke-width: 2;
+  opacity: 1;
+}
+
+.plannerGanttLink.critical {
+  stroke: var(--regimen-color-error, #ff7b7b);
+  opacity: 1;
+}
+
+.plannerGanttLink.dimmed {
+  opacity: 0.18;
+}
+
+.plannerGanttTick {
+  position: absolute;
+  top: 6px;
+  width: 2px;
+  height: 18px;
+  transform: translateX(-50%);
+  background: var(--regimen-color-text-muted, #8a9099);
+  border-radius: 1px;
+  cursor: pointer;
+}
+
+.plannerGanttTick.selected {
+  outline: 2px solid var(--regimen-color-focus-ring, #5ea6ff);
+}
+
+/* Phase 15: proposed placements. Ghost bars are previews only and never persist. */
+.plannerGanttGroup-proposed em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--regimen-color-text-muted, #8a9099);
+}
+
+.plannerGanttBar-ghost {
+  border: 1px dashed var(--regimen-color-accent, #5ea6ff);
+  background: color-mix(in srgb, var(--regimen-color-accent, #5ea6ff) 14%, transparent);
+  color: var(--regimen-color-accent, #5ea6ff);
+  cursor: default;
+}
+
+.plannerGanttRow-ghost .plannerGanttName {
+  cursor: default;
+  font-style: italic;
+}

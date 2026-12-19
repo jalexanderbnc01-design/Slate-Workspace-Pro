@@ -1,0 +1,9 @@
+{
+  "status": "operator-approved-application-data",
+  "approved_by": "operator",
+  "scope": "Legacy application profile/demo content embedded in the verified Career Engine runtime HTML and JS assets, including Portfolio Site content.",
+  "authorization": "Operator authorized retaining the legacy application data while copying the correct Career Engine UI.",
+  "credentials": "No private database or credential file was copied. One embedded Google API key value was redacted in the destination copy.",
+  "original_sources_modified": false,
+  "note": "This disposition applies only to the authorized Career Engine runtime copy. It does not authorize unrelated personal documents or private databases."
+}

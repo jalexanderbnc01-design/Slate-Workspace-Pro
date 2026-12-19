@@ -1,0 +1,491 @@
+/* Slate Notes canonical design tokens (Phase R1.2).
+ * One authoritative palette: black / graphite / orange.
+ * All other color variables in this file derive from these tokens.
+ * Typography (fonts) tokens live in the @theme block below so Tailwind
+ * utilities pick them up; spacing/radii/shadows stay in tokens.css.
+ */
+/* Remote font imports must precede every other rule (CSS @import ordering). */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700;1,900&family=Outfit:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+@import url('https://fonts.cdnfonts.com/css/opendyslexic');
+@import "./styles/tokens.css";
+
+@import "tailwindcss";
+@import "./styles/utilities.css";
+@import "./styles/components/toolbar.css";
+@import "./styles/components/document.css";
+@import "./styles/components/ai-companion.css";
+@import "./styles/components/navigator.css";
+@import "./styles/components/tabs.css";
+@import "./styles/components/inspector.css";
+@import "./styles/components/page-view.css";
+@import "./styles/components/settings.css";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", "Georgia", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-dyslexic: "OpenDyslexic", "Outfit", sans-serif;
+}
+
+/* Derived palette — Phase R1.2: every value references the canonical token
+ * table in ./styles/tokens.css. Do not add literal colors here. */
+:root {
+  --bg-app: var(--sn-canvas);
+  --bg-sidebar: var(--sn-bg);
+  --bg-canvas: var(--sn-surface);
+  --bg-surface: var(--sn-surface-elevated);
+  --bg-elevated: var(--sn-surface-hover);
+  --bg-glass: var(--sn-glass-bg);
+  --bg-glass-border: var(--sn-glass-border);
+  --ink-primary: var(--sn-text);
+  --ink-secondary: var(--sn-text-secondary);
+  --ink-faint: var(--sn-text-muted);
+  --accent-orange: var(--sn-accent);
+  --accent-soft: var(--sn-accent-soft);
+  --border-subtle: var(--sn-border);
+}
+
+html, body {
+  background-color: var(--bg-app);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--accent-orange);
+  color: var(--sn-canvas);
+}
+
+/* Liquid Glass Island & Companion Cards — R2.3 canonical glass material.
+   blur 16-24px (token), inner highlight, low-contrast border, soft shadow.
+   Opaque fallback when backdrop-filter is unsupported. */
+.reading-toolbar-island,
+.glass-companion-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--bg-glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 18px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(var(--sn-glass-blur));
+  backdrop-filter: blur(var(--sn-glass-blur));
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .reading-toolbar-island,
+  .glass-companion-card {
+    background: var(--sn-surface-elevated);
+  }
+}
+
+.reading-toolbar-island {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 5px;
+  border-radius: 999px;
+}
+
+.glass-companion-card {
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zen Focus spotlights */
+.zen-active .paragraph-focus-block,
+.zen-active .h2-heading-node,
+.zen-active .h3-heading-node,
+.zen-active blockquote,
+.zen-active pre,
+.zen-active ul,
+.zen-active ol,
+.zen-active table {
+  opacity: 0.25;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.zen-active .paragraph-focus-block:hover,
+.zen-active .h2-heading-node:hover,
+.zen-active .h3-heading-node:hover,
+.zen-active blockquote:hover,
+.zen-active pre:hover,
+.zen-active ul:hover,
+.zen-active ol:hover,
+.zen-active table:hover {
+  opacity: 1;
+}
+
+/* Custom Scrollbar */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 140, 50, 0.45);
+}
+
+/* Print Overrides for Styled PDFs */
+@media print {
+  body {
+    background-color: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
+/* Notion custom text colors & backgrounds */
+.notion-color-gray { color: #8a8a8a; }
+.notion-color-brown { color: #b45309; }
+.notion-color-orange { color: #FF8C32; }
+.notion-color-yellow { color: #ca8a04; }
+.notion-color-green { color: #16a34a; }
+.notion-color-blue { color: #2563eb; }
+.notion-color-purple { color: #9333ea; }
+.notion-color-pink { color: #db2777; }
+.notion-color-red { color: #dc2626; }
+
+.notion-color-gray_background { background-color: rgba(120, 120, 120, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
+.notion-color-brown_background { background-color: rgba(151, 109, 87, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
+.notion-color-orange_background { background-color: rgba(255, 140, 50, 0.14); padding: 1.5px 4px; border-radius: 3px; display: inline; }
+.notion-color-yellow_background { background-color: rgba(234, 179, 8, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
+.notion-color-green_background { background-color: rgba(22, 163, 74, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
+.notion-color-blue_background { background-color: rgba(37, 99, 235, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
+.notion-color-purple_background { background-color: rgba(147, 51, 234, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
+.notion-color-pink_background { background-color: rgba(219, 39, 119, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
+.notion-color-red_background { background-color: rgba(220, 38, 38, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
+
+/* Better Responsive Typography via Clamp Scale */
+.text-scale-sm {
+  font-size: clamp(12px, 0.9vw + 10px, 14px);
+}
+.text-scale-md {
+  font-size: clamp(14px, 1.0vw + 11px, 17px);
+}
+.text-scale-lg {
+  font-size: clamp(16px, 1.15vw + 12px, 20px);
+}
+.text-scale-xl {
+  font-size: clamp(18px, 1.35vw + 13px, 24px);
+}
+
+/* Heading scale reduction and viewport safety */
+.heading-scale-title {
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+}
+.heading-scale-1 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+.heading-scale-2 {
+  font-size: clamp(1.25rem, 2.5vw, 1.7rem);
+}
+.heading-scale-3 {
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+}
+
+/* Slate Notes Phase 1: host-sized layout, preserving existing panel content. */
+#app-viewport { width: 100%; min-width: 0; }
+.notes-workspace { min-width: 0; align-items: stretch; }
+.notes-workspace-sidebar { min-width: 0; overflow-wrap: anywhere; }
+.notes-workspace-sidebar[hidden] { display: none; }
+.notes-workspace-center { min-width: 0; width: 0; overflow-wrap: anywhere; }
+.notes-workspace-center > * { min-width: 0; max-width: 100%; }
+#reading-article-canvas { max-width: none; }
+#reading-article-canvas pre { max-width: 100%; overflow-x: auto; }
+.notes-workspace-header > * { min-width: 0; }
+.notes-workspace-header button:disabled { opacity: .4; cursor: default; }
+/* R7.5: compact header at narrow widths (was bridge phase11 header rules). */
+@media (max-width: 900px) {
+  .notes-header-compact { width: 28px; min-width: 28px; padding: 0; justify-content: center; font-size: 0; }
+  .notes-header-compact > span, .notes-header-compact > kbd { display: none; }
+}
+/* Reserve space for the existing fixed editor toolbar without altering it. */
+html[data-slate-editor-bridge="true"] #app-viewport { padding-top: 64px; }
+html[data-slate-editor-bridge="true"] #app-viewport > header { top: 64px; }
+@media (max-width: 919px) {
+  /* Phase 3: the header is pinned to 44px (tabs.css), so it must not wrap —
+   * a wrapped second row drew over the Page View toolbar. The compact
+   * buttons (max-width: 900px) keep one row within the width. */
+  .notes-workspace-center { padding: 12px; }
+}
+
+/* R7.5: Sidebar presentation, owned by the reader (moved from bridge sheets).
+ * State contract - the bridge only sets state, never sidebar styles:
+ *   #left-sidebar / #right-sidebar .slate-sidebar-collapsed  (bridge collapse)
+ *   body.slate-focus-mode                                    (bridge focus mode)
+ *   body.slate-page-view-focused                             (Page View)
+ *   [hidden]                                                 (React toggles)
+ * Kept after every other reader rule so it wins ties exactly as before. */
+
+/* from bridge slate-notes-layout-styles */
+#left-sidebar {
+  min-width: 220px;
+  max-width: 480px;
+  transition: width 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease !important;
+  overflow-x: hidden;
+}
+#left-sidebar.slate-sidebar-collapsed {
+  width: 0px !important;
+  min-width: 0px !important;
+  max-width: 0px !important;
+  padding-left: 0px !important;
+  padding-right: 0px !important;
+  border-right: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  display: none !important;
+}
+#right-sidebar {
+  min-width: 220px;
+  max-width: 480px;
+  transition: width 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease !important;
+}
+#right-sidebar.slate-sidebar-collapsed {
+  width: 0px !important;
+  min-width: 0px !important;
+  max-width: 0px !important;
+  padding-left: 0px !important;
+  padding-right: 0px !important;
+  border-left: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  display: none !important;
+}
+@media (max-width: 960px) {
+  #left-sidebar {
+    width: 220px !important;
+    min-width: 180px !important;
+  }
+  #right-sidebar {
+    width: 260px !important;
+    min-width: 200px !important;
+  }
+}
+@media (max-width: 1100px) {
+  #left-sidebar:not([hidden]):not(.slate-sidebar-collapsed) {
+    position: fixed !important;
+    top: 44px !important;
+    bottom: 24px !important;
+    left: 0 !important;
+    width: 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
+    z-index: 40 !important;
+    box-shadow: 18px 0 44px rgba(0,0,0,.5) !important;
+  }
+  #right-sidebar:not([hidden]):not(.slate-sidebar-collapsed) {
+    position: fixed !important;
+    top: 44px !important;
+    bottom: 24px !important;
+    right: 0 !important;
+    left: auto !important;
+    width: 320px !important;
+    min-width: 320px !important;
+    max-width: 320px !important;
+    z-index: 40 !important;
+    box-shadow: -18px 0 44px rgba(0,0,0,.5) !important;
+  }
+}
+body.slate-focus-mode #left-sidebar {
+  width: 0px !important;
+  min-width: 0px !important;
+  max-width: 0px !important;
+  display: none !important;
+}
+body.slate-focus-mode #right-sidebar {
+  width: 0px !important;
+  min-width: 0px !important;
+  max-width: 0px !important;
+  display: none !important;
+}
+
+/* from bridge slate-notes-phase11-styles */
+#right-sidebar {
+  border-left: 1px solid rgba(255,255,255,.07) !important;
+  box-shadow: -14px 0 32px rgba(0,0,0,.18) !important;
+}
+#left-sidebar {
+  background: #18181A !important;
+  border-right: 1px solid rgba(255,255,255,.07);
+}
+#left-sidebar:has(> .slate-notes-navigator) {
+  padding: 0;
+}
+#left-sidebar:has(> .slate-notes-navigator) > .cursor-col-resize,
+#right-sidebar:has(> .slate-notes-inspector) > .cursor-col-resize {
+  display: none;
+}
+#right-sidebar:not([hidden]):not(.slate-sidebar-collapsed) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+#right-sidebar[hidden],
+#right-sidebar.slate-sidebar-collapsed {
+  display: none !important;
+}
+#right-sidebar {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(255,255,255,.2) transparent !important;
+}
+
+/* from bridge slate-page-view-style */
+body.slate-page-view-focused #left-sidebar {
+  background: var(--sn-bg) !important;
+  border-right-color: var(--sn-line);
+}
+body.slate-page-view-focused #right-sidebar {
+  background: var(--sn-bg);
+  border-left-color: var(--sn-line) !important;
+}
+body.slate-page-view-focused #left-sidebar,
+body.slate-page-view-focused #right-sidebar {
+  box-shadow: 0 0 0 1px var(--sn-line-faint);
+}
+
+/* R7.5: main column and app container presentation, owned by the reader
+ * (moved from bridge sheets; the phase9-shell sheet is retired). The bridge
+ * adds .slate-phase9-main / .slate-phase9-split / .slate-phase9-shell to
+ * React elements as layout state; these rules style React's own elements.
+ * R1.3 note (from phase9-shell): React already pins #app-viewport (h-screen)
+ * and the iframe is exactly the window body; a 100vh lock turned every
+ * downstream size mistake into clipped content. Kept last, after the sidebar
+ * block, so ties resolve as before. */
+/* from bridge slate-notes-layout-styles */
+main {
+  max-width: 100%;
+  transition: padding 0.2s ease !important;
+}
+body.slate-focus-mode main {
+  padding-left: clamp(24px, 8vw, 120px) !important;
+  padding-right: clamp(24px, 8vw, 120px) !important;
+}
+/* from bridge slate-phase9-style */
+.slate-phase9-split {
+  gap: 8px;
+}
+/* from bridge slate-notes-phase11-styles */
+main.slate-phase9-main {
+  background: #1C1C1E !important;
+}
+@media (max-width: 760px) {
+  .slate-phase9-split {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+}
+/* from bridge slate-phase9-layout-style */
+main.slate-phase9-main {
+  align-self: stretch;
+  height: 100% !important;
+  min-height: 0;
+  overflow: hidden !important;
+}
+main.slate-phase9-main.slate-phase9-split {
+  display: grid !important;
+  grid-template-rows: auto minmax(0,1fr) !important;
+  gap: 8px !important;
+  background-image: linear-gradient(to right,transparent calc(50% - .5px),rgba(255,255,255,.07) calc(50% - .5px),rgba(255,255,255,.07) calc(50% + .5px),transparent calc(50% + .5px)) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-origin: content-box !important;
+}
+/* from bridge slate-phase9-shell-style */
+#app-viewport {
+  overflow: hidden !important;
+}
+#app-viewport .slate-phase9-shell {
+  height: 100% !important;
+  min-height: 0 !important;
+  flex: 1 1 0% !important;
+  overflow: hidden !important;
+}
+main.slate-phase9-main {
+  height: auto !important;
+}
+main.slate-phase9-main>div:not(.slate-phase9-tabs):not(.slate-notes-resize-handle):not(.slate-phase9-pane) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+/* from bridge slate-page-view-style */
+body.slate-page-view-focused #app-viewport {
+  overflow: hidden;
+}
+body.slate-page-view-focused main.slate-phase9-main {
+  background: var(--sn-canvas) !important;
+}
+body.slate-page-view-focused main.slate-phase9-main.slate-phase9-split {
+  column-gap: 1px !important;
+  row-gap: 0 !important;
+}
+
+/* R7.5: remaining presentation of React-rendered elements, moved from the
+ * bridge so no bridge rule styles React output except the two hooks below.
+ * - React's own sidebar panels are hidden while the bridge Navigator and
+ *   Inspector replace them (the bridge also sets inline display:none on them).
+ * - Reduced motion is document-wide, so it lives with the document owner.
+ * Still in the bridge on purpose: #right-sidebar controls min-height (only
+ * visible bridge controls are affected) and [data-p4-relocated] (the bridge
+ * hides header buttons it relocates into its own menus). */
+/* from bridge slate-notes-layout-styles */
+#root,
+#root > div,
+#root > div > div {
+  max-width: 100%;
+}
+/* from bridge slate-notes-phase11-styles */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+#right-sidebar #reader-controls-board {
+  min-height: 100%;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#left-sidebar > :not(.slate-notes-navigator):not(.slate-sidebar-toggle-btn):not(.cursor-col-resize) {
+  display: none;
+}
+#right-sidebar > :not(.slate-notes-inspector):not(.slate-sidebar-toggle-btn):not(.cursor-col-resize) {
+  display: none;
+}
+#right-sidebar::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+}
+#right-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,.16) !important;
+  border-radius: 999px !important;
+}
+#right-sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,144,56,.45) !important;
+}

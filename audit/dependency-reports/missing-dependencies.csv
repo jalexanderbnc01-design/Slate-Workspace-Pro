@@ -1,0 +1,8 @@
+application,path,referenced_by,reason
+career-engine,firebase-applet-config.json,src/firebase.ts,credential configuration excluded; operator must supply approved configuration
+career-engine,src/data/defaultData.ts,src/store/CareerContext.tsx,imported data excluded pending privacy review
+slate-notes,stylo_local.json,src/db/localDb.ts,local content database excluded pending privacy review
+human-core,src/data/mockData.ts,src/App.tsx,imported data excluded pending privacy review
+lexstratum,src/data/seedPortfolio.ts,src/store/caseDatabase.ts,imported seed database excluded pending privacy review
+lexstratum,src/data/seedExtensions.ts,src/data/seedPortfolio.ts;src/modules/PracticeAreaWorkspaceModule.tsx,imported seed data excluded pending privacy review
+lexstratum,lexstratum_knowledge.db,server/legalDb.ts,private database excluded; a new empty database would be required

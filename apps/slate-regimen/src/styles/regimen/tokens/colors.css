@@ -1,0 +1,54 @@
+/* Regimen V2 — Semantic Color Tokens
+ * Purpose-based aliases for primitive values.
+ * Components reference these; never reference primitives directly.
+ */
+
+:root {
+  /* ── Background ───────────────────────────────────────────────────── */
+  --regimen-color-bg:               var(--regimen-primitive-bg-base);
+  --regimen-color-bg-deep:          var(--regimen-primitive-bg-deep);
+  --regimen-color-surface:          var(--regimen-primitive-bg-panel);
+  --regimen-color-surface-elevated: var(--regimen-primitive-bg-panel-alt);
+  --regimen-color-surface-high:     var(--regimen-primitive-bg-elevated);
+
+  /* ── Text ─────────────────────────────────────────────────────────── */
+  --regimen-color-text:             var(--regimen-primitive-text-primary);
+  --regimen-color-text-soft:        var(--regimen-primitive-text-soft);
+  --regimen-color-text-muted:       var(--regimen-primitive-text-muted);
+  --regimen-color-text-subtle:      var(--regimen-primitive-text-subtle);
+
+  /* ── Border ───────────────────────────────────────────────────────── */
+  --regimen-color-border:           var(--regimen-primitive-border-base);
+  --regimen-color-border-subtle:    var(--regimen-primitive-border-subtle);
+  --regimen-color-border-dimmer:    var(--regimen-primitive-border-dimmer);
+
+  /* ── Accent ───────────────────────────────────────────────────────── */
+  --regimen-color-accent:           var(--regimen-primitive-blue);
+  --regimen-color-accent-focus:     var(--regimen-primitive-blue-focus);
+  --regimen-color-positive:         var(--regimen-primitive-green);
+  --regimen-color-positive-alt:     var(--regimen-primitive-green-alt);
+  --regimen-color-warning:          var(--regimen-primitive-state-warning);
+  --regimen-color-error:            var(--regimen-primitive-state-error);
+  --regimen-color-today:            var(--regimen-primitive-red);
+
+  /* ── Interactive States ───────────────────────────────────────────── */
+  --regimen-color-hover:            var(--regimen-primitive-bg-panel-alt);
+  --regimen-color-active:           var(--regimen-primitive-bg-elevated);
+  --regimen-color-selected-bg:      var(--regimen-primitive-bg-elevated);
+  --regimen-color-selected-accent:  var(--regimen-primitive-blue);
+
+  /* Focus ring */
+  --regimen-color-focus-ring:       var(--regimen-primitive-blue-focus);
+
+  /* ── Shell Navigation ─────────────────────────────────────────────── */
+  --regimen-color-nav-bg:           var(--regimen-primitive-bg-shell);
+  --regimen-color-nav-bg-elevated:  var(--regimen-primitive-bg-shell-alt);
+  --regimen-color-nav-border:       var(--regimen-primitive-border-shell);
+  --regimen-color-nav-item-hover:   var(--regimen-primitive-bg-panel-alt);
+  --regimen-color-nav-item-active:  var(--regimen-primitive-bg-elevated);
+  --regimen-color-nav-accent-bar:   var(--regimen-primitive-blue);
+
+  /* ── Scrollbar ────────────────────────────────────────────────────── */
+  --regimen-color-scrollbar-thumb:  var(--regimen-primitive-border-base);
+  --regimen-color-scrollbar-track:  transparent;
+}

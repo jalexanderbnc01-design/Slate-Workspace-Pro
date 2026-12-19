@@ -1,0 +1,351 @@
+{
+  "phase": "1",
+  "project": "Slate Workspace Pro",
+  "generated_utc": "2026-12-19T15:24:21.288486+00:00",
+  "overall_status": "PARTIAL",
+  "application_urls": {
+    "development": "http://127.0.0.1:4310/",
+    "production_validation": "http://127.0.0.1:4311/"
+  },
+  "startup_commands": [
+    "cd E:/slate-workspace-pro/apps/career-engine && bun install --frozen-lockfile",
+    "cd E:/slate-workspace-pro && npm run dev",
+    "cd E:/slate-workspace-pro && npm run build",
+    "cd E:/slate-workspace-pro && PORT=4311 NODE_ENV=production npm start"
+  ],
+  "migration_review": {
+    "career_engine_excluded_files": [
+      {
+        "path": ".env",
+        "reason": "credentials: real .env file"
+      },
+      {
+        "path": "CAREER_ENGINE_20_SCENARIO_TESTS.md",
+        "reason": "privacy review: contact-like values in data/document file"
+      },
+      {
+        "path": "firebase-applet-config.json",
+        "reason": "credentials: non-placeholder Firebase API configuration"
+      },
+      {
+        "path": "public/assets/aistudio/image_4f6f11d9.png",
+        "reason": "private/generated AI Studio documents or assets"
+      },
+      {
+        "path": "public/assets/aistudio/windows_11_sticky_notes_de09c68d.html",
+        "reason": "private/generated AI Studio documents or assets"
+      },
+      {
+        "path": "src/data/defaultData.ts",
+        "reason": "imported career profile data; contact-like values require privacy review"
+      },
+      {
+        "path": "sticky-notes-slate.zip",
+        "reason": "generated/binary/private file type"
+      }
+    ],
+    "missing_imports": [
+      "src/data/defaultData.ts — restored with operator approval",
+      "firebase-applet-config.json — replaced by VITE_FIREBASE_* environment references; credential JSON not restored"
+    ]
+  },
+  "foundation": {
+    "root_package_scripts": true,
+    "branding": "Slate Workspace Pro — Career Engine",
+    "development_port": 4310,
+    "hmr_port": 24679,
+    "production_validation_port": 4311,
+    "dependencies_installed": "302 packages from existing bun.lock"
+  },
+  "dependency_resolution": {
+    "typescript_lint": "PASS",
+    "remaining_missing_relative_imports": 0,
+    "hardcoded_firebase_json": false,
+    "real_env_file_present": false,
+    "source_secret_findings": 0
+  },
+  "functionality_comparison": [
+    {
+      "area": "Career Profile",
+      "copied_app": "Present and rendered",
+      "original_comparison": "Present as built bundle",
+      "phase1_result": "Smoke-tested"
+    },
+    {
+      "area": "Job Tracker",
+      "copied_app": "Present and rendered",
+      "original_comparison": "Present as built bundle",
+      "phase1_result": "Smoke-tested"
+    },
+    {
+      "area": "Resume Builder",
+      "copied_app": "Present and rendered",
+      "original_comparison": "Present as built bundle",
+      "phase1_result": "Smoke-tested; DOCX/PDF export passed"
+    },
+    {
+      "area": "Cover Letter Builder",
+      "copied_app": "Present and rendered",
+      "original_comparison": "Present as built bundle",
+      "phase1_result": "Smoke-tested; export controls present"
+    },
+    {
+      "area": "Review Center",
+      "copied_app": "Present and rendered",
+      "original_comparison": "Present as built bundle",
+      "phase1_result": "Smoke-tested"
+    },
+    {
+      "area": "AI Writing Companion",
+      "copied_app": "Editable source present",
+      "original_comparison": "Present as built bundle",
+      "phase1_result": "Source present; no cloud AI test; Ollama policy test passed separately"
+    },
+    {
+      "area": "Company Intelligence",
+      "copied_app": "Editable source present",
+      "original_comparison": "Present in built bundles",
+      "phase1_result": "Source present; not separately exercised"
+    },
+    {
+      "area": "Document Studio / Document Manager",
+      "copied_app": "Present and rendered",
+      "original_comparison": "doc-studio/index.html and built assets",
+      "phase1_result": "Smoke-tested; export controls present"
+    },
+    {
+      "area": "File Browser",
+      "copied_app": "Missing",
+      "original_comparison": "file-browser/index.html and minified assets; no editable source",
+      "phase1_result": "BLOCKED — editable source not available in either tree"
+    },
+    {
+      "area": "Career Plan",
+      "copied_app": "Missing",
+      "original_comparison": "career-plan/career-plan.js is a minified bundle",
+      "phase1_result": "BLOCKED — editable source not available"
+    },
+    {
+      "area": "Data Steward",
+      "copied_app": "Missing",
+      "original_comparison": "data-steward/data-steward.js is a minified bundle",
+      "phase1_result": "BLOCKED — editable source not available"
+    },
+    {
+      "area": "Interview Workspace",
+      "copied_app": "Missing",
+      "original_comparison": "interview-workspace/interview-workspace.js is a minified bundle",
+      "phase1_result": "BLOCKED — editable source not available"
+    },
+    {
+      "area": "Portfolio Site",
+      "copied_app": "Missing",
+      "original_comparison": "portfolio-site/index.html, portfolio.html, viewer.html are editable but were not copied",
+      "phase1_result": "BLOCKED — requires source-restoration approval"
+    },
+    {
+      "area": "Document exports",
+      "copied_app": "DOCX/PDF/Drive controls present",
+      "original_comparison": "Present in built bundles",
+      "phase1_result": "DOCX and PDF downloads passed; Drive not tested without credentials"
+    },
+    {
+      "area": "Grid panels and saved layouts",
+      "copied_app": "Missing",
+      "original_comparison": "data-matrix.html and preset-panel.html are editable but were not copied",
+      "phase1_result": "BLOCKED — requires source-restoration approval"
+    }
+  ],
+  "tab_foundation": {
+    "entries": 14,
+    "integrationEnabled": false,
+    "entry_ids": [
+      "career-engine",
+      "slate-workspace",
+      "slate-notes",
+      "slate-regimen",
+      "smart-sheets",
+      "human-core",
+      "lexstratum",
+      "slate-os",
+      "slate-calendar",
+      "persona-messaging",
+      "vpn-client-dashboard",
+      "arduplan",
+      "slate-asset-project-library",
+      "universal-preview"
+    ],
+    "additional_windows_integrated": false
+  },
+  "validation_checks": {
+    "typescript_lint": "PASS",
+    "production_build": "PASS (large-chunk warning only)",
+    "development_startup": "PASS",
+    "production_startup": "PASS",
+    "browser_module_smoke": "PASS — Profile, Jobs, Resumes, Cover Letters, Review, Documents rendered",
+    "local_exports": {
+      "DOCX": {
+        "status": "PASS",
+        "bytes": 12399,
+        "signature": "504b0304",
+        "suggestedFilename": "Oliver_Rowland_—_Master_Resume.docx"
+      },
+      "PDF": {
+        "status": "PASS",
+        "bytes": 15759,
+        "signature": "25504446",
+        "suggestedFilename": "Oliver_Rowland_—_Master_Resume.pdf"
+      },
+      "pageErrors": []
+    },
+    "console": "PARTIAL — one known 404 for /api/career/workspace; zero page errors",
+    "storage_isolation": {
+      "status": "PASS",
+      "origin": "http://127.0.0.1:4310/",
+      "localStorage_keys": [
+        "career_engine_workspace_v1"
+      ],
+      "sessionStorage_keys": [
+        "career_engine_sticky_window_v1"
+      ],
+      "page_count_before_after": [
+        1,
+        1
+      ]
+    },
+    "service_connections": {
+      "health": "PASS — /api/health returned 200 with aiConfigured=false",
+      "ollama": "PASS — provider=ollama, endpoint=http://127.0.0.1:11434, model=gpt-oss:20b, response=OK",
+      "firebase_drive": "NOT TESTED — operator credentials not supplied",
+      "workspace_snapshot": "BLOCKED — /api/career/workspace returned 404"
+    },
+    "original_career_engine_unchanged": {
+      "status": "PASS",
+      "files_checked": 127,
+      "errors": []
+    }
+  },
+  "unresolved_blockers": [
+    {
+      "id": "missing-editable-functionality",
+      "status": "BLOCKED",
+      "description": "File Browser, Career Plan, Data Steward, and Interview Workspace exist only as minified bundles in the comparison tree. Portfolio Site and grid/saved-layout prototypes are editable HTML but were not part of the approved copy. No runtime bundle or mock replacement was introduced."
+    },
+    {
+      "id": "workspace-snapshot-route",
+      "status": "BLOCKED",
+      "description": "The client calls /api/career/workspace, but the copied Express backend has no such route. The browser reports a 404. The existing port-3000 service also returned 404 for POST; no duplicate backend or proxy was added."
+    },
+    {
+      "id": "external-service-configuration",
+      "status": "PARTIAL",
+      "description": "GEMINI_API_KEY and VITE_FIREBASE_* values were not supplied. Local UI, build, and Ollama tests pass; Firebase Auth/Firestore/Google Drive and cloud AI connections require operator-approved configuration."
+    },
+    {
+      "id": "npm-lockfile-metadata",
+      "status": "TOOLING_NOTE",
+      "description": "package-lock.json has stale root metadata. Dependencies were installed successfully with bun install --frozen-lockfile using the existing bun.lock; use that validated path until the npm lockfile is reconciled."
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "apps/career-engine/.env.example",
+      "change": "modified"
+    },
+    {
+      "path": "apps/career-engine/index.html",
+      "change": "modified"
+    },
+    {
+      "path": "apps/career-engine/metadata.json",
+      "change": "modified"
+    },
+    {
+      "path": "apps/career-engine/package.json",
+      "change": "modified"
+    },
+    {
+      "path": "apps/career-engine/server.ts",
+      "change": "modified"
+    },
+    {
+      "path": "apps/career-engine/src/components/TopNav.tsx",
+      "change": "modified"
+    },
+    {
+      "path": "apps/career-engine/src/firebase.ts",
+      "change": "modified"
+    },
+    {
+      "path": "apps/career-engine/src/store/CareerContext.tsx",
+      "change": "modified"
+    },
+    {
+      "path": "apps/career-engine/vite.config.ts",
+      "change": "modified"
+    },
+    {
+      "path": "apps/career-engine/src/data/defaultData.ts",
+      "change": "added"
+    },
+    {
+      "path": "package.json",
+      "change": "added"
+    },
+    {
+      "path": ".gitignore",
+      "change": "added"
+    },
+    {
+      "path": ".env.example",
+      "change": "added"
+    },
+    {
+      "path": "README.md",
+      "change": "added"
+    },
+    {
+      "path": "shared/contracts/application-tabs.json",
+      "change": "added"
+    },
+    {
+      "path": "shared/contracts/tab-host-contract.ts",
+      "change": "added"
+    },
+    {
+      "path": "shared/tab-host/README.md",
+      "change": "added"
+    },
+    {
+      "path": "shared/adapters/README.md",
+      "change": "added"
+    },
+    {
+      "path": "shared/bridges/README.md",
+      "change": "added"
+    },
+    {
+      "path": "PHASE_1_VALIDATION.md",
+      "change": "added"
+    },
+    {
+      "path": "audit/phase-1-validation.json",
+      "change": "added"
+    }
+  ],
+  "generated_artifacts_not_source_changes": [
+    "apps/career-engine/node_modules/",
+    "apps/career-engine/dist/",
+    "audit/phase-1-validation.json",
+    "PHASE_1_VALIDATION.md"
+  ],
+  "restrictions_observed": [
+    "No UI redesign",
+    "No additional application integration",
+    "No original Slate application modifications",
+    "No duplicate backend services",
+    "No mock functionality replacement",
+    "No GitHub push",
+    "No Phase 2 work"
+  ]
+}

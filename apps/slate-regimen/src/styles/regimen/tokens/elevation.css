@@ -1,0 +1,26 @@
+/* Regimen V2 — Elevation Tokens
+ * Shadow definitions for layered surfaces.
+ * Dark-mode tuned: heavier black opacity.
+ */
+
+:root {
+  /* ── Box Shadows ──────────────────────────────────────────────────── */
+  --regimen-shadow-none:  none;
+  --regimen-shadow-xs:    0 1px 3px rgba(0, 0, 0, 0.25);
+  --regimen-shadow-sm:    0 2px 6px rgba(0, 0, 0, 0.30);
+  --regimen-shadow-md:    0 8px 20px rgba(0, 0, 0, 0.35);
+  --regimen-shadow-lg:    0 18px 42px rgba(0, 0, 0, 0.45);
+  --regimen-shadow-xl:    0 24px 55px rgba(7, 11, 20, 0.66);
+  --regimen-shadow-2xl:   0 32px 72px rgba(0, 0, 0, 0.60);
+
+  /* ── Accent Glow (for focused/active states) ──────────────────────── */
+  --regimen-glow-accent:  0 0 12px rgba(166, 185, 255, 0.25);
+  --regimen-glow-green:   0 0 12px rgba(86, 189, 105, 0.25);
+  --regimen-glow-amber:   0 0 10px rgba(211, 173, 99, 0.35);
+
+  /* ── Floating Surfaces ────────────────────────────────────────────── */
+  --regimen-shadow-panel:    var(--regimen-shadow-md);
+  --regimen-shadow-modal:    var(--regimen-shadow-xl);
+  --regimen-shadow-dropdown: var(--regimen-shadow-lg);
+  --regimen-shadow-tooltip:  var(--regimen-shadow-sm);
+}

@@ -1,0 +1,112 @@
+/* ── Toolbar ──────────────────────────────────────────────────────────── */
+.regimen-ui-toolbar { display: flex; align-items: center; gap: var(--regimen-space-1); padding: 0 var(--regimen-space-3); background: var(--regimen-color-surface); min-height: 40px; }
+.regimen-ui-toolbar--bordered { border-bottom: var(--regimen-border-width-1) solid var(--regimen-color-border); }
+.regimen-ui-toolbar--compact { min-height: 32px; padding: 0 var(--regimen-space-2); }
+
+/* ── ToolbarGroup ─────────────────────────────────────────────────────── */
+.regimen-ui-toolbar-group { display: flex; align-items: center; gap: var(--regimen-space-1); }
+.regimen-ui-toolbar-group--sep { margin-left: var(--regimen-space-2); padding-left: var(--regimen-space-2); border-left: var(--regimen-border-width-1) solid var(--regimen-color-border); }
+
+/* ── Divider ──────────────────────────────────────────────────────────── */
+.regimen-ui-divider { display: flex; align-items: center; }
+.regimen-ui-divider--horizontal { width: 100%; border-top: var(--regimen-border-width-1) solid var(--regimen-color-border); margin: var(--regimen-space-2) 0; }
+.regimen-ui-divider--vertical { align-self: stretch; border-left: var(--regimen-border-width-1) solid var(--regimen-color-border); margin: 0 var(--regimen-space-2); height: auto; }
+.regimen-ui-divider__label { font-size: var(--regimen-text-xs); color: var(--regimen-color-text-muted); padding: 0 var(--regimen-space-2); background: var(--regimen-color-bg); position: relative; z-index: 1; white-space: nowrap; }
+.regimen-ui-divider--horizontal.regimen-ui-divider { justify-content: center; border-top: none; position: relative; }
+.regimen-ui-divider--horizontal.regimen-ui-divider::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: var(--regimen-border-width-1) solid var(--regimen-color-border); }
+
+/* ── ResizeHandle ─────────────────────────────────────────────────────── */
+.regimen-ui-resize-handle {
+  flex-shrink: 0;
+  background: transparent;
+  transition: background var(--regimen-duration-fast);
+  position: relative;
+  z-index: 10;
+}
+.regimen-ui-resize-handle--vertical { width: 4px; cursor: col-resize; height: 100%; }
+.regimen-ui-resize-handle--horizontal { height: 4px; cursor: row-resize; width: 100%; }
+.regimen-ui-resize-handle:hover { background: var(--regimen-color-accent); }
+.regimen-ui-resize-handle:focus-visible { outline: var(--regimen-focus-ring); }
+
+/* ── WorkspaceHeader ──────────────────────────────────────────────────── */
+.regimen-ui-workspace-header {
+  border-bottom: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  background: var(--regimen-color-bg);
+}
+.regimen-ui-workspace-header__top { padding: var(--regimen-space-4) var(--regimen-space-6); }
+.regimen-ui-workspace-header__breadcrumb { margin-bottom: var(--regimen-space-2); }
+.regimen-ui-workspace-header__row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--regimen-space-6); }
+.regimen-ui-workspace-header__titles { min-width: 0; }
+.regimen-ui-workspace-header__title { font-size: var(--regimen-text-lg); font-weight: var(--regimen-weight-semibold); color: var(--regimen-color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.regimen-ui-workspace-header__subtitle { font-size: var(--regimen-text-sm); color: var(--regimen-color-text-muted); margin-top: var(--regimen-space-1); }
+.regimen-ui-workspace-header__actions { display: flex; align-items: center; gap: var(--regimen-space-2); flex-shrink: 0; }
+.regimen-ui-workspace-header__tabs { padding: 0 var(--regimen-space-6); }
+
+/* ── Activity ─────────────────────────────────────────────────────────── */
+.regimen-ui-activity-badge { display: inline-flex; align-items: center; gap: var(--regimen-space-2); border-radius: var(--regimen-radius-round); padding: 2px var(--regimen-space-2); font-size: var(--regimen-text-xs); font-weight: var(--regimen-weight-medium); }
+.regimen-ui-activity-badge--compact { padding: 2px; }
+.regimen-ui-activity-badge__dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+.regimen-ui-activity-badge--calendar { background: var(--regimen-activity-calendar-bg); color: var(--regimen-activity-calendar-fg); }
+.regimen-ui-activity-badge--calendar .regimen-ui-activity-badge__dot { background: var(--regimen-activity-calendar-fg); }
+.regimen-ui-activity-badge--task { background: var(--regimen-activity-task-bg); color: var(--regimen-activity-task-fg); }
+.regimen-ui-activity-badge--task .regimen-ui-activity-badge__dot { background: var(--regimen-activity-task-fg); }
+.regimen-ui-activity-badge--habit { background: var(--regimen-activity-habit-bg); color: var(--regimen-activity-habit-fg); }
+.regimen-ui-activity-badge--habit .regimen-ui-activity-badge__dot { background: var(--regimen-activity-habit-fg); }
+.regimen-ui-activity-badge--project { background: var(--regimen-activity-project-bg); color: var(--regimen-activity-project-fg); }
+.regimen-ui-activity-badge--project .regimen-ui-activity-badge__dot { background: var(--regimen-activity-project-fg); }
+.regimen-ui-activity-badge--automation { background: var(--regimen-activity-automation-bg); color: var(--regimen-activity-automation-fg); }
+.regimen-ui-activity-badge--automation .regimen-ui-activity-badge__dot { background: var(--regimen-activity-automation-fg); }
+
+.regimen-ui-activity-indicator { display: inline-block; border-radius: 50%; flex-shrink: 0; }
+.regimen-ui-activity-indicator--xs { width: 6px; height: 6px; }
+.regimen-ui-activity-indicator--sm { width: 8px; height: 8px; }
+.regimen-ui-activity-indicator--md { width: 12px; height: 12px; }
+.regimen-ui-activity-indicator--lg { width: 16px; height: 16px; }
+.regimen-ui-activity-indicator--calendar { background: var(--regimen-activity-calendar-fg); }
+.regimen-ui-activity-indicator--task { background: var(--regimen-activity-task-fg); }
+.regimen-ui-activity-indicator--habit { background: var(--regimen-activity-habit-fg); }
+.regimen-ui-activity-indicator--project { background: var(--regimen-activity-project-fg); }
+.regimen-ui-activity-indicator--automation { background: var(--regimen-activity-automation-fg); }
+
+/* ── CapacityIndicator ────────────────────────────────────────────────── */
+.regimen-ui-capacity { display: flex; align-items: center; gap: var(--regimen-space-2); }
+.regimen-ui-capacity__track { flex: 1; border-radius: var(--regimen-radius-round); background: var(--regimen-color-surface-alt); overflow: hidden; display: flex; }
+.regimen-ui-capacity--xs .regimen-ui-capacity__track { height: var(--regimen-progress-xs); }
+.regimen-ui-capacity--sm .regimen-ui-capacity__track { height: var(--regimen-progress-sm); }
+.regimen-ui-capacity--md .regimen-ui-capacity__track { height: var(--regimen-progress-md); }
+.regimen-ui-capacity__bar { height: 100%; background: var(--regimen-color-accent); border-radius: var(--regimen-radius-round); transition: width var(--regimen-duration-slow) var(--regimen-ease-standard); }
+.regimen-ui-capacity--over .regimen-ui-capacity__bar { background: var(--regimen-color-danger); }
+.regimen-ui-capacity__seg { height: 100%; }
+.regimen-ui-capacity__seg--calendar { background: var(--regimen-capacity-calendar); }
+.regimen-ui-capacity__seg--task { background: var(--regimen-capacity-task); }
+.regimen-ui-capacity__seg--habit { background: var(--regimen-capacity-habit); }
+.regimen-ui-capacity__seg--project { background: var(--regimen-capacity-project); }
+.regimen-ui-capacity__label { font-size: var(--regimen-text-xs); color: var(--regimen-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ── ConflictIndicator ────────────────────────────────────────────────── */
+.regimen-ui-conflict { display: inline-flex; align-items: center; gap: var(--regimen-space-1); color: var(--regimen-color-warning); font-size: var(--regimen-text-xs); }
+.regimen-ui-conflict__icon { flex-shrink: 0; }
+.regimen-ui-conflict__label { font-weight: var(--regimen-weight-medium); }
+
+/* ── States ───────────────────────────────────────────────────────────── */
+.regimen-ui-loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--regimen-space-3); color: var(--regimen-color-text-muted); }
+.regimen-ui-loading-state--sm { padding: var(--regimen-space-4); }
+.regimen-ui-loading-state--md { padding: var(--regimen-space-8); }
+.regimen-ui-loading-state--lg { padding: var(--regimen-space-12); }
+.regimen-ui-loading-state__spinner { width: 24px; height: 24px; border: 2px solid var(--regimen-color-border); border-top-color: var(--regimen-color-accent); border-radius: 50%; animation: regimen-spin var(--regimen-duration-slower) linear infinite; }
+.regimen-ui-loading-state__label { font-size: var(--regimen-text-sm); }
+
+.regimen-ui-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--regimen-space-3); padding: var(--regimen-space-10); color: var(--regimen-color-text-muted); }
+.regimen-ui-empty-state--compact { padding: var(--regimen-space-6); gap: var(--regimen-space-2); }
+.regimen-ui-empty-state__icon { color: var(--regimen-color-text-muted); opacity: 0.5; }
+.regimen-ui-empty-state__title { font-size: var(--regimen-text-sm); font-weight: var(--regimen-weight-medium); color: var(--regimen-color-text); }
+.regimen-ui-empty-state__desc { font-size: var(--regimen-text-xs); max-width: 280px; }
+.regimen-ui-empty-state__action { margin-top: var(--regimen-space-1); }
+
+.regimen-ui-error-state { display: flex; align-items: flex-start; gap: var(--regimen-space-3); padding: var(--regimen-space-4); background: color-mix(in srgb, var(--regimen-color-danger) 10%, transparent); border: var(--regimen-border-width-1) solid color-mix(in srgb, var(--regimen-color-danger) 30%, transparent); border-radius: var(--regimen-radius-sm); }
+.regimen-ui-error-state--compact { padding: var(--regimen-space-3); }
+.regimen-ui-error-state__icon { color: var(--regimen-color-danger); flex-shrink: 0; margin-top: 1px; }
+.regimen-ui-error-state__title { font-size: var(--regimen-text-sm); font-weight: var(--regimen-weight-semibold); color: var(--regimen-color-text); }
+.regimen-ui-error-state__message { font-size: var(--regimen-text-xs); color: var(--regimen-color-text-muted); margin-top: var(--regimen-space-1); }
+.regimen-ui-error-state__action { margin-top: var(--regimen-space-2); }

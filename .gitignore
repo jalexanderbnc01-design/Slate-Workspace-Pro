@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-frame/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+.DS_Store
+.playwright-mcp/
+
+# Verification evidence screenshots may contain rendered personal profile data
+audit/phase-3-5-evidence/

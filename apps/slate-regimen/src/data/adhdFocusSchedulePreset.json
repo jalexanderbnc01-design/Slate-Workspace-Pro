@@ -1,0 +1,35 @@
+{
+  "schema": "slate-regimen.schedule-preset.v1",
+  "id": "regimen-preset-adhd-focus-v1",
+  "version": 1,
+  "name": "ADHD Focus · Deep Work",
+  "description": "Weekday focus blocks with buffer time, a daily Big 1, themed weekdays, and flexible restart rules.",
+  "source": "user-provided schedule (October 2026)",
+  "timezonePolicy": "viewer-local",
+  "activeDays": ["MO", "TU", "WE", "TH", "FR"],
+  "timeFormat": "24h",
+  "blocks": [
+    {"id":"wake-care","start":"07:30","end":"08:30","title":"Wake, move, eat","category":"wellbeing","mode":"flexible","notes":"Walk, seated movement, or workout as comfortable; protein breakfast; avoid phone for the first 30 minutes."},
+    {"id":"big-one","start":"08:30","end":"08:45","title":"Pick your Big 1","category":"planning","mode":"guided","notes":"Pick one must-do task plus no more than two small tasks. Write them down.","taskPicker":{"requiredPrimaryTaskCount":1,"maxSecondaryTasks":2}},
+    {"id":"deep-work","start":"08:45","end":"11:15","title":"Deep work","category":"focus","mode":"focus-sprints","notes":"Hardest or most creative work. Keep phone away. Use 25–50 minute focus periods with 5–10 minute breaks.","timerProfiles":[{"focusMinutes":25,"breakMinutes":5},{"focusMinutes":50,"breakMinutes":10}],"defaultTimerProfile":0},
+    {"id":"late-morning-buffer","start":"11:15","end":"11:45","title":"Buffer","category":"buffer","mode":"flexible","notes":"Overrun, bathroom, snack, or stretch."},
+    {"id":"admin-email","start":"11:45","end":"12:30","title":"Admin and email","category":"admin","mode":"timed","notes":"Batch admin and messages with a timer. Avoid email outside this window where practical."},
+    {"id":"lunch","start":"12:30","end":"13:30","title":"Lunch and a real break","category":"rest","mode":"flexible","notes":"Step away from work and your desk if possible."},
+    {"id":"revenue","start":"13:30","end":"15:30","title":"Client and revenue work","category":"business","mode":"focus","notes":"Calls, proposals, invoicing, outreach, and meetings. Keep the morning focused."},
+    {"id":"afternoon-buffer","start":"15:30","end":"16:00","title":"Buffer / reset","category":"buffer","mode":"flexible","notes":"Walk or seated reset, snack, and music."},
+    {"id":"second-wind","start":"16:00","end":"17:00","title":"Second wind block","category":"creative","mode":"flexible","notes":"Lighter creative work, learning, or side project."},
+    {"id":"shutdown","start":"17:00","end":"17:15","title":"Shutdown ritual","category":"planning","mode":"guided","notes":"Write tomorrow's Big 1, collect open loops in one list, close tabs."}
+  ],
+  "dayBoundary": {"after":"17:15","state":"off","label":"Evening off","notes":"Do not schedule quick work check-ins by default.","createCalendarEvent":false},
+  "weeklyThemes": {
+    "MO":{"title":"Planning and admin","notes":"Review week, set goals, finances, invoices."},
+    "TU":{"title":"Deep client / production work","notes":"Protect deep work."},
+    "WE":{"title":"Deep client / production work","notes":"Protect deep work."},
+    "TH":{"title":"Sales and outreach","notes":"Applications, outreach, meetings."},
+    "FR":{"title":"Side projects and weekly review","notes":"Experiments in the morning; review in the afternoon."},
+    "SA":{"title":"Optional light day","notes":"Light work only, if desired; no default timed block.","optional":true},
+    "SU":{"title":"Rest + weekly glance","notes":"Rest and optionally review the week ahead for 15 minutes; user chooses the time.","optional":true,"suggestedActivityDurationMinutes":15}
+  },
+  "rules": {"maxPriorityTasksPerDay":3,"bigOneRequiredForCompletion":false,"estimatedTimeMultiplier":2,"minimumStartMinutes":5,"ideaParkingLot":true,"offerBodyDoubling":true,"showVisualTimers":true,"missedBlockPolicy":"skip-and-resume-next","catchUpAutoSchedule":false,"allowShiftWholeDay":true,"allowPerBlockEdits":true,"respectExistingCalendarEvents":true,"defaultAutoModifyExistingEvents":false},
+  "notificationDefaults": {"enabled":false,"suggestedBlockIds":["big-one","shutdown"],"quietHoursRespected":true,"noPerSprintAlertsWithoutOptIn":true}
+}

@@ -1,0 +1,37 @@
+/* Regimen V2 — Spacing Tokens
+ * 4-point base grid. Component-specific spacing uses semantic tokens.
+ */
+
+:root {
+  /* ── Base Scale (multiples of 4px) ───────────────────────────────── */
+  --regimen-space-px:  1px;
+  --regimen-space-0:   0;
+  --regimen-space-1:   4px;
+  --regimen-space-2:   8px;
+  --regimen-space-3:   12px;
+  --regimen-space-4:   16px;
+  --regimen-space-5:   20px;
+  --regimen-space-6:   24px;
+  --regimen-space-7:   28px;
+  --regimen-space-8:   32px;
+  --regimen-space-10:  40px;
+  --regimen-space-12:  48px;
+  --regimen-space-14:  56px;
+  --regimen-space-16:  64px;
+  --regimen-space-18:  72px;
+  --regimen-space-20:  80px;
+
+  /* ── Semantic Spacing ─────────────────────────────────────────────── */
+  --regimen-gap-xs:    var(--regimen-space-1);   /* 4px  */
+  --regimen-gap-sm:    var(--regimen-space-2);   /* 8px  */
+  --regimen-gap-md:    var(--regimen-space-3);   /* 12px */
+  --regimen-gap-lg:    var(--regimen-space-4);   /* 16px */
+  --regimen-gap-xl:    var(--regimen-space-6);   /* 24px */
+  --regimen-gap-2xl:   var(--regimen-space-8);   /* 32px */
+
+  /* ── Padding Scales ───────────────────────────────────────────────── */
+  --regimen-pad-cell:      var(--regimen-space-2) var(--regimen-space-3);  /* table/list cells */
+  --regimen-pad-panel:     var(--regimen-space-4);                         /* card/panel interiors */
+  --regimen-pad-section:   var(--regimen-space-6) var(--regimen-space-5);  /* section containers */
+  --regimen-pad-page:      var(--regimen-space-6) var(--regimen-space-5) var(--regimen-space-10); /* page canvas */
+}

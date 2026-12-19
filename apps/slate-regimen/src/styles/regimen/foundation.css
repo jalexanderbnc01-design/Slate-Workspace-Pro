@@ -1,0 +1,55 @@
+/* Regimen V2 — Foundation
+ * Entry point for the Regimen design system.
+ * Import this file once from the app's CSS entry point.
+ *
+ * Loads:
+ *   1. Inter + DM Mono from Google Fonts
+ *   2. All design tokens (via tokens/index.css)
+ *   3. Regimen base resets scoped to the app root
+ */
+
+/* ── Design Tokens ────────────────────────────────────────────────────── */
+/* Note: Google Fonts @import is in index.css (must precede @import "tailwindcss") */
+@import './tokens/index.css';
+
+/* ── Base Resets (scoped to Regimen root) ─────────────────────────────── */
+
+/* The Regimen app runs inside an iframe; :root is already isolated.
+   Shell-level classes (.habit-tracker-shell, .v23App, .horizonApp, etc.)
+   additionally inherit from these tokens via their own CSS. */
+
+:root {
+  color-scheme: dark;
+  font-family:  var(--regimen-font-sans);
+  font-size:    var(--regimen-text-md);    /* 12px default */
+  line-height:  var(--regimen-leading-normal);
+  color:        var(--regimen-color-text);
+  background:   var(--regimen-color-bg-deep);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular numerics for all monospace metric displays */
+.regimen-metric,
+[data-metric],
+.font-mono {
+  font-family:          var(--regimen-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Scrollbar system-wide token binding */
+* {
+  scrollbar-color: var(--regimen-color-scrollbar-thumb) var(--regimen-color-scrollbar-track);
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background:    var(--regimen-color-scrollbar-thumb);
+  border-radius: var(--regimen-radius-round);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--regimen-color-border-dimmer);
+}

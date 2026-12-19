@@ -1,0 +1,45 @@
+/* Regimen V2 — Density Tokens
+ * Component-level sizing: touch targets, row heights, icon sizes.
+ * From Figma reference navigation geometry.
+ */
+
+:root {
+  /* ── Touch / Click Targets ────────────────────────────────────────── */
+  --regimen-touch-xs:   28px;
+  --regimen-touch-sm:   30px;
+  --regimen-touch-md:   32px;   /* compact action buttons */
+  --regimen-touch-lg:   37px;   /* sidebar navigation items (Figma ref) */
+  --regimen-touch-xl:   44px;   /* touch-friendly minimum */
+
+  /* ── Row Heights ──────────────────────────────────────────────────── */
+  --regimen-row-xs:     29px;
+  --regimen-row-sm:     34px;
+  --regimen-row-md:     40px;
+  --regimen-row-lg:     42px;
+  --regimen-row-xl:     48px;
+  --regimen-row-2xl:    58px;
+  --regimen-row-3xl:    68px;
+
+  /* ── Icon Sizes ───────────────────────────────────────────────────── */
+  --regimen-icon-xs:   11px;
+  --regimen-icon-sm:   13px;
+  --regimen-icon-md:   15px;
+  --regimen-icon-lg:   18px;
+  --regimen-icon-xl:   20px;
+
+  /* ── Badge / Pill ─────────────────────────────────────────────────── */
+  --regimen-badge-height:    21px;
+  --regimen-badge-padding:   2px 6px;
+  --regimen-badge-font-size: var(--regimen-text-xs);
+
+  /* ── Progress / Bar ───────────────────────────────────────────────── */
+  --regimen-progress-height-xs:  5px;
+  --regimen-progress-height-sm:  6px;
+  --regimen-progress-height-md:  8px;
+  --regimen-progress-height-lg: 13px;
+
+  /* ── Dot Indicators ───────────────────────────────────────────────── */
+  --regimen-dot-sm:  5px;
+  --regimen-dot-md:  7px;
+  --regimen-dot-lg:  9px;
+}

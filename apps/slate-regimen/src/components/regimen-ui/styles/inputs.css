@@ -1,0 +1,110 @@
+/* ── Shared field wrapper ─────────────────────────────────────────────── */
+.regimen-ui-field { display: flex; flex-direction: column; gap: var(--regimen-space-1); }
+.regimen-ui-field__label { font-size: var(--regimen-text-sm); font-weight: var(--regimen-weight-medium); color: var(--regimen-color-text); }
+.regimen-ui-field__required { color: var(--regimen-color-danger); margin-left: var(--regimen-space-1); }
+.regimen-ui-field__desc { font-size: var(--regimen-text-xs); color: var(--regimen-color-text-muted); }
+.regimen-ui-field__error { font-size: var(--regimen-text-xs); color: var(--regimen-color-danger); }
+
+/* ── Input wrap ──────────────────────────────────────────────────────── */
+.regimen-ui-input-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--regimen-color-surface);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  border-radius: var(--regimen-radius-sm);
+  transition: border-color var(--regimen-duration-fast) var(--regimen-ease-standard);
+  position: relative;
+}
+.regimen-ui-input-wrap:focus-within { border-color: var(--regimen-color-accent); outline: var(--regimen-focus-ring); }
+.regimen-ui-input-wrap--error { border-color: var(--regimen-color-danger); }
+.regimen-ui-input-wrap--disabled { opacity: 0.5; }
+
+.regimen-ui-input-wrap--xs { min-height: var(--regimen-touch-xs); }
+.regimen-ui-input-wrap--sm { min-height: var(--regimen-touch-sm); }
+.regimen-ui-input-wrap--md { min-height: var(--regimen-touch-md); }
+.regimen-ui-input-wrap--lg { min-height: var(--regimen-touch-lg); }
+.regimen-ui-input-wrap--xl { min-height: var(--regimen-touch-xl); }
+
+.regimen-ui-input-wrap__icon--left { padding-left: var(--regimen-space-3); color: var(--regimen-color-text-muted); pointer-events: none; }
+.regimen-ui-input-wrap__icon--right { padding-right: var(--regimen-space-3); color: var(--regimen-color-text-muted); pointer-events: none; }
+.regimen-ui-input-wrap__unit { padding: 0 var(--regimen-space-3); color: var(--regimen-color-text-muted); font-size: var(--regimen-text-sm); white-space: nowrap; }
+
+/* ── Base input ──────────────────────────────────────────────────────── */
+.regimen-ui-input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--regimen-space-2) var(--regimen-space-3);
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--regimen-color-text);
+  font-family: var(--regimen-font-sans);
+  font-size: var(--regimen-text-sm);
+  line-height: var(--regimen-leading-normal);
+}
+.regimen-ui-input::placeholder { color: var(--regimen-color-text-muted); }
+.regimen-ui-input[type=number]::-webkit-inner-spin-button,
+.regimen-ui-input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+.regimen-ui-input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.4); }
+.regimen-ui-input[type=time]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.4); }
+
+/* ── Search ──────────────────────────────────────────────────────────── */
+.regimen-ui-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--regimen-color-surface);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  border-radius: var(--regimen-radius-sm);
+}
+.regimen-ui-search:focus-within { border-color: var(--regimen-color-accent); outline: var(--regimen-focus-ring); }
+.regimen-ui-search__icon { margin-left: var(--regimen-space-3); color: var(--regimen-color-text-muted); pointer-events: none; flex-shrink: 0; }
+.regimen-ui-search__input { flex: 1; background: transparent; border: none; outline: none; padding: var(--regimen-space-2) var(--regimen-space-3); color: var(--regimen-color-text); font-family: var(--regimen-font-sans); font-size: var(--regimen-text-sm); }
+.regimen-ui-search__input::-webkit-search-cancel-button { display: none; }
+.regimen-ui-search__clear { padding: var(--regimen-space-2); color: var(--regimen-color-text-muted); background: none; border: none; cursor: pointer; display: flex; align-items: center; }
+.regimen-ui-search__clear:hover { color: var(--regimen-color-text); }
+
+/* ── TextArea ────────────────────────────────────────────────────────── */
+.regimen-ui-textarea {
+  width: 100%;
+  padding: var(--regimen-space-2) var(--regimen-space-3);
+  background: var(--regimen-color-surface);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  border-radius: var(--regimen-radius-sm);
+  color: var(--regimen-color-text);
+  font-family: var(--regimen-font-sans);
+  font-size: var(--regimen-text-sm);
+  line-height: var(--regimen-leading-relaxed);
+  min-height: 80px;
+  outline: none;
+}
+.regimen-ui-textarea:focus { border-color: var(--regimen-color-accent); outline: var(--regimen-focus-ring); }
+.regimen-ui-textarea--error { border-color: var(--regimen-color-danger); }
+.regimen-ui-textarea--resize-none { resize: none; }
+.regimen-ui-textarea--resize-vertical { resize: vertical; }
+.regimen-ui-textarea--resize-both { resize: both; }
+.regimen-ui-textarea::placeholder { color: var(--regimen-color-text-muted); }
+
+/* ── Select ──────────────────────────────────────────────────────────── */
+.regimen-ui-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.regimen-ui-select {
+  flex: 1;
+  appearance: none;
+  padding: var(--regimen-space-2) var(--regimen-space-8) var(--regimen-space-2) var(--regimen-space-3);
+  background: var(--regimen-color-surface);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  border-radius: var(--regimen-radius-sm);
+  color: var(--regimen-color-text);
+  font-family: var(--regimen-font-sans);
+  font-size: var(--regimen-text-sm);
+  outline: none;
+  cursor: pointer;
+}
+.regimen-ui-select:focus { border-color: var(--regimen-color-accent); outline: var(--regimen-focus-ring); }
+.regimen-ui-select-wrap--error .regimen-ui-select { border-color: var(--regimen-color-danger); }
+.regimen-ui-select-wrap__chevron { position: absolute; right: var(--regimen-space-3); pointer-events: none; color: var(--regimen-color-text-muted); }
+.regimen-ui-select option { background: var(--regimen-color-nav-bg); color: var(--regimen-color-text); }

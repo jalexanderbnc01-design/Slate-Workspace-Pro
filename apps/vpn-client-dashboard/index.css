@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "Fira Code", monospace;
+  
+  --color-vpn-bg: #f8fafc;
+  --color-vpn-surface: #ffffff;
+  --color-vpn-surface-light: #f1f5f9;
+  --color-vpn-accent: #2563eb;
+  --color-vpn-accent-glow: rgba(37, 99, 235, 0.08);
+}
+
+body {
+  background-color: var(--color-vpn-bg);
+  color: #334155;
+  font-family: var(--font-sans);
+}
+
+/* Custom scrollbar styling for a premium look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-vpn-accent);
+}
+

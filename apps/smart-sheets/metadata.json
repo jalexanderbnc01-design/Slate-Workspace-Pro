@@ -1,0 +1,6 @@
+{
+  "name": "Slate Smart Sheets",
+  "description": "A planning operating system with AI-powered smart sheets, probability engines, and mission control capabilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,162 @@
+/* ── Button ───────────────────────────────────────────────────────────── */
+.regimen-ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--regimen-space-2);
+  border-radius: var(--regimen-radius-sm);
+  font-family: var(--regimen-font-sans);
+  font-weight: var(--regimen-weight-medium);
+  line-height: 1;
+  cursor: pointer;
+  border: var(--regimen-border-width-1) solid transparent;
+  transition: background var(--regimen-duration-fast) var(--regimen-ease-standard),
+              color var(--regimen-duration-fast) var(--regimen-ease-standard),
+              border-color var(--regimen-duration-fast) var(--regimen-ease-standard),
+              opacity var(--regimen-duration-fast) var(--regimen-ease-standard);
+  position: relative;
+  white-space: nowrap;
+  user-select: none;
+}
+.regimen-ui-btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+.regimen-ui-btn:focus-visible { outline: var(--regimen-focus-ring); }
+
+/* sizes */
+.regimen-ui-btn--xs { font-size: var(--regimen-text-xs); padding: var(--regimen-space-1) var(--regimen-space-2); min-height: var(--regimen-touch-xs); }
+.regimen-ui-btn--sm { font-size: var(--regimen-text-sm); padding: var(--regimen-space-1) var(--regimen-space-3); min-height: var(--regimen-touch-sm); }
+.regimen-ui-btn--md { font-size: var(--regimen-text-sm); padding: var(--regimen-space-2) var(--regimen-space-4); min-height: var(--regimen-touch-md); }
+.regimen-ui-btn--lg { font-size: var(--regimen-text-md); padding: var(--regimen-space-2) var(--regimen-space-5); min-height: var(--regimen-touch-lg); }
+.regimen-ui-btn--xl { font-size: var(--regimen-text-lg); padding: var(--regimen-space-3) var(--regimen-space-6); min-height: var(--regimen-touch-xl); }
+.regimen-ui-btn--full { width: 100%; }
+
+/* variants */
+.regimen-ui-btn--primary {
+  background: var(--regimen-color-accent);
+  color: var(--regimen-primitive-bg-deep);
+  border-color: var(--regimen-color-accent);
+}
+.regimen-ui-btn--primary:hover:not(:disabled) { filter: brightness(1.1); }
+
+.regimen-ui-btn--secondary {
+  background: var(--regimen-color-surface);
+  color: var(--regimen-color-text);
+  border-color: var(--regimen-color-border);
+}
+.regimen-ui-btn--secondary:hover:not(:disabled) { background: var(--regimen-color-hover); }
+
+.regimen-ui-btn--ghost {
+  background: transparent;
+  color: var(--regimen-color-text-muted);
+  border-color: transparent;
+}
+.regimen-ui-btn--ghost:hover:not(:disabled) { background: var(--regimen-color-hover); color: var(--regimen-color-text); }
+
+.regimen-ui-btn--danger {
+  background: transparent;
+  color: var(--regimen-color-danger);
+  border-color: var(--regimen-color-danger);
+}
+.regimen-ui-btn--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--regimen-color-danger) 15%, transparent); }
+
+.regimen-ui-btn--success {
+  background: transparent;
+  color: var(--regimen-color-positive);
+  border-color: var(--regimen-color-positive);
+}
+.regimen-ui-btn--success:hover:not(:disabled) { background: color-mix(in srgb, var(--regimen-color-positive) 15%, transparent); }
+
+/* spinner */
+.regimen-ui-btn__spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: regimen-spin var(--regimen-duration-slower) linear infinite;
+}
+@keyframes regimen-spin { to { transform: rotate(360deg); } }
+
+.regimen-ui-btn__icon { display: inline-flex; align-items: center; }
+
+/* ── IconButton ──────────────────────────────────────────────────────── */
+.regimen-ui-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--regimen-radius-sm);
+  border: var(--regimen-border-width-1) solid transparent;
+  cursor: pointer;
+  transition: background var(--regimen-duration-fast) var(--regimen-ease-standard),
+              color var(--regimen-duration-fast) var(--regimen-ease-standard);
+  color: var(--regimen-color-text-muted);
+}
+.regimen-ui-icon-btn--xs { width: var(--regimen-touch-xs); height: var(--regimen-touch-xs); }
+.regimen-ui-icon-btn--sm { width: var(--regimen-touch-sm); height: var(--regimen-touch-sm); }
+.regimen-ui-icon-btn--md { width: var(--regimen-touch-md); height: var(--regimen-touch-md); }
+.regimen-ui-icon-btn--lg { width: var(--regimen-touch-lg); height: var(--regimen-touch-lg); }
+.regimen-ui-icon-btn--xl { width: var(--regimen-touch-xl); height: var(--regimen-touch-xl); }
+
+.regimen-ui-icon-btn--ghost:hover { background: var(--regimen-color-hover); color: var(--regimen-color-text); }
+.regimen-ui-icon-btn--ghost.regimen-ui-icon-btn--active { background: var(--regimen-color-active); color: var(--regimen-color-text); }
+.regimen-ui-icon-btn--secondary { background: var(--regimen-color-surface); border-color: var(--regimen-color-border); }
+.regimen-ui-icon-btn--secondary:hover { background: var(--regimen-color-hover); }
+.regimen-ui-icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.regimen-ui-icon-btn:focus-visible { outline: var(--regimen-focus-ring); }
+
+/* ── ToggleButton ────────────────────────────────────────────────────── */
+.regimen-ui-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--regimen-space-2);
+  padding: var(--regimen-space-1) var(--regimen-space-3);
+  border-radius: var(--regimen-radius-sm);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  background: transparent;
+  color: var(--regimen-color-text-muted);
+  cursor: pointer;
+  font-size: var(--regimen-text-sm);
+  font-family: var(--regimen-font-sans);
+  transition: background var(--regimen-duration-fast) var(--regimen-ease-standard),
+              color var(--regimen-duration-fast) var(--regimen-ease-standard);
+}
+.regimen-ui-toggle-btn--on { background: var(--regimen-color-selected); color: var(--regimen-color-text); border-color: var(--regimen-color-accent); }
+.regimen-ui-toggle-btn:hover:not([aria-pressed=true]) { background: var(--regimen-color-hover); color: var(--regimen-color-text); }
+.regimen-ui-toggle-btn:focus-visible { outline: var(--regimen-focus-ring); }
+
+/* ── ButtonGroup ─────────────────────────────────────────────────────── */
+.regimen-ui-btn-group { display: inline-flex; gap: var(--regimen-space-2); align-items: center; }
+.regimen-ui-btn-group--vertical { flex-direction: column; align-items: stretch; }
+.regimen-ui-btn-group--attached { gap: 0; }
+.regimen-ui-btn-group--attached > .regimen-ui-btn { border-radius: 0; border-left-width: 0; }
+.regimen-ui-btn-group--attached > .regimen-ui-btn:first-child { border-radius: var(--regimen-radius-sm) 0 0 var(--regimen-radius-sm); border-left-width: 1px; }
+.regimen-ui-btn-group--attached > .regimen-ui-btn:last-child { border-radius: 0 var(--regimen-radius-sm) var(--regimen-radius-sm) 0; }
+
+/* ── SplitButton ─────────────────────────────────────────────────────── */
+.regimen-ui-split-btn { position: relative; display: inline-flex; }
+.regimen-ui-split-btn__primary { border-radius: var(--regimen-radius-sm) 0 0 var(--regimen-radius-sm) !important; }
+.regimen-ui-split-btn__chevron { border-radius: 0 var(--regimen-radius-sm) var(--regimen-radius-sm) 0 !important; border-left-width: 0 !important; }
+.regimen-ui-split-btn__menu {
+  position: absolute;
+  top: calc(100% + var(--regimen-space-1));
+  right: 0;
+  min-width: 140px;
+  background: var(--regimen-color-nav-bg);
+  border: var(--regimen-border-width-1) solid var(--regimen-color-border);
+  border-radius: var(--regimen-radius-sm);
+  box-shadow: var(--regimen-shadow-md);
+  z-index: 50;
+  padding: var(--regimen-space-1) 0;
+}
+.regimen-ui-split-btn__item {
+  display: flex;
+  width: 100%;
+  padding: var(--regimen-space-2) var(--regimen-space-3);
+  font-size: var(--regimen-text-sm);
+  color: var(--regimen-color-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+.regimen-ui-split-btn__item:hover { background: var(--regimen-color-hover); }
+.regimen-ui-split-btn__item:disabled { opacity: 0.4; cursor: not-allowed; }

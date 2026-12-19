@@ -1,0 +1,23 @@
+{
+  "url": "http://127.0.0.1:4312/",
+  "initialBanner": true,
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4312/api/career/workspace"
+    }
+  ],
+  "responses": [
+    {
+      "status": 404,
+      "url": "http://127.0.0.1:4312/api/career/workspace"
+    }
+  ],
+  "requestCountAfterEdit": 1,
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "localSave": true,
+  "pass": true
+}

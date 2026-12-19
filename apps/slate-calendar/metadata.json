@@ -1,0 +1,6 @@
+{
+  "name": "Calendar App",
+  "description": "A comprehensive calendar application with month, week, day, and agenda views, event scheduling, categories, search, natural language AI parsing, and local storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

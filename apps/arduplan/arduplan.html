@@ -1,0 +1,3222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArduBlock Plan_Engine.abp *</title>
+  <style>
+    /* ==========================================================================
+       1. RETRO DESKTOP CHROME & ARDUBLOCK PALETTE
+       Zero external CSS or JS dependencies — self-contained Swing/macOS aesthetic
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #000000;
+      font-family: "Lucida Grande", "Tahoma", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Desktop Window */
+    .app-window {
+      width: 97vw;
+      height: 95vh;
+      max-width: 1540px;
+      max-height: 980px;
+      background: #e6e6e6;
+      border-radius: 7px 7px 4px 4px;
+      box-shadow: 0 22px 65px rgba(0, 0, 0, 0.9), 0 0 0 1px #555555;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Classic macOS / Swing Title Bar */
+    .title-bar {
+      height: 24px;
+      background: linear-gradient(180deg, #ededed 0%, #d4d4d4 50%, #c6c6c6 100%);
+      border-bottom: 1px solid #969696;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      position: relative;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+      z-index: 2;
+    }
+
+    .traffic-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+    }
+    .dot-close { background: radial-gradient(circle at 35% 35%, #ff8a80, #e53935); }
+    .dot-min { background: radial-gradient(circle at 35% 35%, #ffe57f, #fbc02d); }
+    .dot-max { background: radial-gradient(circle at 35% 35%, #b9f6ca, #43a047); }
+
+    .window-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2b2b2b;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+    }
+
+    /* Top Beveled Java Swing Toolbar */
+    .top-toolbar {
+      min-height: 36px;
+      background: linear-gradient(180deg, #f3f3f3 0%, #e1e1e1 100%);
+      border-bottom: 1px solid #9e9e9e;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 4px 12px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .toolbar-sep {
+      width: 1px;
+      height: 18px;
+      background: #adadad;
+      margin: 0 3px;
+    }
+
+    .swing-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f1f1 48%, #e2e2e2 52%, #ececec 100%);
+      border: 1px solid #8e8e8e;
+      border-radius: 4px;
+      padding: 3px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1f1f1f;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12), inset 0 1px 0 #ffffff;
+      cursor: pointer;
+      transition: all 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .swing-btn:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #e9f2fc 48%, #d4e6fa 52%, #e4f0fd 100%);
+      border-color: #5b87b8;
+    }
+
+    .swing-btn:active {
+      background: linear-gradient(180deg, #d0d0d0 0%, #e4e4e4 100%);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+      transform: translateY(0.5px);
+    }
+
+    .swing-btn.preset-crit {
+      border-color: #b74a4a;
+      color: #7c1919;
+    }
+    .swing-btn.preset-warn {
+      border-color: #b57d2b;
+      color: #6b4308;
+    }
+    .swing-btn.preset-ok {
+      border-color: #36875a;
+      color: #124d2c;
+    }
+    .swing-btn.active-tab {
+      background: linear-gradient(180deg, #d7e7fa 0%, #b5d2f5 100%);
+      border-color: #3b6ea8;
+      color: #102a4c;
+    }
+
+    /* ==========================================================================
+       2. WORKSPACE SPLIT: LEFT GLOSSY PILLS + CENTER #7F7F7F CANVAS
+       ========================================================================== */
+    .workspace-container {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+      background: #9a9a9a;
+    }
+
+    /* Left Category Sidebar */
+    .left-sidebar {
+      width: 178px;
+      background: #989898;
+      border-right: 1px solid #636363;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 25;
+      user-select: none;
+    }
+
+    .cat-pill {
+      height: 23px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.85), 0 -0.5px 0 rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(0, 0, 0, 0.58);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.65), inset 0 -2px 3px rgba(0, 0, 0, 0.35), 0 1px 1px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.1s ease;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .cat-pill::after {
+      content: '';
+      position: absolute;
+      top: 1px;
+      left: 7px;
+      right: 7px;
+      height: 7px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.05) 100%);
+      pointer-events: none;
+    }
+
+    .cat-pill:hover {
+      filter: brightness(1.08);
+      transform: translateX(1px);
+    }
+
+    .cat-pill.active {
+      outline: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85), inset 0 2px 3px rgba(255, 255, 255, 0.75);
+    }
+
+    .sidebar-telemetry {
+      margin-top: auto;
+      background: #7d7d7d;
+      border: 1px solid #575757;
+      border-radius: 4px;
+      padding: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      color: #f4f4f4;
+      line-height: 1.4;
+    }
+
+    /* Flyout Palette Drawer */
+    .palette-drawer {
+      position: absolute;
+      left: 178px;
+      top: 0;
+      bottom: 0;
+      width: 315px;
+      background: rgba(105, 105, 105, 0.97);
+      border-right: 2px solid #444444;
+      box-shadow: 6px 0 22px rgba(0, 0, 0, 0.5);
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    .palette-drawer.open {
+      display: flex;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #8a8a8a;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .drawer-card {
+      background: #5b5b5b;
+      border: 1px solid #8c8c8c;
+      border-radius: 5px;
+      padding: 8px;
+      margin-bottom: 8px;
+      color: #f2f2f2;
+      font-size: 11px;
+    }
+
+    /* Center #7F7F7F Gray Canvas + Docked Status Cards Deck */
+    .canvas-wrapper {
+      flex: 1;
+      position: relative;
+      background: #7F7F7F;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-scroll-area {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      padding: 12px 175px 60px 14px;
+      background-color: #7F7F7F;
+    }
+
+    /* Classic Java Swing Blue Scrollbars */
+    .canvas-scroll-area::-webkit-scrollbar {
+      width: 14px;
+      height: 14px;
+    }
+    .canvas-scroll-area::-webkit-scrollbar-track {
+      background: linear-gradient(180deg, #9c9c9c, #b8b8b8);
+      border: 1px solid #696969;
+    }
+    .canvas-scroll-area::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #749bf2 0%, #3d6ad6 50%, #2a53b8 100%);
+      border: 1px solid #26438f;
+      border-radius: 7px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+    .canvas-scroll-area::-webkit-scrollbar-corner {
+      background: #b0b0b0;
+    }
+
+    /* Floating Top-Right Minimap ("Main") */
+    .minimap-box {
+      position: absolute;
+      top: 8px;
+      right: 20px;
+      width: 144px;
+      height: 78px;
+      background: rgba(118, 118, 118, 0.9);
+      border: 1.5px solid #c5b672;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      z-index: 20;
+      overflow: hidden;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .minimap-label {
+      position: absolute;
+      bottom: 2px;
+      left: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 1px #000000;
+      pointer-events: none;
+    }
+
+    .minimap-viewport-rect {
+      position: absolute;
+      border: 1.5px solid #e53935;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       3. AUTHENTIC ARDUBLOCK PUZZLE-PIECE BLOCKS (NOTCHED & C-SHAPED)
+       ========================================================================== */
+    .ab-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.8), 0 -0.5px 0 rgba(0, 0, 0, 0.35);
+      letter-spacing: 0.1px;
+      white-space: nowrap;
+    }
+
+    .ab-slot-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
+      white-space: nowrap;
+    }
+
+    /* C-Block (Program & Rule if/else) */
+    .c-block {
+      display: inline-flex;
+      flex-direction: column;
+      position: relative;
+      filter: drop-shadow(1px 2px 1.5px rgba(0, 0, 0, 0.38));
+    }
+
+    .c-block-yellow {
+      --blk-bg: #e7dc29;
+      --blk-hi: #f7ef6a;
+      --blk-lo: #b8ad12;
+      --blk-border: #6f6806;
+    }
+
+    .c-header {
+      background: linear-gradient(180deg, var(--blk-hi) 0%, var(--blk-bg) 25%, var(--blk-bg) 85%, var(--blk-lo) 100%);
+      border: 1.5px solid var(--blk-border);
+      border-bottom: none;
+      border-radius: 5px 7px 0 0;
+      padding: 4px 10px 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 26px;
+      position: relative;
+    }
+
+    .has-top-notch::before {
+      content: '';
+      position: absolute;
+      top: -1.5px;
+      left: 14px;
+      width: 24px;
+      height: 5px;
+      background: #7F7F7F;
+      border-left: 1.5px solid var(--blk-border);
+      border-right: 1.5px solid var(--blk-border);
+      border-bottom: 1.5px solid var(--blk-border);
+      border-radius: 0 0 4px 4px;
+      z-index: 2;
+    }
+
+    .c-body-row {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .c-spine {
+      background: var(--blk-bg);
+      border-left: 1.5px solid var(--blk-border);
+      border-right: 1.5px solid var(--blk-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 6px;
+      position: relative;
+    }
+
+    .c-spine.program-spine {
+      width: 78px;
+      justify-content: flex-start;
+      padding-top: 290px;
+    }
+
+    .c-spine.if-spine {
+      width: 66px;
+      justify-content: center;
+    }
+
+    .c-mouth-container {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .c-branch {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .c-branch-bar {
+      background: linear-gradient(180deg, var(--blk-hi) 0%, var(--blk-bg) 45%, var(--blk-lo) 100%);
+      border-top: 1.5px solid var(--blk-border);
+      border-right: 1.5px solid var(--blk-border);
+      border-bottom: 1.5px solid var(--blk-border);
+      border-radius: 0 6px 6px 0;
+      padding: 2px 10px 2px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 22px;
+      margin-left: -1.5px;
+      position: relative;
+    }
+
+    .c-branch-bar.first-bar {
+      border-top: none;
+    }
+
+    .c-branch-bar::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 14px;
+      width: 24px;
+      height: 5px;
+      background: var(--blk-lo);
+      border-left: 1.5px solid var(--blk-border);
+      border-right: 1.5px solid var(--blk-border);
+      border-bottom: 1.5px solid var(--blk-border);
+      border-radius: 0 0 4px 4px;
+      z-index: 3;
+    }
+
+    .c-slot-statements {
+      min-height: 28px;
+      padding: 0 0 2px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0px;
+      border-left: 1px solid rgba(0, 0, 0, 0.15);
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    /* Active Branch Highlighting for Rule Evaluation */
+    .c-slot-statements.branch-active-true {
+      background-color: rgba(110, 231, 183, 0.22);
+      box-shadow: inset 3px 0 0 #34d399;
+    }
+    .c-slot-statements.branch-active-then {
+      background-color: rgba(251, 191, 36, 0.26);
+      box-shadow: inset 3px 0 0 #f59e0b;
+    }
+    .c-slot-statements.branch-active-crit {
+      background-color: rgba(248, 113, 113, 0.26);
+      box-shadow: inset 3px 0 0 #ef4444;
+    }
+    .c-slot-statements.branch-inactive {
+      opacity: 0.54;
+    }
+    .c-slot-statements.branch-active-crit {
+      background-color: rgba(248, 113, 113, 0.26);
+      box-shadow: inset 3px 0 0 #ef4444;
+    }
+    .c-slot-statements.branch-inactive {
+      opacity: 0.56;
+    }
+
+    .c-footer {
+      height: 14px;
+      background: linear-gradient(180deg, var(--blk-bg) 0%, var(--blk-lo) 100%);
+      border: 1.5px solid var(--blk-border);
+      border-top: 1.5px solid var(--blk-border);
+      border-radius: 0 5px 5px 5px;
+      width: 98px;
+      position: relative;
+    }
+
+    .c-footer::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 14px;
+      width: 24px;
+      height: 5px;
+      background: var(--blk-lo);
+      border-left: 1.5px solid var(--blk-border);
+      border-right: 1.5px solid var(--blk-border);
+      border-bottom: 1.5px solid var(--blk-border);
+      border-radius: 0 0 4px 4px;
+      z-index: 3;
+    }
+
+    /* Statement Puzzle Blocks */
+    .stmt-block {
+      display: inline-flex;
+      align-items: stretch;
+      position: relative;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+    }
+
+    .stmt-body {
+      background: linear-gradient(180deg, var(--blk-hi) 0%, var(--blk-bg) 18%, var(--blk-bg) 84%, var(--blk-lo) 100%);
+      border: 1.5px solid var(--blk-border);
+      border-radius: 5px 6px 6px 5px;
+      padding: 4px 9px 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+      min-height: 29px;
+    }
+
+    /* Top socket & Bottom tab */
+    .stmt-body::before {
+      content: '';
+      position: absolute;
+      top: -1.5px;
+      left: 14px;
+      width: 24px;
+      height: 4.5px;
+      background: rgba(0, 0, 0, 0.22);
+      border-left: 1.5px solid var(--blk-border);
+      border-right: 1.5px solid var(--blk-border);
+      border-bottom: 1.5px solid var(--blk-border);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .stmt-body::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 14px;
+      width: 24px;
+      height: 5px;
+      background: var(--blk-lo);
+      border-left: 1.5px solid var(--blk-border);
+      border-right: 1.5px solid var(--blk-border);
+      border-bottom: 1.5px solid var(--blk-border);
+      border-radius: 0 0 4px 4px;
+      z-index: 4;
+    }
+
+    /* Authentic ArduBlock Color Themes */
+    .theme-lightblue {
+      --blk-bg: #9ec0e6;
+      --blk-hi: #c4dcf7;
+      --blk-lo: #769cc7;
+      --blk-border: #3a5678;
+    }
+    .theme-varblue {
+      --blk-bg: #4f9be8;
+      --blk-hi: #82bcf7;
+      --blk-lo: #2e75bd;
+      --blk-border: #1e4b7a;
+    }
+    .theme-teal {
+      --blk-bg: #65c2a5;
+      --blk-hi: #94dec7;
+      --blk-lo: #42997e;
+      --blk-border: #255c4b;
+    }
+    .theme-green {
+      --blk-bg: #8ec349;
+      --blk-hi: #b5e079;
+      --blk-lo: #689929;
+      --blk-border: #3b5913;
+    }
+    .theme-peach {
+      --blk-bg: #e39e7d;
+      --blk-hi: #f5bfa6;
+      --blk-lo: #bd7857;
+      --blk-border: #6e3d26;
+    }
+    .theme-yellow {
+      --blk-bg: #e7dc29;
+      --blk-hi: #f7ef6a;
+      --blk-lo: #b8ad12;
+      --blk-border: #6f6806;
+    }
+    .theme-white {
+      --blk-bg: #e6e6e6;
+      --blk-hi: #ffffff;
+      --blk-lo: #bdbdbd;
+      --blk-border: #5e5e5e;
+    }
+    .theme-purple {
+      --blk-bg: #b98ce0;
+      --blk-hi: #d8b8f5;
+      --blk-lo: #9164b8;
+      --blk-border: #4e2f69;
+    }
+    .theme-crimson {
+      --blk-bg: #e06c6c;
+      --blk-hi: #f59c9c;
+      --blk-lo: #b34242;
+      --blk-border: #631c1c;
+    }
+
+    /* Hexagonal / Pointed Reporter Pills */
+    .rep-hex {
+      clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0% 50%);
+      padding: 2px 12px;
+      background: var(--blk-border);
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .rep-hex-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(180deg, var(--blk-hi) 0%, var(--blk-bg) 28%, var(--blk-bg) 78%, var(--blk-lo) 100%);
+      clip-path: polygon(7px 0%, calc(100% - 7px) 0%, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0% 50%);
+      padding: 2px 10px;
+      margin: -0.5px -10.5px;
+    }
+
+    /* Boolean / Comparison Test Block (Double chevron ends) */
+    .rep-bool {
+      clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+      background: var(--blk-border);
+      padding: 1.5px;
+      display: inline-flex;
+    }
+    .rep-bool-inner {
+      clip-path: polygon(9px 0%, calc(100% - 9px) 0%, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0% 50%);
+      background: linear-gradient(180deg, var(--blk-hi) 0%, var(--blk-bg) 25%, var(--blk-bg) 80%, var(--blk-lo) 100%);
+      padding: 2px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Math Operator Block */
+    .rep-math {
+      clip-path: polygon(9px 0%, calc(100% - 9px) 0%, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0% 50%);
+      background: var(--blk-border);
+      padding: 1.5px;
+      display: inline-flex;
+    }
+    .rep-math-inner {
+      clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0% 50%);
+      background: linear-gradient(180deg, var(--blk-hi) 0%, var(--blk-bg) 22%, var(--blk-bg) 82%, var(--blk-lo) 100%);
+      padding: 2px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .rep-pill {
+      border-radius: 9px 12px 12px 9px;
+      padding: 2px 10px;
+      background: linear-gradient(180deg, var(--blk-hi) 0%, var(--blk-bg) 25%, var(--blk-bg) 80%, var(--blk-lo) 100%);
+      border: 1.5px solid var(--blk-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Inline Editable Inputs inside Puzzle Blocks */
+    .inline-edit {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 3px;
+      color: #ffffff;
+      font-family: "Lucida Grande", "Tahoma", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.75);
+      padding: 1px 5px;
+      text-align: center;
+      outline: none;
+      cursor: text;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .inline-edit:hover, .inline-edit:focus {
+      background: rgba(0, 0, 0, 0.45);
+      border-color: #ffffff;
+    }
+    /* Clean date input styling inside blocks */
+    input[type="date"].inline-edit {
+      padding: 0 4px;
+      font-size: 11px;
+    }
+
+    .stepper-mini {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 11px;
+      width: 18px;
+      height: 18px;
+      line-height: 14px;
+      border-radius: 3px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .stepper-mini:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .rule-del-btn {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 3px;
+      padding: 1px 6px;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .rule-del-btn:hover {
+      background: #c62828;
+    }
+
+    /* ==========================================================================
+       4. DOCKED BOTTOM DECK: KPI SCORECARDS, TASK LIST & SERIAL MONITOR
+       ========================================================================== */
+    .status-dock {
+      background: #d9d9d9;
+      border-top: 2px solid #595959;
+      padding: 7px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+      z-index: 22;
+      max-height: 36vh;
+    }
+
+    .status-dock-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #2b2b2b;
+    }
+
+    .dock-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+
+    @media (max-width: 1150px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    @media (max-width: 680px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .status-card {
+      background: #f5f5f5;
+      border: 1px solid #8a8a8a;
+      border-left-width: 5px;
+      border-radius: 4px;
+      padding: 6px 8px;
+      box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .status-card.level-ok {
+      border-left-color: #2e7d32;
+      background: linear-gradient(180deg, #f3fbf5 0%, #e6f4ea 100%);
+    }
+    .status-card.level-warn {
+      border-left-color: #ef6c00;
+      background: linear-gradient(180deg, #fffaf0 0%, #fef0d6 100%);
+    }
+    .status-card.level-crit {
+      border-left-color: #c62828;
+      background: linear-gradient(180deg, #fff5f5 0%, #fde2e2 100%);
+    }
+
+    .card-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .card-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #4a4a4a;
+      letter-spacing: 0.2px;
+    }
+
+    .card-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+    .badge-ok { background: #2e7d32; }
+    .badge-warn { background: #ef6c00; }
+    .badge-crit { background: #c62828; }
+
+    .card-headline {
+      font-size: 12px;
+      font-weight: 700;
+      color: #141414;
+    }
+
+    .card-rec {
+      font-size: 10.5px;
+      color: #333333;
+      line-height: 1.25;
+    }
+
+    /* Work Package Task List Table */
+    .task-panel {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: #efefef;
+      border: 1px solid #8a8a8a;
+      border-radius: 4px;
+      padding: 6px 8px;
+      overflow: hidden;
+    }
+    .task-panel.active {
+      display: flex;
+    }
+
+    .task-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .task-add-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .task-input-sm {
+      background: #ffffff;
+      border: 1px solid #888888;
+      border-radius: 3px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+    .task-table-wrap {
+      overflow-y: auto;
+      max-height: 155px;
+      border: 1px solid #9e9e9e;
+      background: #ffffff;
+    }
+
+    .task-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: left;
+    }
+
+    .task-table th {
+      position: sticky;
+      top: 0;
+      background: linear-gradient(180deg, #e8e8e8 0%, #d4d4d4 100%);
+      border-bottom: 1px solid #8c8c8c;
+      padding: 4px 6px;
+      font-weight: 700;
+      color: #222222;
+      z-index: 2;
+    }
+
+    .task-table td {
+      padding: 3px 6px;
+      border-bottom: 1px solid #e2e2e2;
+      color: #1f1f1f;
+    }
+
+    .task-table tr:hover td {
+      background: #f0f6ff;
+    }
+
+    .stage-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #e3ecf7;
+      color: #1e4b7a;
+      border: 1px solid #9ec0e6;
+    }
+
+    .status-select {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid #888;
+      cursor: pointer;
+    }
+    .st-done { background: #d8f3dc; color: #1b4332; border-color: #52b788; }
+    .st-prog { background: #fff3cd; color: #664d03; border-color: #ffca2c; }
+    .st-block { background: #f8d7da; color: #842029; border-color: #f1aeb5; }
+    .st-not { background: #e9ecef; color: #495057; border-color: #adb5bd; }
+
+    /* Serial Monitor Console Strip */
+    .serial-strip {
+      background: #1e1e1e;
+      color: #d4f7d4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid #555555;
+      max-height: 110px;
+      overflow-y: auto;
+      line-height: 1.38;
+      display: none;
+    }
+    .serial-strip.active {
+      display: block;
+    }
+
+    .status-dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #2b2b2b;
+    }
+
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .cards-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status-card {
+      background: #f5f5f5;
+      border: 1px solid #8a8a8a;
+      border-left-width: 5px;
+      border-radius: 4px;
+      padding: 7px 10px;
+      box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .status-card.level-ok {
+      border-left-color: #2e7d32;
+      background: linear-gradient(180deg, #f3fbf5 0%, #e6f4ea 100%);
+    }
+    .status-card.level-warn {
+      border-left-color: #ef6c00;
+      background: linear-gradient(180deg, #fffaf0 0%, #fef0d6 100%);
+    }
+    .status-card.level-crit {
+      border-left-color: #c62828;
+      background: linear-gradient(180deg, #fff5f5 0%, #fde2e2 100%);
+    }
+
+    .card-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #4a4a4a;
+    }
+
+    .card-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+    }
+    .badge-ok { background: #2e7d32; }
+    .badge-warn { background: #ef6c00; }
+    .badge-crit { background: #c62828; }
+
+    .card-headline {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    .card-rec {
+      font-size: 11px;
+      color: #333333;
+      line-height: 1.3;
+    }
+
+    /* Serial Monitor Console Strip */
+    .serial-strip {
+      background: #1e1e1e;
+      color: #d4f7d4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid #555555;
+      max-height: 62px;
+      overflow-y: auto;
+      line-height: 1.35;
+    }
+
+    /* Bottom Footer Bar */
+    .bottom-footer {
+      height: 34px;
+      background: linear-gradient(180deg, #eaeaea 0%, #dcdcdc 100%);
+      border-top: 1px solid #9e9e9e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 16px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .version-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #262626;
+    }
+
+    /* ==========================================================================
+       5. RETRO DIALOG MODAL FOR "+ ADD CUSTOM RULE" & JSON EXPORT
+       ========================================================================== */
+    .retro-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .retro-modal-overlay.open {
+      display: flex;
+    }
+    .retro-dialog {
+      background: #e6e6e6;
+      border: 1px solid #555555;
+      border-radius: 6px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+      width: 92%;
+      max-width: 520px;
+      overflow: hidden;
+    }
+    .dialog-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+      color: #222222;
+    }
+    .dialog-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dialog-row label {
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .dialog-input {
+      background: #ffffff;
+      border: 1px solid #888888;
+      border-radius: 3px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       DESKTOP APPLICATION WINDOW
+       ======================================================================== -->
+  <div class="app-window" id="appWindow">
+    <!-- Title Bar -->
+    <div class="title-bar">
+      <div class="traffic-lights">
+        <div class="traffic-dot dot-close" title="Close"></div>
+        <div class="traffic-dot dot-min" title="Minimize"></div>
+        <div class="traffic-dot dot-max" title="Zoom" onclick="toggleMaximize()"></div>
+      </div>
+      <div class="window-title" id="windowTitle">ArduBlock Plan_Engine.abp *</div>
+    </div>
+
+    <!-- Top Beveled Java Swing Toolbar -->
+    <div class="top-toolbar">
+      <button class="swing-btn" id="btnNew">New</button>
+      <button class="swing-btn" id="btnSave">Save</button>
+      <button class="swing-btn" id="btnSaveAs">Save As</button>
+      <button class="swing-btn" id="btnOpen">Open</button>
+      <button class="swing-btn" id="btnToolbarPlanLib">Plan Library</button>
+      <button class="swing-btn" id="btnToolbarTaskList">Task List</button>
+      <button class="swing-btn" id="btnToolbarAddRule">Add Rule</button>
+      <button class="swing-btn" id="btnResetDemo">Reset Demo</button>
+      <div class="toolbar-sep"></div>
+      <button class="swing-btn" id="btnPresetDefault">Default v1.0</button>
+      <button class="swing-btn preset-crit" id="btnPresetCritical">Behind + Critical</button>
+      <button class="swing-btn preset-warn" id="btnPresetOverBudget">Over Budget</button>
+      <button class="swing-btn preset-ok" id="btnPresetOnTrack">On Track</button>
+    </div>
+
+    <!-- Main Split Workspace: Left Category Sidebar + Center #7F7F7F Canvas -->
+    <div class="workspace-container">
+      <!-- Left Glossy Pill Category Sidebar -->
+      <aside class="left-sidebar" id="categorySidebar"></aside>
+
+      <!-- Flyout Block Schema & Strategy Library Drawer -->
+      <div class="palette-drawer" id="paletteDrawer">
+        <div class="drawer-header">
+          <span id="drawerTitle">Schema Blocks</span>
+          <button class="swing-btn" style="padding: 1px 6px;" onclick="closeDrawer()">✕</button>
+        </div>
+        <div id="drawerContent"></div>
+      </div>
+
+      <!-- Center Canvas + Docked Bottom Deck -->
+      <div class="canvas-wrapper" onclick="if(event.target === this) closeDrawer()">
+        <!-- Floating Top-Right "Main" Minimap -->
+        <div class="minimap-box" id="minimapBox" title="Workspace Navigator (Main)">
+          <canvas id="minimapCanvas" width="144" height="78"></canvas>
+          <div class="minimap-viewport-rect" id="minimapViewport"></div>
+          <div class="minimap-label">Main</div>
+        </div>
+
+        <!-- Scrollable Interlocking Puzzle Blocks Canvas -->
+        <div class="canvas-scroll-area" id="canvasScrollArea" onscroll="updateMinimap()">
+          <div id="blocksRoot" class="inline-block min-w-max pb-12"></div>
+        </div>
+
+        <!-- Docked Status Cards, Task List & Serial Monitor Console -->
+        <section class="status-dock" id="statusDock">
+          <div class="status-dock-header">
+            <div class="dock-tabs">
+              <button class="swing-btn active-tab" id="tabKpiBtn" onclick="switchDockTab('kpi')">KPI Scorecards (6)</button>
+              <button class="swing-btn" id="tabTasksBtn" onclick="switchDockTab('tasks')">Work Package Task List (<span id="taskCountBadge">15</span>)</button>
+              <button class="swing-btn" id="tabSerialBtn" onclick="switchDockTab('serial')">Serial Monitor (console.log)</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 11px;">
+                <input type="checkbox" id="chkSyncTaskList" />
+                <span>Auto-sync <code>tasks[]</code> &rarr; <code>status</code></span>
+              </label>
+              <span id="storageBadge" style="font-family: monospace; color: #333;">localStorage: ready</span>
+            </div>
+          </div>
+
+          <!-- Tab 1: Top KPI Scorecards (Matches Tab 1 Row 4 of Spreadsheet) -->
+          <div class="kpi-grid active" id="dockPanelKpi">
+            <div class="status-card level-warn" id="cardPacing">
+              <div class="card-top-line">
+                <span class="card-title">Pacing Status</span>
+                <span class="card-badge badge-warn" id="badgePacing">BEHIND</span>
+              </div>
+              <div class="card-headline" id="headlinePacing">BEHIND PACE (-2.0 tasks)</div>
+              <div class="card-rec" id="recPacing">Action: Use buffer &amp; re-prioritize</div>
+            </div>
+
+            <div class="status-card level-ok" id="cardTasks">
+              <div class="card-top-line">
+                <span class="card-title">Tasks Progress</span>
+                <span class="card-badge badge-ok" id="badgeTasks">45%</span>
+              </div>
+              <div class="card-headline" id="headlineTasks">18 / 40 Done (45%)</div>
+              <div class="card-rec" id="recTasks">Expected: 20.0 | WIP: 8 | Blocked: 1</div>
+            </div>
+
+            <div class="status-card level-ok" id="cardRunway">
+              <div class="card-top-line">
+                <span class="card-title">Time Runway</span>
+                <span class="card-badge badge-ok" id="badgeRunway">14d LEFT</span>
+              </div>
+              <div class="card-headline" id="headlineRunway">14 Days Left</div>
+              <div class="card-rec" id="recRunway">Elapsed: 14d | Total: 28d</div>
+            </div>
+
+            <div class="status-card level-warn" id="cardBuffer">
+              <div class="card-top-line">
+                <span class="card-title">Buffer Reserve</span>
+                <span class="card-badge badge-warn" id="badgeBuffer">3d / 5d</span>
+              </div>
+              <div class="card-headline" id="headlineBuffer">3 / 5 Buffer Days Left</div>
+              <div class="card-rec" id="recBuffer">2 buffer days absorbed by slip</div>
+            </div>
+
+            <div class="status-card level-ok" id="cardBudget">
+              <div class="card-top-line">
+                <span class="card-title">Budget Variance</span>
+                <span class="card-badge badge-ok" id="badgeBudget">UNDER</span>
+              </div>
+              <div class="card-headline" id="headlineBudget">+$2,600 Remaining</div>
+              <div class="card-rec" id="recBudget">Spent: $2,400 | Committed: $450</div>
+            </div>
+
+            <div class="status-card level-warn" id="cardBurnRate">
+              <div class="card-top-line">
+                <span class="card-title">Unit Burn Rate</span>
+                <span class="card-badge badge-warn" id="badgeBurnRate">HIGH</span>
+              </div>
+              <div class="card-headline" id="headlineBurnRate">$133.33 / task</div>
+              <div class="card-rec" id="recBurnRate">Target: $125.00 / task</div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Work Package Task List (Upstream Sensor Feed — Tab 4 of Spreadsheet) -->
+          <div class="task-panel" id="dockPanelTasks">
+            <div class="task-toolbar">
+              <div class="task-add-form">
+                <input type="text" id="newTaskName" class="task-input-sm" placeholder="New work package name..." style="width: 190px;" />
+                <select id="newTaskStage" class="task-input-sm">
+                  <option value="Thinking">Thinking</option>
+                  <option value="Deciding">Deciding</option>
+                  <option value="Testing">Testing</option>
+                  <option value="Simulation">Simulation</option>
+                  <option value="Learning">Learning</option>
+                </select>
+                <select id="newTaskStatus" class="task-input-sm">
+                  <option value="Not Started">Not Started</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Done">Done</option>
+                  <option value="Blocked">Blocked</option>
+                </select>
+                <input type="text" id="newTaskOwner" class="task-input-sm" placeholder="Owner" value="Lead" style="width: 75px;" />
+                <button class="swing-btn preset-ok" style="padding: 2px 8px;" onclick="addNewTaskItem()">+ Add Task</button>
+              </div>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <span id="taskSummaryLine" style="font-family: monospace; color: #333;">Done: 18 | WIP: 8 | Blocked: 1</span>
+                <button class="swing-btn" style="padding: 2px 8px;" onclick="syncStatusFromTasks(true)">Sync Sensor Counts from Task List</button>
+              </div>
+            </div>
+            <div class="task-table-wrap">
+              <table class="task-table">
+                <thead>
+                  <tr>
+                    <th style="width: 72px;">Task ID</th>
+                    <th>Work Package / Task Name</th>
+                    <th style="width: 95px;">Planning Stage</th>
+                    <th style="width: 112px;">Sensor Status</th>
+                    <th style="width: 72px;">Priority</th>
+                    <th style="width: 75px;">Owner</th>
+                    <th style="width: 88px;">Due Date</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="taskTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 3: Serial Monitor Console Log -->
+          <div class="serial-strip" id="serialConsole"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Classic Swing Status Bar -->
+    <footer class="bottom-footer">
+      <button class="swing-btn" id="btnSaveImage">Save as image...</button>
+      <button class="swing-btn" id="btnToggleDock">Hide Bottom Deck</button>
+      <span class="version-label">v 20140704 (plan-engine-v2)</span>
+    </footer>
+  </div>
+
+  <!-- Hidden file input for opening saved JSON snapshots -->
+  <input type="file" id="fileOpenInput" accept=".abp,.json" style="display: none;" />
+
+  <!-- Modal for "+ Add Custom Rule" -->
+  <div class="retro-modal-overlay" id="customRuleModal">
+    <div class="retro-dialog">
+      <div class="title-bar">
+        <div class="traffic-lights">
+          <div class="traffic-dot dot-close" onclick="closeCustomRuleModal()"></div>
+        </div>
+        <div class="window-title">Append New Rule to RULES[] Array</div>
+      </div>
+      <div class="dialog-body">
+        <div style="font-size: 11px; color: #444;">
+          Adds a new <code>{ name, test(plan, status, metrics), action(plan, status, metrics) }</code> block directly into <code>RULES[]</code> and renders it inside the yellow <b>loop</b> mouth.
+        </div>
+
+        <div class="dialog-row">
+          <label for="crName">Rule Name (<code>rule.name</code>)</label>
+          <input type="text" id="crName" class="dialog-input" value="80% Budget Burn Warning" />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 80px 1fr; gap: 8px;">
+          <div class="dialog-row">
+            <label for="crMetric">Variable / Metric</label>
+            <select id="crMetric" class="dialog-input">
+              <option value="budgetPct">budgetPct (% spent)</option>
+              <option value="daysLeft">daysLeft (days)</option>
+              <option value="bufferRemaining">bufferRemaining (days)</option>
+              <option value="unitCostActual">unitCostActual ($/task)</option>
+              <option value="inProgressTasks">status.inProgressTasks</option>
+              <option value="blockedTasks">status.blockedTasks</option>
+              <option value="taskGap">taskGap (tasks behind)</option>
+              <option value="tasksDone">status.tasksDone</option>
+              <option value="spent">plan.spent ($)</option>
+            </select>
+          </div>
+          <div class="dialog-row">
+            <label for="crOp">Operator</label>
+            <select id="crOp" class="dialog-input">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+              <option value=">">&gt;</option>
+              <option value="<">&lt;</option>
+            </select>
+          </div>
+          <div class="dialog-row">
+            <label for="crThreshold">Threshold Value</label>
+            <input type="number" id="crThreshold" class="dialog-input" value="80" />
+          </div>
+        </div>
+
+        <div class="dialog-row">
+          <label for="crActionText">THEN Action Recommendation (<code>rule.action()</code>)</label>
+          <input type="text" id="crActionText" class="dialog-input" value="Review vendor invoices and freeze non-essential spending." />
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button class="swing-btn" onclick="closeCustomRuleModal()">Cancel</button>
+          <button class="swing-btn preset-ok" id="btnConfirmCustomRule">Append to RULES[]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================================================
+    // SECTION 1: SETUP — DEFAULT STATE, TASKS[] SENSOR FEED & LOCALSTORAGE
+    // Maps directly to Tab 1 (SETUP) and Tab 4 (Task List) of the spreadsheet
+    // ==========================================================================
+    const STORAGE_KEY = "ardublock_plan_engine_v2";
+
+    function formatDateISO(dateObj) {
+      const d = dateObj instanceof Date && !isNaN(dateObj) ? dateObj : new Date(2026, 11, 3);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function parseDateISO(str, fallback) {
+      if (!str || typeof str !== "string") return new Date(fallback);
+      const parts = str.split("-").map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return new Date(fallback);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function getDefaultTasks() {
+      return [
+        { id: "TASK-01", name: "Define core release scope & MVP boundaries", stage: "Thinking", status: "Done", priority: "High", owner: "Lead", due: "2026-11-21", notes: "Completed in Wave 1" },
+        { id: "TASK-02", name: "Audit vendor & tooling budget lines", stage: "Deciding", status: "Done", priority: "High", owner: "Ops", due: "2026-11-23", notes: "Approved $5,000 ceiling" },
+        { id: "TASK-03", name: "Establish rules-based engine schema", stage: "Thinking", status: "Done", priority: "High", owner: "Arch", due: "2026-11-25", notes: "setup / loop / test / then / else" },
+        { id: "TASK-04", name: "Build linear pace & buffer telemetry", stage: "Simulation", status: "Done", priority: "High", owner: "Dev", due: "2026-11-27", notes: "checkPlan formulas verified" },
+        { id: "TASK-05", name: "Implement UI status cards & serial trace", stage: "Testing", status: "Done", priority: "Medium", owner: "UI", due: "2026-11-30", notes: "6 KPI cards active" },
+        { id: "TASK-06", name: "Configure localStorage persistence layer", stage: "Testing", status: "Done", priority: "Medium", owner: "Dev", due: "2026-12-01", notes: "Wrapped in try/catch" },
+        { id: "TASK-07", name: "Core API authentication & rate limiter", stage: "Testing", status: "In Progress", priority: "Critical", owner: "Backend", due: "2026-12-05", notes: "Slightly behind; candidate for time-boxing" },
+        { id: "TASK-08", name: "Integration test suite for payment hooks", stage: "Testing", status: "In Progress", priority: "High", owner: "QA", due: "2026-12-07", notes: "Waiting on sandbox keys" },
+        { id: "TASK-09", name: "Pre-mortem risk review on deployment pipeline", stage: "Simulation", status: "In Progress", priority: "High", owner: "Ops", due: "2026-12-08", notes: "Triggered by buffer warning" },
+        { id: "TASK-10", name: "Refactor legacy export module", stage: "Deciding", status: "Blocked", priority: "Medium", owner: "Dev", due: "2026-12-10", notes: "Blocked by TASK-07 schema" },
+        { id: "TASK-11", name: "Write operator runbook & escalation SOP", stage: "Thinking", status: "In Progress", priority: "Medium", owner: "Lead", due: "2026-12-11", notes: "Draft 60% complete" },
+        { id: "TASK-12", name: "Load simulation at 2x peak concurrency", stage: "Simulation", status: "Not Started", priority: "High", owner: "QA", due: "2026-12-13", notes: "Scheduled Wave 2" },
+        { id: "TASK-13", name: "Defer non-essential v1.1 UI polish items", stage: "Deciding", status: "Not Started", priority: "Low", owner: "UI", due: "2026-12-14", notes: "MVP fallback candidate" },
+        { id: "TASK-14", name: "Final release candidate sign-off", stage: "Testing", status: "Not Started", priority: "Critical", owner: "Lead", due: "2026-12-16", notes: "Gate before launch" },
+        { id: "TASK-15", name: "Post-launch retrospective & metrics capture", stage: "Learning", status: "Not Started", priority: "Medium", owner: "All", due: "2026-12-17", notes: "Closeout ceremony" }
+      ];
+    }
+
+    function getDefaultState() {
+      // Exact baseline dates & numbers from the ArduPlan spreadsheet
+      const today = new Date(2026, 11, 3);     // 2026-12-03
+      const deadline = new Date(2026, 11, 17); // 2026-12-17 (14 days left)
+
+      return {
+        plan: {
+          goal: "Ship Core Release v1.0",
+          deadline: deadline,
+          totalTasks: 40,
+          budget: 5000,
+          spent: 2400,
+          committedCosts: 450,
+          bufferDays: 5
+        },
+        status: {
+          tasksDone: 18,
+          inProgressTasks: 8,
+          blockedTasks: 1,
+          daysElapsed: 14,
+          today: today,
+          syncFromTaskList: false
+        },
+        tasks: getDefaultTasks(),
+        enabledRuleIds: [
+          "rule_escalate",
+          "rule_buffer",
+          "rule_ontrack",
+          "rule_budget",
+          "rule_burnrate",
+          "strat_premortem",
+          "strat_timeboxing"
+        ]
+      };
+    }
+
+    function loadState() {
+      const defaults = getDefaultState();
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return { state: defaults, storageMsg: "localStorage: initialized defaults" };
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.plan || !parsed.status) {
+          return { state: defaults, storageMsg: "localStorage: reset invalid data" };
+        }
+        return {
+          state: {
+            plan: {
+              goal: typeof parsed.plan.goal === "string" ? parsed.plan.goal : defaults.plan.goal,
+              deadline: parseDateISO(parsed.plan.deadline, defaults.plan.deadline),
+              totalTasks: Math.max(1, Number(parsed.plan.totalTasks) || defaults.plan.totalTasks),
+              budget: Math.max(0, Number(parsed.plan.budget) ?? defaults.plan.budget),
+              spent: Math.max(0, Number(parsed.plan.spent) ?? defaults.plan.spent),
+              committedCosts: Math.max(0, Number(parsed.plan.committedCosts) ?? defaults.plan.committedCosts),
+              bufferDays: Math.max(0, Number(parsed.plan.bufferDays) ?? defaults.plan.bufferDays)
+            },
+            status: {
+              tasksDone: Math.max(0, Number(parsed.status.tasksDone) ?? defaults.status.tasksDone),
+              inProgressTasks: Math.max(0, Number(parsed.status.inProgressTasks) ?? defaults.status.inProgressTasks),
+              blockedTasks: Math.max(0, Number(parsed.status.blockedTasks) ?? defaults.status.blockedTasks),
+              daysElapsed: Math.max(0, Number(parsed.status.daysElapsed) ?? defaults.status.daysElapsed),
+              today: parseDateISO(parsed.status.today, defaults.status.today),
+              syncFromTaskList: Boolean(parsed.status.syncFromTaskList)
+            },
+            tasks: Array.isArray(parsed.tasks) && parsed.tasks.length > 0 ? parsed.tasks : defaults.tasks,
+            enabledRuleIds: Array.isArray(parsed.enabledRuleIds) ? parsed.enabledRuleIds : defaults.enabledRuleIds
+          },
+          storageMsg: "localStorage: restored saved plan"
+        };
+      } catch (err) {
+        console.warn("[ArduBlock setup] localStorage unavailable:", err);
+        return { state: defaults, storageMsg: "localStorage: unavailable (in-memory)" };
+      }
+    }
+
+    function saveState(state) {
+      try {
+        const payload = {
+          plan: {
+            goal: state.plan.goal,
+            deadline: formatDateISO(state.plan.deadline),
+            totalTasks: state.plan.totalTasks,
+            budget: state.plan.budget,
+            spent: state.plan.spent,
+            committedCosts: state.plan.committedCosts,
+            bufferDays: state.plan.bufferDays
+          },
+          status: {
+            tasksDone: state.status.tasksDone,
+            inProgressTasks: state.status.inProgressTasks,
+            blockedTasks: state.status.blockedTasks,
+            daysElapsed: state.status.daysElapsed,
+            today: formatDateISO(state.status.today),
+            syncFromTaskList: state.status.syncFromTaskList
+          },
+          tasks: state.tasks,
+          enabledRuleIds: state.enabledRuleIds
+        };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        return "localStorage: saved";
+      } catch (err) {
+        console.warn("[ArduBlock setup] localStorage save failed:", err);
+        return "localStorage: save blocked";
+      }
+    }
+
+    // ==========================================================================
+    // SECTION 2: LOOP — checkPlan(plan, status) EXPANDED TELEMETRY ENGINE
+    // Maps directly to Tab 1 Section 3 (LOOP) & Block Components Reference
+    // ==========================================================================
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+    function checkPlan(plan, status) {
+      const todayMid = new Date(status.today.getFullYear(), status.today.getMonth(), status.today.getDate());
+      const deadlineMid = new Date(plan.deadline.getFullYear(), plan.deadline.getMonth(), plan.deadline.getDate());
+
+      // 1. Time & Linear Pace (arduplan_calc_days_left, arduplan_calc_expected)
+      const rawDaysDiff = Math.round((deadlineMid - todayMid) / MS_PER_DAY);
+      const daysLeft = Math.max(0, rawDaysDiff);
+      const totalDuration = status.daysElapsed + daysLeft;
+
+      const expectedDone = totalDuration > 0
+        ? (status.daysElapsed / totalDuration) * plan.totalTasks
+        : plan.totalTasks;
+
+      // 2. Boolean Condition Flags (arduplan_cond_pace_slip, arduplan_cond_overbudget)
+      const behind = status.tasksDone < expectedDone;
+      const overBudget = plan.spent > plan.budget;
+      const criticalBuffer = daysLeft < plan.bufferDays;
+
+      // 3. Buffer Decay & Burn Rate (arduplan_calc_buffer_decay, arduplan_calc_burnrate)
+      const taskGap = Number((expectedDone - status.tasksDone).toFixed(1));
+      const slipTasks = Math.max(0, Math.round(expectedDone - status.tasksDone));
+      const bufferRemaining = Math.max(0, plan.bufferDays - slipTasks);
+
+      const budgetVariance = plan.budget - plan.spent;
+      const budgetPct = plan.budget > 0 ? (plan.spent / plan.budget) * 100 : (plan.spent > 0 ? 100 : 0);
+
+      const unitCostActual = status.tasksDone > 0 ? plan.spent / status.tasksDone : 0;
+      const unitCostTarget = plan.totalTasks > 0 ? plan.budget / plan.totalTasks : 0;
+      const burnRateExceeded = status.tasksDone > 0 && unitCostActual > unitCostTarget;
+
+      const completionPct = plan.totalTasks > 0
+        ? Math.min(100, Math.round((status.tasksDone / plan.totalTasks) * 100))
+        : 0;
+
+      return {
+        daysLeft,
+        rawDaysDiff,
+        totalDuration,
+        expectedDone,
+        behind,
+        overBudget,
+        criticalBuffer,
+        taskGap,
+        slipTasks,
+        bufferRemaining,
+        budgetVariance,
+        budgetPct,
+        unitCostActual,
+        unitCostTarget,
+        burnRateExceeded,
+        completionPct
+      };
+    }
+
+    // ==========================================================================
+    // SECTION 3: TEST / THEN / ELSE — EXECUTABLE RULES[] (5 CORE + 6 STRATEGIES)
+    // Maps directly to Tab 1 Section 4 & Tab 3 (Strategy Library)
+    // ==========================================================================
+    const RULES = [
+      // --- CORE ENGINE RULES (Tab 1) ---
+      {
+        id: "rule_escalate",
+        category: "Core Guardrail",
+        blockId: "arduplan_cond_critical",
+        name: "Escalate Critical Slip",
+        level: "crit",
+        isCustom: false,
+        testLabel: "behind == true  AND  daysLeft < bufferDays",
+        thenLabel: "ESCALATE: cut non-essential scope or add capacity immediately",
+        elseLabel: "No critical escalation needed",
+        test(plan, status, m) {
+          return m.behind && m.daysLeft < plan.bufferDays;
+        },
+        action(plan, status, m) {
+          return {
+            badge: "ESCALATE",
+            headline: `Behind by ${Math.abs(m.taskGap)} tasks with ${m.daysLeft}d left (< ${plan.bufferDays}d buffer)`,
+            recommendation: "Escalate immediately: cut secondary scope, unblock bottlenecks, or reset deadline."
+          };
+        },
+        elseAction() {
+          return null;
+        }
+      },
+      {
+        id: "rule_buffer",
+        category: "Core Guardrail",
+        blockId: "arduplan_cond_pace_slip",
+        name: "Buffer & Re-prioritize",
+        level: "warn",
+        isCustom: false,
+        testLabel: "behind == true  AND  daysLeft >= bufferDays",
+        thenLabel: "USE BUFFER: absorb slip into bufferDays & re-prioritize backlog",
+        elseLabel: "Buffer absorption inactive",
+        test(plan, status, m) {
+          return m.behind && m.daysLeft >= plan.bufferDays;
+        },
+        action(plan, status, m) {
+          return {
+            badge: "BEHIND // BUFFER",
+            headline: `Behind pace by ${Math.abs(m.taskGap)} tasks (${m.daysLeft}d left >= ${plan.bufferDays}d buffer)`,
+            recommendation: `Use buffer (${m.bufferRemaining}d/${plan.bufferDays}d left) & re-prioritize critical-path tasks.`
+          };
+        },
+        elseAction() {
+          return null;
+        }
+      },
+      {
+        id: "rule_ontrack",
+        category: "Core Guardrail",
+        blockId: "arduplan_cond_ontrack",
+        name: "On-Track Pace Check",
+        level: "ok",
+        isCustom: false,
+        testLabel: "behind == false  (tasksDone >= expectedDone)",
+        thenLabel: "REPORT ON TRACK: maintain current velocity & protect buffer",
+        elseLabel: "Pace behind target; deferring to buffer/escalation rules",
+        test(plan, status, m) {
+          return !m.behind;
+        },
+        action(plan, status, m) {
+          const lead = Math.abs(m.taskGap);
+          return {
+            badge: "ON TRACK",
+            headline: lead > 0 ? `Ahead of linear pace by ${lead} tasks` : "Directly on expected linear pace",
+            recommendation: "Report on track: continue steady execution and preserve buffer days."
+          };
+        },
+        elseAction() {
+          return null;
+        }
+      },
+      {
+        id: "rule_budget",
+        category: "Core Guardrail",
+        blockId: "arduplan_cond_overbudget",
+        name: "Budget Overrun Guardrail",
+        level: "crit",
+        isCustom: false,
+        testLabel: "overBudget == true  (spent > budget)",
+        thenLabel: "WARN OVER BUDGET: freeze discretionary spend & audit costs",
+        elseLabel: "WITHIN BUDGET: spend is inside approved ceiling",
+        test(plan, status, m) {
+          return m.overBudget;
+        },
+        action(plan, status, m) {
+          return {
+            badge: "OVER BUDGET",
+            headline: `Over budget by $${Math.abs(m.budgetVariance).toLocaleString()} ($${plan.spent.toLocaleString()} / $${plan.budget.toLocaleString()})`,
+            recommendation: "Warn stakeholders: freeze discretionary spend and audit vendor/tool invoices."
+          };
+        },
+        elseAction(plan, status, m) {
+          return {
+            badge: "WITHIN BUDGET",
+            headline: `+$${m.budgetVariance.toLocaleString()} remaining (${m.budgetPct.toFixed(0)}% of $${plan.budget.toLocaleString()} used)`,
+            recommendation: "Budget healthy: monitor committed costs alongside remaining tasks."
+          };
+        }
+      },
+      {
+        id: "rule_burnrate",
+        category: "Core Guardrail",
+        blockId: "arduplan_cond_burnrate",
+        name: "Burn-Rate Efficiency Check",
+        level: "warn",
+        isCustom: false,
+        testLabel: "unitCostActual > unitCostTarget  (spent/done > budget/total)",
+        thenLabel: "WARN HIGH BURN RATE: cost per completed task exceeds target",
+        elseLabel: "EFFICIENT BURN: unit cost per task is within target",
+        test(plan, status, m) {
+          return m.burnRateExceeded;
+        },
+        action(plan, status, m) {
+          return {
+            badge: "HIGH BURN",
+            headline: `$${m.unitCostActual.toFixed(2)}/task vs $${m.unitCostTarget.toFixed(2)} target`,
+            recommendation: "Optimize task throughput or reduce contractor/tooling burn per task."
+          };
+        },
+        elseAction(plan, status, m) {
+          return {
+            badge: "EFFICIENT",
+            headline: `$${m.unitCostActual.toFixed(2)}/task (target $${m.unitCostTarget.toFixed(2)})`,
+            recommendation: "Unit burn rate is within target cost envelope."
+          };
+        }
+      },
+
+      // --- STRATEGY LIBRARY RULES (Tab 3 of Spreadsheet) ---
+      {
+        id: "strat_rolling_wave",
+        category: "Strategy Library",
+        blockId: "arduplan_strat_rolling_wave",
+        name: "Strategy: Rolling Wave",
+        level: "ok",
+        isCustom: false,
+        testLabel: "daysLeft > bufferDays * 2  AND  tasksDone < totalTasks",
+        thenLabel: "ROLLING WAVE: detail next 2-week wave only; keep distant tasks coarse",
+        elseLabel: "Horizon within 2x buffer; lock full remaining backlog",
+        test(plan, status, m) {
+          return m.daysLeft > plan.bufferDays * 2 && status.tasksDone < plan.totalTasks;
+        },
+        action() {
+          return {
+            badge: "ROLLING WAVE",
+            headline: "Long runway active (> 2x bufferDays)",
+            recommendation: "Detail next 2-week wave only; keep distant tasks coarse."
+          };
+        },
+        elseAction() {
+          return null;
+        }
+      },
+      {
+        id: "strat_premortem",
+        category: "Strategy Library",
+        blockId: "arduplan_strat_premortem",
+        name: "Strategy: Pre-mortem",
+        level: "warn",
+        isCustom: false,
+        testLabel: "behind == true  OR  bufferRemaining <= bufferDays / 2",
+        thenLabel: "PRE-MORTEM: run risk workshop to identify failure modes (TASK-09)",
+        elseLabel: "Risk buffer healthy; standard standup cadence",
+        test(plan, status, m) {
+          return m.behind || m.bufferRemaining <= plan.bufferDays / 2;
+        },
+        action() {
+          return {
+            badge: "PRE-MORTEM",
+            headline: "Buffer erosion or pace slip detected",
+            recommendation: "Run pre-mortem risk workshop to identify failure modes (TASK-09)."
+          };
+        },
+        elseAction() {
+          return null;
+        }
+      },
+      {
+        id: "strat_timeboxing",
+        category: "Strategy Library",
+        blockId: "arduplan_strat_timeboxing",
+        name: "Strategy: Time-boxing",
+        level: "warn",
+        isCustom: false,
+        testLabel: "inProgressTasks > 5  OR  behind == true",
+        thenLabel: "TIME-BOXING: enforce 48h time-boxes & cap WIP to finish active tasks",
+        elseLabel: "WIP within limits; normal flow",
+        test(plan, status, m) {
+          return status.inProgressTasks > 5 || m.behind;
+        },
+        action(plan, status) {
+          return {
+            badge: "TIME-BOX WIP",
+            headline: `Active WIP = ${status.inProgressTasks} tasks`,
+            recommendation: "Enforce 48h time-boxes and cap WIP to finish active tasks (TASK-07)."
+          };
+        },
+        elseAction() {
+          return null;
+        }
+      },
+      {
+        id: "strat_mvp_fallback",
+        category: "Strategy Library",
+        blockId: "arduplan_strat_mvp_fallback",
+        name: "Strategy: MVP Fallback",
+        level: "crit",
+        isCustom: false,
+        testLabel: "(behind AND daysLeft < bufferDays) OR (overBudget AND behind)",
+        thenLabel: "MVP FALLBACK: defer non-core features to v1.1 (TASK-13)",
+        elseLabel: "Full v1.0 scope preserved",
+        test(plan, status, m) {
+          return (m.behind && m.daysLeft < plan.bufferDays) || (m.overBudget && m.behind);
+        },
+        action() {
+          return {
+            badge: "MVP FALLBACK",
+            headline: "Schedule/budget crunch triggered scope trim",
+            recommendation: "Defer non-core features to v1.1 (TASK-13) to protect launch date."
+          };
+        },
+        elseAction() {
+          return null;
+        }
+      },
+      {
+        id: "strat_dependency",
+        category: "Strategy Library",
+        blockId: "arduplan_strat_dependency",
+        name: "Strategy: Dependency Mapping",
+        level: "warn",
+        isCustom: false,
+        testLabel: "inProgressTasks >= 6  AND  (totalTasks - tasksDone) > daysLeft",
+        thenLabel: "DEPENDENCY MAP: map critical-path blockers across active tasks (TASK-10)",
+        elseLabel: "No critical-path congestion detected",
+        test(plan, status, m) {
+          return status.inProgressTasks >= 6 && (plan.totalTasks - status.tasksDone) > m.daysLeft;
+        },
+        action() {
+          return {
+            badge: "DEP MAPPING",
+            headline: "High WIP + tight task-to-day ratio",
+            recommendation: "Map critical-path blockers across active tasks (resolve TASK-10)."
+          };
+        },
+        elseAction() {
+          return null;
+        }
+      },
+      {
+        id: "strat_retrospective",
+        category: "Strategy Library",
+        blockId: "arduplan_strat_retrospective",
+        name: "Strategy: Retrospective",
+        level: "ok",
+        isCustom: false,
+        testLabel: "tasksDone >= totalTasks  OR  daysLeft == 0",
+        thenLabel: "RETROSPECTIVE: conduct final retrospective & archive telemetry (TASK-15)",
+        elseLabel: "Execution phase active; retrospective queued at completion",
+        test(plan, status, m) {
+          return status.tasksDone >= plan.totalTasks || m.daysLeft === 0;
+        },
+        action() {
+          return {
+            badge: "RETROSPECTIVE",
+            headline: "Milestone horizon reached",
+            recommendation: "Conduct final retrospective and archive engine telemetry (TASK-15)."
+          };
+        },
+        elseAction() {
+          return null;
+        }
+      }
+    ];
+
+    function runReview(state) {
+      const { plan, status, enabledRuleIds } = state;
+      const metrics = checkPlan(plan, status);
+
+      // Evaluate only enabled rules in the loop
+      const activeRules = RULES.filter((r) => enabledRuleIds.includes(r.id));
+
+      const evaluatedRules = activeRules.map((rule) => {
+        const matched = Boolean(rule.test(plan, status, metrics));
+        const result = matched
+          ? rule.action(plan, status, metrics)
+          : (typeof rule.elseAction === "function" ? rule.elseAction(plan, status, metrics) : null);
+
+        return {
+          id: rule.id,
+          category: rule.category,
+          blockId: rule.blockId,
+          name: rule.name,
+          level: rule.level,
+          isCustom: Boolean(rule.isCustom),
+          testLabel: rule.testLabel,
+          thenLabel: rule.thenLabel,
+          elseLabel: rule.elseLabel,
+          matched,
+          result
+        };
+      });
+
+      // Primary Pacing Card resolution
+      const activeScheduleRule = evaluatedRules.find(
+        (r) => r.matched && (r.id === "rule_escalate" || r.id === "rule_buffer" || r.id === "rule_ontrack")
+      );
+      const pacingCard = activeScheduleRule && activeScheduleRule.result
+        ? {
+            level: activeScheduleRule.level,
+            badge: activeScheduleRule.result.badge,
+            headline: activeScheduleRule.result.headline,
+            recommendation: activeScheduleRule.result.recommendation
+          }
+        : {
+            level: metrics.behind ? "warn" : "ok",
+            badge: metrics.behind ? "BEHIND" : "ON TRACK",
+            headline: metrics.behind ? `Behind by ${Math.abs(metrics.taskGap)} tasks` : "On linear pace",
+            recommendation: metrics.behind ? "Use buffer & re-prioritize" : "Maintain velocity"
+          };
+
+      // Budget Card resolution
+      const budgetRuleEval = evaluatedRules.find((r) => r.id === "rule_budget");
+      const budgetCard = budgetRuleEval && budgetRuleEval.result
+        ? {
+            level: budgetRuleEval.matched ? "crit" : "ok",
+            badge: budgetRuleEval.result.badge,
+            headline: budgetRuleEval.result.headline,
+            recommendation: budgetRuleEval.result.recommendation
+          }
+        : {
+            level: metrics.overBudget ? "crit" : "ok",
+            badge: metrics.overBudget ? "OVER BUDGET" : "UNDER",
+            headline: `${metrics.budgetVariance >= 0 ? "+" : "-"}$${Math.abs(metrics.budgetVariance).toLocaleString()} Remaining`,
+            recommendation: `Spent: $${plan.spent.toLocaleString()} | Committed: $${plan.committedCosts.toLocaleString()}`
+          };
+
+      // Burn Rate Card resolution
+      const burnRuleEval = evaluatedRules.find((r) => r.id === "rule_burnrate");
+      const burnCard = burnRuleEval && burnRuleEval.result
+        ? {
+            level: burnRuleEval.matched ? "warn" : "ok",
+            badge: burnRuleEval.result.badge,
+            headline: burnRuleEval.result.headline,
+            recommendation: burnRuleEval.result.recommendation
+          }
+        : {
+            level: metrics.burnRateExceeded ? "warn" : "ok",
+            badge: metrics.burnRateExceeded ? "HIGH" : "OPTIMAL",
+            headline: `$${metrics.unitCostActual.toFixed(2)} / task`,
+            recommendation: `Target: $${metrics.unitCostTarget.toFixed(2)} / task`
+          };
+
+      const triggeredStrategies = evaluatedRules
+        .filter((r) => r.category === "Strategy Library" && r.matched)
+        .map((r) => r.name.replace("Strategy: ", ""));
+
+      const logLine = `[runReview] goal="${plan.goal}" | done=${status.tasksDone}/${plan.totalTasks} (exp=${metrics.expectedDone.toFixed(1)}) | daysLeft=${metrics.daysLeft} | bufRem=${metrics.bufferRemaining}/${plan.bufferDays}d | unitCost=$${metrics.unitCostActual.toFixed(2)} | strategies=[${triggeredStrategies.join(", ") || "none"}]`;
+      console.log(logLine);
+
+      return {
+        metrics,
+        evaluatedRules,
+        pacingCard,
+        budgetCard,
+        burnCard,
+        triggeredStrategies,
+        logLine
+      };
+    }
+
+    // ==========================================================================
+    // SECTION 4: UI RENDERING — ARDUBLOCK PUZZLE WORKSPACE, PALETTE & TASK LIST
+    // ==========================================================================
+    const SIDEBAR_CATEGORIES = [
+      { id: "plan_library", name: "Plan Library", bg: "linear-gradient(180deg, #43d9ad 0%, #168f6c 100%)", border: "#0a4f3b" },
+      { id: "control", name: "Control", bg: "linear-gradient(180deg, #fcf45d 0%, #ded216 100%)", border: "#756f08" },
+      { id: "plan_config", name: "Plan Config", bg: "linear-gradient(180deg, #7db5f0 0%, #3d7ec7 100%)", border: "#1e4b7a" },
+      { id: "status_sensors", name: "Status Sensors", bg: "linear-gradient(180deg, #f7b06d 0%, #d98236 100%)", border: "#754114" },
+      { id: "pace_calc", name: "Pace Calculators", bg: "linear-gradient(180deg, #98ba5d 0%, #688a32 100%)", border: "#384d17" },
+      { id: "cond_tests", name: "Condition Tests", bg: "linear-gradient(180deg, #52b7bd 0%, #268287 100%)", border: "#14494d" },
+      { id: "strategy_lib", name: "Strategy Library", bg: "linear-gradient(180deg, #c699eb 0%, #8f5bbd 100%)", border: "#4e2f69" },
+      { id: "add_rule", name: "+ Add Custom Rule", bg: "linear-gradient(180deg, #eb4d4d 0%, #b51919 100%)", border: "#5c0606" }
+    ];
+
+    const PLAN_LIBRARY = [
+      {
+        id: "tpl_core_release",
+        title: "Software Core Release v1.0",
+        domain: "Product Engineering",
+        desc: "14-day sprint-to-launch baseline with 40 tasks, $5k budget, and buffer & time-boxing rules.",
+        buildState() {
+          return getDefaultState();
+        }
+      },
+      {
+        id: "tpl_client_design",
+        title: "Client Design & Deliverable Sprint",
+        domain: "Studio / Agency",
+        desc: "21-day client milestone with tight 3-day buffer, Rolling Wave planning, and Pre-mortem checks.",
+        buildState() {
+          const today = new Date(2026, 11, 3);
+          const deadline = new Date(2026, 11, 18); // 15 days left
+          return {
+            plan: {
+              goal: "Client Brand & Web Deliverable",
+              deadline,
+              totalTasks: 24,
+              budget: 8500,
+              spent: 3100,
+              committedCosts: 1200,
+              bufferDays: 3
+            },
+            status: {
+              tasksDone: 8,
+              inProgressTasks: 4,
+              blockedTasks: 0,
+              daysElapsed: 6,
+              today,
+              syncFromTaskList: false
+            },
+            tasks: [
+              { id: "TASK-01", name: "Discovery & creative direction brief", stage: "Thinking", status: "Done", priority: "High", owner: "Lead", due: "2026-11-29", notes: "Approved by client" },
+              { id: "TASK-02", name: "Wireframe architecture & user flows", stage: "Deciding", status: "Done", priority: "High", owner: "UX", due: "2026-12-01", notes: "Signed off" },
+              { id: "TASK-03", name: "Visual design system & typography", stage: "Testing", status: "In Progress", priority: "High", owner: "UI", due: "2026-12-06", notes: "In review" },
+              { id: "TASK-04", name: "Interactive prototype & responsive QA", stage: "Simulation", status: "In Progress", priority: "Critical", owner: "Dev", due: "2026-12-12", notes: "Wave 1 target" },
+              { id: "TASK-05", name: "Final asset handoff & styleguide", stage: "Learning", status: "Not Started", priority: "High", owner: "Lead", due: "2026-12-18", notes: "Final delivery" }
+            ],
+            enabledRuleIds: ["rule_escalate", "rule_buffer", "rule_ontrack", "rule_budget", "strat_rolling_wave", "strat_premortem"]
+          };
+        }
+      },
+      {
+        id: "tpl_cad_job_search",
+        title: "90-Day Job Search & Portfolio Pipeline",
+        domain: "Career Operations",
+        desc: "Structured 60-action search funnel (portfolio, outreach, interviews) with weekly time-boxing.",
+        buildState() {
+          const today = new Date(2026, 11, 3);
+          const deadline = new Date(2027, 1, 1); // 60 days left
+          return {
+            plan: {
+              goal: "Land Senior Role Offer",
+              deadline,
+              totalTasks: 60,
+              budget: 600,
+              spent: 180,
+              committedCosts: 50,
+              bufferDays: 10
+            },
+            status: {
+              tasksDone: 22,
+              inProgressTasks: 6,
+              blockedTasks: 0,
+              daysElapsed: 30,
+              today,
+              syncFromTaskList: false
+            },
+            tasks: [
+              { id: "TASK-01", name: "Finalize flagship case study deck", stage: "Deciding", status: "Done", priority: "Critical", owner: "Me", due: "2026-11-20", notes: "PDF + web ready" },
+              { id: "TASK-02", name: "Submit 25 targeted applications", stage: "Testing", status: "In Progress", priority: "High", owner: "Me", due: "2026-12-15", notes: "18/25 sent" },
+              { id: "TASK-03", name: "Complete 10 hiring manager coffee chats", stage: "Learning", status: "In Progress", priority: "High", owner: "Me", due: "2026-12-22", notes: "4 scheduled" },
+              { id: "TASK-04", name: "Technical portfolio walkthrough rehearsal", stage: "Simulation", status: "Not Started", priority: "Critical", owner: "Me", due: "2027-01-10", notes: "Mock panel" }
+            ],
+            enabledRuleIds: ["rule_escalate", "rule_buffer", "rule_ontrack", "rule_budget", "strat_rolling_wave", "strat_timeboxing", "strat_retrospective"]
+          };
+        }
+      },
+      {
+        id: "tpl_mvp_hackathon",
+        title: "7-Day Rapid MVP Build",
+        domain: "Lean Startup / Prototype",
+        desc: "High-velocity 1-week build with 1-day buffer, aggressive MVP Fallback, and WIP limits.",
+        buildState() {
+          const today = new Date(2026, 11, 3);
+          const deadline = new Date(2026, 11, 7); // 4 days left
+          return {
+            plan: {
+              goal: "Ship Working MVP Demo",
+              deadline,
+              totalTasks: 14,
+              budget: 500,
+              spent: 210,
+              committedCosts: 40,
+              bufferDays: 1
+            },
+            status: {
+              tasksDone: 6,
+              inProgressTasks: 3,
+              blockedTasks: 0,
+              daysElapsed: 3,
+              today,
+              syncFromTaskList: false
+            },
+            tasks: [
+              { id: "TASK-01", name: "Lock core user loop & data schema", stage: "Deciding", status: "Done", priority: "Critical", owner: "Founder", due: "2026-12-01", notes: "Done" },
+              { id: "TASK-02", name: "Build primary interactive workflow", stage: "Testing", status: "In Progress", priority: "Critical", owner: "Founder", due: "2026-12-05", notes: "Core screen" },
+              { id: "TASK-03", name: "Deploy live demo & record walkthrough", stage: "Simulation", status: "Not Started", priority: "High", owner: "Founder", due: "2026-12-07", notes: "Launch day" }
+            ],
+            enabledRuleIds: ["rule_escalate", "rule_buffer", "rule_ontrack", "strat_timeboxing", "strat_mvp_fallback"]
+          };
+        }
+      }
+    ];
+
+    const CUSTOM_PLANS_STORAGE_KEY = "ardublock_plan_library_custom_v1";
+
+    function loadSavedCustomPlans() {
+      try {
+        const raw = window.localStorage.getItem(CUSTOM_PLANS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCurrentToPlanLibrary() {
+      const customPlans = loadSavedCustomPlans();
+      const title = appState.plan.goal.trim() || "Saved Plan Template";
+      const entry = {
+        id: "user_tpl_" + Date.now(),
+        title,
+        domain: "Saved Snapshot",
+        desc: `${appState.plan.totalTasks} tasks • $${appState.plan.budget.toLocaleString()} budget • ${appState.enabledRuleIds.length} active rules`,
+        snapshot: {
+          plan: {
+            ...appState.plan,
+            deadline: formatDateISO(appState.plan.deadline)
+          },
+          status: {
+            ...appState.status,
+            today: formatDateISO(appState.status.today)
+          },
+          tasks: JSON.parse(JSON.stringify(appState.tasks)),
+          enabledRuleIds: [...appState.enabledRuleIds]
+        }
+      };
+      customPlans.unshift(entry);
+      try {
+        window.localStorage.setItem(CUSTOM_PLANS_STORAGE_KEY, JSON.stringify(customPlans));
+      } catch (e) {
+        console.warn("Could not save custom plan template:", e);
+      }
+      if (activeCategoryId === "plan_library") {
+        toggleDrawer(SIDEBAR_CATEGORIES.find((c) => c.id === "plan_library"));
+        document.getElementById("paletteDrawer").classList.add("open");
+        activeCategoryId = "plan_library";
+        renderSidebar();
+        updateSidebarTelemetry(checkPlan(appState.plan, appState.status));
+      }
+    }
+
+    function applyPlanTemplate(templateId, isCustomSnapshot = false) {
+      if (isCustomSnapshot) {
+        const customPlans = loadSavedCustomPlans();
+        const found = customPlans.find((p) => p.id === templateId);
+        if (!found || !found.snapshot) return;
+        const s = found.snapshot;
+        appState = {
+          plan: { ...s.plan, deadline: parseDateISO(s.plan.deadline, new Date(2026, 11, 17)) },
+          status: { ...s.status, today: parseDateISO(s.status.today, new Date(2026, 11, 3)) },
+          tasks: Array.isArray(s.tasks) ? JSON.parse(JSON.stringify(s.tasks)) : [],
+          enabledRuleIds: Array.isArray(s.enabledRuleIds) ? [...s.enabledRuleIds] : []
+        };
+        document.getElementById("windowTitle").textContent = `ArduBlock ${found.title.replace(/\s+/g, "_")}.abp *`;
+      } else {
+        const tpl = PLAN_LIBRARY.find((t) => t.id === templateId);
+        if (!tpl) return;
+        appState = tpl.buildState();
+        document.getElementById("windowTitle").textContent = `ArduBlock ${tpl.id}.abp *`;
+      }
+      runFullEngineCycle(true);
+    }
+
+    function deleteCustomPlanTemplate(templateId) {
+      const filtered = loadSavedCustomPlans().filter((p) => p.id !== templateId);
+      try {
+        window.localStorage.setItem(CUSTOM_PLANS_STORAGE_KEY, JSON.stringify(filtered));
+      } catch (e) {
+        console.warn("Could not delete custom plan template:", e);
+      }
+      toggleDrawer(SIDEBAR_CATEGORIES.find((c) => c.id === "plan_library"));
+      document.getElementById("paletteDrawer").classList.add("open");
+      activeCategoryId = "plan_library";
+      renderSidebar();
+      updateSidebarTelemetry(checkPlan(appState.plan, appState.status));
+    }
+
+    const BLOCK_CATALOG = {
+      control: [
+        { blockId: "arduplan_program_root", title: "program (setup / loop)", desc: "Root execution wrapper containing setup variables and continuous loop rules.", targetSelector: "#blocksRoot" },
+        { blockId: "arduplan_if_else", title: "if / else (test / then / else)", desc: "Evaluates boolean rule conditions and activates the matching THEN or ELSE branch.", targetSelector: "#loopSlotContainer" }
+      ],
+      plan_config: [
+        { blockId: "arduplan_setup_config", title: "arduplan_setup_config", desc: "Initializes plan.goal, plan.deadline, and plan.totalTasks.", targetSelector: "#blkSetupConfig" },
+        { blockId: "arduplan_buffer_init", title: "arduplan_buffer_init", desc: "Sets plan.bufferDays contingency reserve before critical escalation.", targetSelector: "#blkSetupScope" },
+        { blockId: "arduplan_budget_envelope", title: "arduplan_budget_envelope", desc: "Configures plan.budget, plan.spent, and plan.committedCosts.", targetSelector: "#blkSetupFinance" }
+      ],
+      status_sensors: [
+        { blockId: "arduplan_sensor_progress", title: "arduplan_sensor_progress", desc: "Reads status.tasksDone, inProgressTasks, and blockedTasks (or auto-syncs from Task List).", targetSelector: "#blkStatusSensor" },
+        { blockId: "arduplan_sensor_time", title: "arduplan_sensor_time", desc: "Reads status.daysElapsed and status.today reference date.", targetSelector: "#blkStatusSensor" },
+        { blockId: "arduplan_sensor_spend", title: "arduplan_sensor_spend", desc: "Feeds actual spent & committed costs into budget and burn-rate checks.", targetSelector: "#blkSetupFinance" }
+      ],
+      pace_calc: [
+        { blockId: "arduplan_calc_days_left", title: "arduplan_calc_days_left", desc: "Computes daysLeft = deadline - today.", targetSelector: "#blkLoopCheckPlan" },
+        { blockId: "arduplan_calc_expected", title: "arduplan_calc_expected", desc: "Computes linear pace expectedDone = (daysElapsed / totalDuration) * totalTasks.", targetSelector: "#blkLoopCheckPlan" },
+        { blockId: "arduplan_calc_buffer_decay", title: "arduplan_calc_buffer_decay", desc: "Computes bufferRemaining = max(0, bufferDays - slipTasks).", targetSelector: "#blkLoopCheckPlan" },
+        { blockId: "arduplan_calc_burnrate", title: "arduplan_calc_burnrate", desc: "Computes unitCostActual ($/task) vs unitCostTarget ($/task).", targetSelector: "#blkLoopCheckPlan" }
+      ],
+      cond_tests: [
+        { blockId: "arduplan_cond_pace_slip", title: "arduplan_cond_pace_slip", desc: "Tests behind == true AND daysLeft >= bufferDays.", ruleId: "rule_buffer" },
+        { blockId: "arduplan_cond_critical", title: "arduplan_cond_critical", desc: "Tests behind == true AND daysLeft < bufferDays.", ruleId: "rule_escalate" },
+        { blockId: "arduplan_cond_overbudget", title: "arduplan_cond_overbudget", desc: "Tests overBudget == true (spent > budget).", ruleId: "rule_budget" },
+        { blockId: "arduplan_cond_burnrate", title: "arduplan_cond_burnrate", desc: "Tests unitCostActual > unitCostTarget.", ruleId: "rule_burnrate" }
+      ]
+    };
+
+    const loadedInit = loadState();
+    let appState = loadedInit.state;
+    let activeCategoryId = null;
+    let activeDockTab = "kpi";
+    const consoleHistory = [];
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderSidebar() {
+      const sb = document.getElementById("categorySidebar");
+      sb.innerHTML = "";
+
+      SIDEBAR_CATEGORIES.forEach((cat) => {
+        const pill = document.createElement("div");
+        pill.className = "cat-pill" + (activeCategoryId === cat.id ? " active" : "");
+        pill.textContent = cat.name;
+        pill.style.background = cat.bg;
+        pill.style.borderColor = cat.border;
+        pill.onclick = (e) => {
+          e.stopPropagation();
+          if (cat.id === "add_rule") {
+            openCustomRuleModal();
+            return;
+          }
+          toggleDrawer(cat);
+        };
+        sb.appendChild(pill);
+      });
+
+      const telemetryBox = document.createElement("div");
+      telemetryBox.className = "sidebar-telemetry";
+      telemetryBox.id = "sidebarTelemetry";
+      sb.appendChild(telemetryBox);
+    }
+
+    function toggleDrawer(cat) {
+      const drawer = document.getElementById("paletteDrawer");
+      if (activeCategoryId === cat.id && drawer.classList.contains("open")) {
+        closeDrawer();
+        return;
+      }
+      activeCategoryId = cat.id;
+      renderSidebar();
+      updateSidebarTelemetry(checkPlan(appState.plan, appState.status));
+
+      document.getElementById("drawerTitle").textContent = `${cat.name} (Schema Blocks)`;
+      const content = document.getElementById("drawerContent");
+
+      if (cat.id === "plan_library") {
+        document.getElementById("drawerTitle").textContent = "Plan Library (Templates)";
+        const customPlans = loadSavedCustomPlans();
+        const customHtml = customPlans.length > 0
+          ? `<div style="font-size:10.5px; font-weight:700; color:#ffe57f; margin: 8px 0 5px;">SAVED USER TEMPLATES</div>` +
+            customPlans.map((cp) => `
+              <div class="drawer-card" style="border-left: 4px solid #43d9ad;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:3px;">
+                  <span style="font-weight:700; color:#fff;">${escapeHtml(cp.title)}</span>
+                  <div style="display:flex; gap:4px;">
+                    <button class="swing-btn preset-ok" style="padding:1px 7px; font-size:10px;" onclick="applyPlanTemplate('${cp.id}', true)">Load</button>
+                    <button class="swing-btn" style="padding:1px 5px; font-size:10px;" onclick="deleteCustomPlanTemplate('${cp.id}')" title="Delete Template">✕</button>
+                  </div>
+                </div>
+                <div style="color:#dcdcdc; font-size:10.5px; line-height:1.3;">${escapeHtml(cp.desc)}</div>
+              </div>
+            `).join("")
+          : "";
+
+        content.innerHTML = `
+          <div style="font-size: 11px; color: #e2e2e2; margin-bottom: 8px; line-height: 1.35;">
+            Load a pre-built plan blueprint (<b>setup</b> parameters, <b>tasks[]</b> feed, and <b>RULES[]</b> strategies) or save your current workspace as a reusable template:
+          </div>
+          <button class="swing-btn preset-ok" style="width:100%; margin-bottom:10px;" onclick="saveCurrentToPlanLibrary()">
+            + Save Current Plan to Library
+          </button>
+          <div style="font-size:10.5px; font-weight:700; color:#ffe57f; margin-bottom:5px;">BUILT-IN PLAN BLUEPRINTS</div>
+        ` + PLAN_LIBRARY.map((tpl) => `
+          <div class="drawer-card" style="border-left: 4px solid #7db5f0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
+              <span style="font-weight:700; color:#fff;">${escapeHtml(tpl.title)}</span>
+              <button class="swing-btn" style="padding:1px 8px; font-size:10px;" onclick="applyPlanTemplate('${tpl.id}', false)">Load Plan</button>
+            </div>
+            <div style="font-family:monospace; font-size:10px; color:#94dec7; margin-bottom:3px;">${escapeHtml(tpl.domain)}</div>
+            <div style="color:#dcdcdc; font-size:10.5px; line-height:1.3;">${escapeHtml(tpl.desc)}</div>
+          </div>
+        `).join("") + customHtml;
+      } else if (cat.id === "strategy_lib") {
+        // Render all 6 Strategy Library rules with live toggle buttons
+        const stratRules = RULES.filter((r) => r.category === "Strategy Library");
+        content.innerHTML = `
+          <div style="font-size: 11px; color: #e2e2e2; margin-bottom: 8px; line-height: 1.35;">
+            Toggle any strategy from Tab 3 (<b>Strategy Library</b>) to inject or remove its <code>if/else</code> block in the <b>loop</b> workspace:
+          </div>
+        ` + stratRules.map((sr) => {
+          const isEnabled = appState.enabledRuleIds.includes(sr.id);
+          return `
+            <div class="drawer-card" style="border-left: 4px solid ${isEnabled ? '#34d399' : '#888'};">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                <span style="font-weight:700; color:#fff;">${escapeHtml(sr.name.replace("Strategy: ", ""))}</span>
+                <button class="swing-btn ${isEnabled ? 'preset-ok' : ''}" style="padding:1px 7px; font-size:10px;"
+                  onclick="toggleRuleEnabled('${sr.id}', true)">
+                  ${isEnabled ? "✓ In Loop" : "+ Add to Loop"}
+                </button>
+              </div>
+              <div style="font-family:monospace; font-size:10px; color:#ffe57f; margin-bottom:3px;">${escapeHtml(sr.testLabel)}</div>
+              <div style="color:#dcdcdc; font-size:10.5px; line-height:1.3;">${escapeHtml(sr.thenLabel)}</div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        const items = BLOCK_CATALOG[cat.id] || [];
+        content.innerHTML = items.map((item) => `
+          <div class="drawer-card" style="cursor:pointer;" onclick="focusWorkspaceBlock('${item.targetSelector || ''}', '${item.ruleId || ''}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+              <span style="font-weight:700; color:#ffe57f; font-family:monospace; font-size:10.5px;">${escapeHtml(item.blockId)}</span>
+              <span class="swing-btn" style="padding:0px 5px; font-size:9.5px;">Locate</span>
+            </div>
+            <div style="font-weight:700; color:#fff; margin-bottom:2px;">${escapeHtml(item.title)}</div>
+            <div style="color:#dcdcdc; line-height:1.3;">${escapeHtml(item.desc)}</div>
+          </div>
+        `).join("") + `
+          <button class="swing-btn" style="width: 100%; margin-top: 4px;" onclick="closeDrawer(); openCustomRuleModal();">+ Add Custom Rule to RULES[]</button>
+        `;
+      }
+
+      drawer.classList.add("open");
+    }
+
+    function focusWorkspaceBlock(selector, ruleId) {
+      if (ruleId && !appState.enabledRuleIds.includes(ruleId)) {
+        appState.enabledRuleIds.push(ruleId);
+        runFullEngineCycle(true);
+      }
+      const target = ruleId
+        ? document.getElementById(`rule_blk_${ruleId}`)
+        : (selector ? document.querySelector(selector) : null);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.style.outline = "2px solid #ffffff";
+        setTimeout(() => { target.style.outline = ""; }, 1100);
+      }
+    }
+
+    function toggleRuleEnabled(ruleId, scrollAfter = false) {
+      const idx = appState.enabledRuleIds.indexOf(ruleId);
+      if (idx === -1) {
+        appState.enabledRuleIds.push(ruleId);
+      } else {
+        appState.enabledRuleIds.splice(idx, 1);
+      }
+      runFullEngineCycle(true);
+      if (activeCategoryId === "strategy_lib") {
+        toggleDrawer(SIDEBAR_CATEGORIES.find((c) => c.id === "strategy_lib"));
+        // Keep drawer open after toggle
+        document.getElementById("paletteDrawer").classList.add("open");
+        activeCategoryId = "strategy_lib";
+        renderSidebar();
+        updateSidebarTelemetry(checkPlan(appState.plan, appState.status));
+      }
+      if (scrollAfter && appState.enabledRuleIds.includes(ruleId)) {
+        setTimeout(() => focusWorkspaceBlock("", ruleId), 60);
+      }
+    }
+
+    function closeDrawer() {
+      activeCategoryId = null;
+      renderSidebar();
+      updateSidebarTelemetry(checkPlan(appState.plan, appState.status));
+      document.getElementById("paletteDrawer").classList.remove("open");
+    }
+
+    function updateSidebarTelemetry(m) {
+      const el = document.getElementById("sidebarTelemetry");
+      if (!el) return;
+      el.innerHTML = `
+        <div style="color:#ffe57f; font-weight:700; margin-bottom:2px;">LOOP TELEMETRY</div>
+        <div>daysLeft: <b>${m.daysLeft}d</b></div>
+        <div>expected: <b>${m.expectedDone.toFixed(1)}</b></div>
+        <div>bufRem: <b>${m.bufferRemaining}d</b></div>
+        <div>unitCost: <b>$${m.unitCostActual.toFixed(0)}</b>/$${m.unitCostTarget.toFixed(0)}</div>
+        <div>behind: <b style="color:${m.behind ? '#ff8a80' : '#b9f6ca'}">${m.behind}</b></div>
+        <div>overBudget: <b style="color:${m.overBudget ? '#ff8a80' : '#b9f6ca'}">${m.overBudget}</b></div>
+      `;
+    }
+
+    /**
+     * Renders the interlocking ArduBlock puzzle-piece program tree (setup + loop)
+     */
+    function renderBlocksCanvas(review) {
+      const { metrics, evaluatedRules } = review;
+      const { plan, status } = appState;
+      const root = document.getElementById("blocksRoot");
+
+      const ruleBlocksHtml = evaluatedRules.map((r) => {
+        const isCrit = r.level === "crit";
+        const activeThenClass = r.matched
+          ? (isCrit ? "branch-active-crit" : "branch-active-then")
+          : "branch-inactive";
+
+        const thenText = r.matched && r.result ? r.result.recommendation : r.thenLabel;
+        const elseText = !r.matched && r.result ? r.result.recommendation : r.elseLabel;
+
+        return `
+          <div class="c-block c-block-yellow" id="rule_blk_${escapeHtml(r.id)}" style="margin-top: 1px;">
+            <div class="c-header has-top-notch" style="padding-left: 48px;">
+              <span class="ab-slot-label">test</span>
+              <div class="rep-bool ${r.category === 'Strategy Library' ? 'theme-purple' : 'theme-peach'}">
+                <div class="rep-bool-inner">
+                  <span class="ab-text">${escapeHtml(r.name)}:</span>
+                  <span style="font-family: monospace; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 1px #000;">
+                    ${escapeHtml(r.testLabel)}
+                  </span>
+                  <span class="rep-pill ${r.matched ? 'theme-crimson' : 'theme-teal'}" style="padding: 1px 7px; font-size: 10px; font-weight: 700; color: #fff;">
+                    ${r.matched ? 'TRUE' : 'FALSE'}
+                  </span>
+                </div>
+              </div>
+              <button class="rule-del-btn" onclick="${r.isCustom ? `removeCustomRule('${escapeHtml(r.id)}')` : `toggleRuleEnabled('${escapeHtml(r.id)}')`}" title="${r.isCustom ? 'Delete Custom Rule' : 'Remove from Loop'}">✕</button>
+            </div>
+
+            <div class="c-body-row">
+              <div class="c-spine if-spine">
+                <span class="ab-text">if/else</span>
+              </div>
+              <div class="c-mouth-container">
+                <!-- THEN Branch (Amber/Coral highlight when TRUE) -->
+                <div class="c-branch">
+                  <div class="c-branch-bar first-bar" style="width: 74px;">
+                    <span class="ab-slot-label">then</span>
+                  </div>
+                  <div class="c-slot-statements ${activeThenClass}">
+                    <div class="stmt-block">
+                      <div class="stmt-body ${r.matched ? (isCrit ? 'theme-crimson' : 'theme-peach') : 'theme-purple'}">
+                        <span class="ab-text">${r.matched ? 'ACTIVE THEN →' : 'then'}</span>
+                        <span class="ab-slot-label" style="white-space: normal; max-width: 560px;">
+                          ${escapeHtml(thenText)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ELSE Branch (Teal/Cyan highlight when FALSE) -->
+                <div class="c-branch">
+                  <div class="c-branch-bar" style="width: 74px;">
+                    <span class="ab-slot-label">else</span>
+                  </div>
+                  <div class="c-slot-statements ${!r.matched ? 'branch-active-true' : 'branch-inactive'}">
+                    <div class="stmt-block">
+                      <div class="stmt-body ${!r.matched ? 'theme-teal' : 'theme-white'}">
+                        <span class="ab-text">${!r.matched ? 'ACTIVE ELSE →' : 'else'}</span>
+                        <span class="ab-slot-label" style="white-space: normal; max-width: 560px;">
+                          ${escapeHtml(elseText)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="c-footer" style="width: 90px;"></div>
+          </div>
+        `;
+      }).join("");
+
+      root.innerHTML = `
+        <div class="c-block c-block-yellow">
+          <!-- Program Top Cap -->
+          <div class="c-header" style="width: 98px; min-height: 14px; padding: 2px 8px;"></div>
+
+          <div class="c-body-row">
+            <!-- Left Yellow Spine ("program") -->
+            <div class="c-spine program-spine">
+              <span class="ab-text">program</span>
+            </div>
+
+            <!-- Right Mouths: setup & loop -->
+            <div class="c-mouth-container">
+
+              <!-- ============================================================
+                   SETUP MOUTH: Plan Configuration & Status Sensor Blocks
+                   ============================================================ -->
+              <div class="c-branch">
+                <div class="c-branch-bar first-bar" style="width: 76px;">
+                  <span class="ab-slot-label">setup</span>
+                </div>
+                <div class="c-slot-statements">
+
+                  <!-- Block 1: arduplan_setup_config -->
+                  <div class="stmt-block" id="blkSetupConfig">
+                    <div class="stmt-body theme-lightblue">
+                      <span class="ab-text">set plan</span>
+                      <span class="ab-slot-label">goal</span>
+                      <div class="rep-hex theme-varblue">
+                        <div class="rep-hex-inner">
+                          <input type="text" class="inline-edit" data-bind="plan.goal" style="width: 190px; text-align: left;" value="${escapeHtml(plan.goal)}" />
+                        </div>
+                      </div>
+                      <span class="ab-slot-label">deadline</span>
+                      <div class="rep-hex theme-varblue">
+                        <div class="rep-hex-inner">
+                          <input type="date" class="inline-edit" data-bind="plan.deadline" value="${formatDateISO(plan.deadline)}" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Block 2: arduplan_buffer_init -->
+                  <div class="stmt-block" id="blkSetupScope">
+                    <div class="stmt-body theme-lightblue">
+                      <span class="ab-text">set scope &amp; buffer</span>
+                      <span class="ab-slot-label">totalTasks</span>
+                      <div class="rep-hex theme-varblue">
+                        <div class="rep-hex-inner">
+                          <input type="number" min="1" class="inline-edit" data-bind="plan.totalTasks" style="width: 52px;" value="${plan.totalTasks}" />
+                        </div>
+                      </div>
+                      <span class="ab-slot-label">bufferDays</span>
+                      <div class="rep-hex theme-varblue">
+                        <div class="rep-hex-inner">
+                          <input type="number" min="0" class="inline-edit" data-bind="plan.bufferDays" style="width: 44px;" value="${plan.bufferDays}" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Block 3: arduplan_budget_envelope -->
+                  <div class="stmt-block" id="blkSetupFinance">
+                    <div class="stmt-body theme-lightblue">
+                      <span class="ab-text">set budget envelope</span>
+                      <span class="ab-slot-label">budget ($)</span>
+                      <div class="rep-hex theme-varblue">
+                        <div class="rep-hex-inner">
+                          <input type="number" min="0" step="50" class="inline-edit" data-bind="plan.budget" style="width: 64px;" value="${plan.budget}" />
+                        </div>
+                      </div>
+                      <span class="ab-slot-label">spent ($)</span>
+                      <div class="rep-hex ${metrics.overBudget ? 'theme-crimson' : 'theme-varblue'}">
+                        <div class="rep-hex-inner">
+                          <input type="number" min="0" step="50" class="inline-edit" data-bind="plan.spent" style="width: 64px;" value="${plan.spent}" />
+                        </div>
+                      </div>
+                      <span class="ab-slot-label">committed ($)</span>
+                      <div class="rep-hex theme-varblue">
+                        <div class="rep-hex-inner">
+                          <input type="number" min="0" step="50" class="inline-edit" data-bind="plan.committedCosts" style="width: 58px;" value="${plan.committedCosts}" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Block 4: arduplan_sensor_progress & arduplan_sensor_time -->
+                  <div class="stmt-block" id="blkStatusSensor">
+                    <div class="stmt-body theme-peach">
+                      <span class="ab-text">read sensors</span>
+                      <span class="ab-slot-label">tasksDone</span>
+                      <div class="rep-hex theme-yellow">
+                        <div class="rep-hex-inner">
+                          <button type="button" class="stepper-mini" onclick="stepTasks(-1)">-</button>
+                          <input type="number" min="0" class="inline-edit" data-bind="status.tasksDone" style="width: 44px;" value="${status.tasksDone}" />
+                          <button type="button" class="stepper-mini" onclick="stepTasks(1)">+</button>
+                        </div>
+                      </div>
+                      <span class="ab-slot-label">inProgress</span>
+                      <div class="rep-hex theme-yellow">
+                        <div class="rep-hex-inner">
+                          <input type="number" min="0" class="inline-edit" data-bind="status.inProgressTasks" style="width: 40px;" value="${status.inProgressTasks}" />
+                        </div>
+                      </div>
+                      <span class="ab-slot-label">daysElapsed</span>
+                      <div class="rep-hex theme-yellow">
+                        <div class="rep-hex-inner">
+                          <input type="number" min="0" class="inline-edit" data-bind="status.daysElapsed" style="width: 42px;" value="${status.daysElapsed}" />
+                        </div>
+                      </div>
+                      <span class="ab-slot-label">today</span>
+                      <div class="rep-hex theme-yellow">
+                        <div class="rep-hex-inner">
+                          <input type="date" class="inline-edit" data-bind="status.today" value="${formatDateISO(status.today)}" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- ============================================================
+                   LOOP MOUTH: checkPlan(plan, status) + Active RULES[] Blocks
+                   ============================================================ -->
+              <div class="c-branch">
+                <div class="c-branch-bar" style="width: 76px;">
+                  <span class="ab-slot-label">loop</span>
+                </div>
+                <div class="c-slot-statements" id="loopSlotContainer">
+
+                  <!-- Green Pace & Telemetry Calculator Block -->
+                  <div class="stmt-block" id="blkLoopCheckPlan">
+                    <div class="stmt-body theme-green">
+                      <span class="ab-text">checkPlan(plan, status)</span>
+                      <div class="rep-math theme-teal">
+                        <div class="rep-math-inner">
+                          <span class="ab-slot-label">daysLeft</span>
+                          <div class="rep-hex ${metrics.criticalBuffer ? 'theme-crimson' : 'theme-peach'}">
+                            <div class="rep-hex-inner"><span class="ab-text">${metrics.daysLeft}d</span></div>
+                          </div>
+                          <span class="ab-slot-label">expected</span>
+                          <div class="rep-hex theme-peach">
+                            <div class="rep-hex-inner"><span class="ab-text">${metrics.expectedDone.toFixed(1)}/${plan.totalTasks}</span></div>
+                          </div>
+                          <span class="ab-slot-label">bufRem</span>
+                          <div class="rep-hex ${metrics.bufferRemaining <= 2 ? 'theme-crimson' : 'theme-peach'}">
+                            <div class="rep-hex-inner"><span class="ab-text">${metrics.bufferRemaining}d/${plan.bufferDays}d</span></div>
+                          </div>
+                          <span class="ab-slot-label">unitCost</span>
+                          <div class="rep-hex ${metrics.burnRateExceeded ? 'theme-crimson' : 'theme-varblue'}">
+                            <div class="rep-hex-inner"><span class="ab-text">$${metrics.unitCostActual.toFixed(2)}</span></div>
+                          </div>
+                          <span class="ab-slot-label">behind</span>
+                          <div class="rep-hex ${metrics.behind ? 'theme-crimson' : 'theme-varblue'}">
+                            <div class="rep-hex-inner"><span class="ab-text">${metrics.behind ? 'TRUE' : 'FALSE'}</span></div>
+                          </div>
+                          <span class="ab-slot-label">overBudget</span>
+                          <div class="rep-hex ${metrics.overBudget ? 'theme-crimson' : 'theme-varblue'}">
+                            <div class="rep-hex-inner"><span class="ab-text">${metrics.overBudget ? 'TRUE' : 'FALSE'}</span></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Dynamic RULES[] Blocks (Core Guardrails + Enabled Strategy Library Rules) -->
+                  ${ruleBlocksHtml}
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Program Bottom Cap -->
+          <div class="c-footer"></div>
+        </div>
+      `;
+
+      // Bind inline input listeners without losing focus while typing
+      root.querySelectorAll("[data-bind]").forEach((inputEl) => {
+        const handleUpdate = (shouldReRenderCanvas) => {
+          const path = inputEl.getAttribute("data-bind");
+          applyInlineFieldChange(path, inputEl.value, shouldReRenderCanvas);
+        };
+        inputEl.addEventListener("input", () => handleUpdate(false));
+        inputEl.addEventListener("change", () => handleUpdate(true));
+      });
+    }
+
+    function applyInlineFieldChange(path, rawVal, shouldReRenderCanvas) {
+      if (path === "plan.goal") {
+        appState.plan.goal = rawVal;
+      } else if (path === "plan.deadline") {
+        appState.plan.deadline = parseDateISO(rawVal, appState.plan.deadline);
+      } else if (path === "plan.totalTasks") {
+        appState.plan.totalTasks = Math.max(1, Number(rawVal) || 1);
+      } else if (path === "plan.budget") {
+        appState.plan.budget = Math.max(0, Number(rawVal) || 0);
+      } else if (path === "plan.spent") {
+        appState.plan.spent = Math.max(0, Number(rawVal) || 0);
+      } else if (path === "plan.committedCosts") {
+        appState.plan.committedCosts = Math.max(0, Number(rawVal) || 0);
+      } else if (path === "plan.bufferDays") {
+        appState.plan.bufferDays = Math.max(0, Number(rawVal) || 0);
+      } else if (path === "status.tasksDone") {
+        appState.status.tasksDone = Math.max(0, Number(rawVal) || 0);
+      } else if (path === "status.inProgressTasks") {
+        appState.status.inProgressTasks = Math.max(0, Number(rawVal) || 0);
+      } else if (path === "status.daysElapsed") {
+        appState.status.daysElapsed = Math.max(0, Number(rawVal) || 0);
+      } else if (path === "status.today") {
+        appState.status.today = parseDateISO(rawVal, appState.status.today);
+      }
+
+      runFullEngineCycle(shouldReRenderCanvas);
+    }
+
+    function stepTasks(delta) {
+      appState.status.tasksDone = Math.max(0, appState.status.tasksDone + delta);
+      runFullEngineCycle(true);
+    }
+
+    // ==========================================================================
+    // TASK LIST UPSTREAM SENSOR FEED (Tab 4 Integration)
+    // ==========================================================================
+    function syncStatusFromTasks(forceSync = false) {
+      if (!forceSync && !appState.status.syncFromTaskList) return;
+      const doneCount = appState.tasks.filter((t) => t.status === "Done").length;
+      const wipCount = appState.tasks.filter((t) => t.status === "In Progress").length;
+      const blockedCount = appState.tasks.filter((t) => t.status === "Blocked").length;
+
+      appState.status.tasksDone = doneCount;
+      appState.status.inProgressTasks = wipCount;
+      appState.status.blockedTasks = blockedCount;
+      runFullEngineCycle(true);
+    }
+
+    function renderTaskTable() {
+      const tbody = document.getElementById("taskTableBody");
+      const countBadge = document.getElementById("taskCountBadge");
+      const summaryLine = document.getElementById("taskSummaryLine");
+      if (!tbody) return;
+
+      countBadge.textContent = appState.tasks.length;
+      const doneCount = appState.tasks.filter((t) => t.status === "Done").length;
+      const wipCount = appState.tasks.filter((t) => t.status === "In Progress").length;
+      const blockedCount = appState.tasks.filter((t) => t.status === "Blocked").length;
+      summaryLine.textContent = `Task List Counts → Done: ${doneCount} | In Progress: ${wipCount} | Blocked: ${blockedCount}`;
+
+      tbody.innerHTML = appState.tasks.map((t, idx) => {
+        const stClass = t.status === "Done" ? "st-done"
+          : t.status === "In Progress" ? "st-prog"
+          : t.status === "Blocked" ? "st-block"
+          : "st-not";
+
+        return `
+          <tr>
+            <td style="font-family:monospace; font-weight:700;">${escapeHtml(t.id)}</td>
+            <td style="font-weight:600;">${escapeHtml(t.name)}</td>
+            <td><span class="stage-pill">${escapeHtml(t.stage)}</span></td>
+            <td>
+              <select class="status-select ${stClass}" onchange="updateTaskStatus(${idx}, this.value)">
+                <option value="Done" ${t.status === "Done" ? "selected" : ""}>Done</option>
+                <option value="In Progress" ${t.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                <option value="Blocked" ${t.status === "Blocked" ? "selected" : ""}>Blocked</option>
+                <option value="Not Started" ${t.status === "Not Started" ? "selected" : ""}>Not Started</option>
+              </select>
+            </td>
+            <td>${escapeHtml(t.priority)}</td>
+            <td>${escapeHtml(t.owner)}</td>
+            <td style="font-family:monospace;">${escapeHtml(t.due)}</td>
+            <td style="color:#555;">${escapeHtml(t.notes)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function updateTaskStatus(index, newStatus) {
+      if (!appState.tasks[index]) return;
+      appState.tasks[index].status = newStatus;
+      if (appState.status.syncFromTaskList) {
+        syncStatusFromTasks(true);
+      } else {
+        renderTaskTable();
+        saveState(appState);
+      }
+    }
+
+    function addNewTaskItem() {
+      const nameInput = document.getElementById("newTaskName");
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      const nextNum = String(appState.tasks.length + 1).padStart(2, "0");
+      appState.tasks.push({
+        id: `TASK-${nextNum}`,
+        name,
+        stage: document.getElementById("newTaskStage").value,
+        status: document.getElementById("newTaskStatus").value,
+        priority: "Medium",
+        owner: document.getElementById("newTaskOwner").value.trim() || "Lead",
+        due: formatDateISO(appState.plan.deadline),
+        notes: "Added via UI"
+      });
+      nameInput.value = "";
+
+      if (appState.status.syncFromTaskList) {
+        syncStatusFromTasks(true);
+      } else {
+        renderTaskTable();
+        saveState(appState);
+      }
+    }
+
+    // ==========================================================================
+    // UPDATE 6 TOP KPI SCORECARDS & SERIAL CONSOLE
+    // ==========================================================================
+    function updateStatusCards(review) {
+      const { metrics, pacingCard, budgetCard, burnCard, logLine } = review;
+      const { plan, status } = appState;
+
+      const applyCard = (prefix, level, badge, headline, rec) => {
+        document.getElementById(`card${prefix}`).className = `status-card level-${level}`;
+        const bEl = document.getElementById(`badge${prefix}`);
+        bEl.className = `card-badge badge-${level}`;
+        bEl.textContent = badge;
+        document.getElementById(`headline${prefix}`).textContent = headline;
+        document.getElementById(`rec${prefix}`).textContent = rec;
+      };
+
+      // 1. Pacing Status
+      applyCard("Pacing", pacingCard.level, pacingCard.badge, pacingCard.headline, pacingCard.recommendation);
+
+      // 2. Tasks Progress
+      applyCard(
+        "Tasks",
+        metrics.behind ? "warn" : "ok",
+        `${metrics.completionPct}%`,
+        `${status.tasksDone} / ${plan.totalTasks} Done (${metrics.completionPct}%)`,
+        `Expected: ${metrics.expectedDone.toFixed(1)} | WIP: ${status.inProgressTasks} | Blocked: ${status.blockedTasks}`
+      );
+
+      // 3. Time Runway
+      applyCard(
+        "Runway",
+        metrics.daysLeft < plan.bufferDays ? "crit" : "ok",
+        `${metrics.daysLeft}d LEFT`,
+        `${metrics.daysLeft} Days Left`,
+        `Elapsed: ${status.daysElapsed}d | Total: ${metrics.totalDuration}d`
+      );
+
+      // 4. Buffer Reserve
+      const bufLevel = metrics.bufferRemaining === 0 ? "crit" : (metrics.bufferRemaining < plan.bufferDays ? "warn" : "ok");
+      applyCard(
+        "Buffer",
+        bufLevel,
+        `${metrics.bufferRemaining}d / ${plan.bufferDays}d`,
+        `${metrics.bufferRemaining} / ${plan.bufferDays} Buffer Days Left`,
+        `${metrics.slipTasks} buffer day(s) absorbed by pace slip`
+      );
+
+      // 5. Budget Variance
+      const varSign = metrics.budgetVariance >= 0 ? "+" : "-";
+      applyCard(
+        "Budget",
+        budgetCard.level,
+        budgetCard.badge,
+        `${varSign}$${Math.abs(metrics.budgetVariance).toLocaleString()} Remaining`,
+        `Spent: $${plan.spent.toLocaleString()} | Committed: $${plan.committedCosts.toLocaleString()}`
+      );
+
+      // 6. Unit Burn Rate
+      applyCard(
+        "BurnRate",
+        burnCard.level,
+        burnCard.badge,
+        `$${metrics.unitCostActual.toFixed(2)} / task`,
+        `Target: $${metrics.unitCostTarget.toFixed(2)} / task (${plan.totalTasks} tasks)`
+      );
+
+      // Serial console log trace
+      const nowStr = new Date().toTimeString().slice(0, 8);
+      consoleHistory.push(`${nowStr} > ${logLine}`);
+      if (consoleHistory.length > 30) consoleHistory.shift();
+
+      const serialEl = document.getElementById("serialConsole");
+      serialEl.innerHTML = consoleHistory.map((line) => `<div>${escapeHtml(line)}</div>`).join("");
+      serialEl.scrollTop = serialEl.scrollHeight;
+    }
+
+    function switchDockTab(tabName) {
+      activeDockTab = tabName;
+      document.getElementById("tabKpiBtn").classList.toggle("active-tab", tabName === "kpi");
+      document.getElementById("tabTasksBtn").classList.toggle("active-tab", tabName === "tasks");
+      document.getElementById("tabSerialBtn").classList.toggle("active-tab", tabName === "serial");
+
+      document.getElementById("dockPanelKpi").style.display = tabName === "kpi" ? "grid" : "none";
+      document.getElementById("dockPanelTasks").classList.toggle("active", tabName === "tasks");
+      document.getElementById("serialConsole").classList.toggle("active", tabName === "serial");
+    }
+
+    function runFullEngineCycle(reRenderCanvas = true) {
+      const saveMsg = saveState(appState);
+      document.getElementById("storageBadge").textContent = saveMsg;
+      document.getElementById("chkSyncTaskList").checked = appState.status.syncFromTaskList;
+
+      const review = runReview(appState);
+      updateSidebarTelemetry(review.metrics);
+      updateStatusCards(review);
+      renderTaskTable();
+
+      if (reRenderCanvas) {
+        renderBlocksCanvas(review);
+      }
+      setTimeout(updateMinimap, 15);
+    }
+
+    function updateMinimap() {
+      const canvas = document.getElementById("minimapCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const scrollArea = document.getElementById("canvasScrollArea");
+      const blocksRoot = document.getElementById("blocksRoot");
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Schematic yellow C-block program
+      ctx.fillStyle = "#e7dc29";
+      ctx.fillRect(6, 4, 14, 68);
+      ctx.fillRect(6, 4, 24, 4);
+      ctx.fillRect(6, 68, 24, 4);
+
+      // Setup blue/peach blocks
+      ctx.fillStyle = "#9ec0e6";
+      ctx.fillRect(21, 9, 64, 4);
+      ctx.fillRect(21, 15, 52, 4);
+      ctx.fillRect(21, 21, 56, 4);
+      ctx.fillStyle = "#e39e7d";
+      ctx.fillRect(21, 27, 74, 4);
+
+      // Loop green checkPlan + yellow rule C-blocks
+      ctx.fillStyle = "#8ec349";
+      ctx.fillRect(21, 35, 92, 5);
+
+      let y = 43;
+      appState.enabledRuleIds.slice(0, 5).forEach(() => {
+        ctx.fillStyle = "#e7dc29";
+        ctx.fillRect(21, y, 42, 4);
+        y += 5.5;
+      });
+
+      const vp = document.getElementById("minimapViewport");
+      const totalW = Math.max(blocksRoot.scrollWidth, scrollArea.clientWidth);
+      const totalH = Math.max(blocksRoot.scrollHeight, scrollArea.clientHeight);
+      const vpW = Math.min(138, (scrollArea.clientWidth / totalW) * 138);
+      const vpH = Math.min(74, (scrollArea.clientHeight / totalH) * 74);
+      const vpX = (scrollArea.scrollLeft / totalW) * 138;
+      const vpY = (scrollArea.scrollTop / totalH) * 74;
+
+      vp.style.left = Math.max(2, vpX) + "px";
+      vp.style.top = Math.max(2, vpY) + "px";
+      vp.style.width = Math.max(26, vpW) + "px";
+      vp.style.height = Math.max(16, vpH) + "px";
+    }
+
+    // ==========================================================================
+    // TOOLBAR, PRESETS & CUSTOM RULE MODAL HANDLERS
+    // ==========================================================================
+    function openCustomRuleModal() {
+      document.getElementById("customRuleModal").classList.add("open");
+    }
+
+    function closeCustomRuleModal() {
+      document.getElementById("customRuleModal").classList.remove("open");
+    }
+
+    function removeCustomRule(ruleId) {
+      const idx = RULES.findIndex((r) => r.id === ruleId);
+      if (idx !== -1) RULES.splice(idx, 1);
+      const enIdx = appState.enabledRuleIds.indexOf(ruleId);
+      if (enIdx !== -1) appState.enabledRuleIds.splice(enIdx, 1);
+      runFullEngineCycle(true);
+    }
+
+    document.getElementById("btnConfirmCustomRule").addEventListener("click", () => {
+      const name = document.getElementById("crName").value.trim() || "Custom Rule";
+      const metric = document.getElementById("crMetric").value;
+      const op = document.getElementById("crOp").value;
+      const threshold = Number(document.getElementById("crThreshold").value) || 0;
+      const actionText = document.getElementById("crActionText").value.trim() || "Execute custom contingency action.";
+
+      const ops = {
+        ">=": (a, b) => a >= b,
+        "<=": (a, b) => a <= b,
+        ">": (a, b) => a > b,
+        "<": (a, b) => a < b
+      };
+
+      const newId = "custom_" + Date.now();
+      RULES.push({
+        id: newId,
+        category: "Custom Rule",
+        blockId: "arduplan_custom_rule",
+        name,
+        level: "warn",
+        isCustom: true,
+        testLabel: `${metric} ${op} ${threshold}`,
+        thenLabel: actionText,
+        elseLabel: `Condition (${metric} ${op} ${threshold}) is false`,
+        test(plan, status, m) {
+          const val = metric in m ? m[metric] : (metric in status ? status[metric] : plan[metric]);
+          return ops[op](Number(val || 0), threshold);
+        },
+        action() {
+          return {
+            badge: "CUSTOM TRIGGER",
+            headline: name,
+            recommendation: actionText
+          };
+        },
+        elseAction() {
+          return null;
+        }
+      });
+
+      appState.enabledRuleIds.push(newId);
+      closeCustomRuleModal();
+      runFullEngineCycle(true);
+      setTimeout(() => focusWorkspaceBlock("", newId), 60);
+    });
+
+    // Presets
+    document.getElementById("btnPresetDefault").addEventListener("click", () => {
+      appState = getDefaultState();
+      runFullEngineCycle(true);
+    });
+
+    document.getElementById("btnPresetCritical").addEventListener("click", () => {
+      const today = new Date(2026, 11, 3);
+      const deadline = new Date(2026, 11, 5); // 2 days left (< 5 bufferDays)
+      appState.plan = { goal: "Critical Launch Milestone", deadline, totalTasks: 40, budget: 5000, spent: 4600, committedCosts: 650, bufferDays: 5 };
+      appState.status = { tasksDone: 22, inProgressTasks: 9, blockedTasks: 2, daysElapsed: 26, today, syncFromTaskList: false };
+      if (!appState.enabledRuleIds.includes("strat_mvp_fallback")) appState.enabledRuleIds.push("strat_mvp_fallback");
+      runFullEngineCycle(true);
+    });
+
+    document.getElementById("btnPresetOverBudget").addEventListener("click", () => {
+      const today = new Date(2026, 11, 3);
+      const deadline = new Date(2026, 11, 15);
+      appState.plan = { goal: "Vendor Integration Sprint", deadline, totalTasks: 30, budget: 4000, spent: 4850, committedCosts: 300, bufferDays: 4 };
+      appState.status = { tasksDone: 17, inProgressTasks: 6, blockedTasks: 1, daysElapsed: 12, today, syncFromTaskList: false };
+      runFullEngineCycle(true);
+    });
+
+    document.getElementById("btnPresetOnTrack").addEventListener("click", () => {
+      const today = new Date(2026, 11, 3);
+      const deadline = new Date(2026, 11, 17);
+      appState.plan = { goal: "Ship Core Release v1.0", deadline, totalTasks: 40, budget: 5000, spent: 2100, committedCosts: 200, bufferDays: 5 };
+      appState.status = { tasksDone: 23, inProgressTasks: 4, blockedTasks: 0, daysElapsed: 14, today, syncFromTaskList: false };
+      if (!appState.enabledRuleIds.includes("strat_rolling_wave")) appState.enabledRuleIds.push("strat_rolling_wave");
+      runFullEngineCycle(true);
+    });
+
+    // Toolbar Actions
+    document.getElementById("btnNew").addEventListener("click", () => {
+      const today = new Date(2026, 11, 3);
+      const deadline = new Date(2026, 11, 13);
+      appState = {
+        plan: { goal: "New Project Plan", deadline, totalTasks: 10, budget: 1000, spent: 0, committedCosts: 0, bufferDays: 2 },
+        status: { tasksDone: 0, inProgressTasks: 0, blockedTasks: 0, daysElapsed: 0, today, syncFromTaskList: false },
+        tasks: [],
+        enabledRuleIds: ["rule_escalate", "rule_buffer", "rule_ontrack", "rule_budget"]
+      };
+      document.getElementById("windowTitle").textContent = "ArduBlock Untitled_Plan.abp *";
+      runFullEngineCycle(true);
+    });
+
+    document.getElementById("btnSave").addEventListener("click", () => {
+      const msg = saveState(appState);
+      document.getElementById("storageBadge").textContent = msg + " (manual)";
+    });
+
+    document.getElementById("btnSaveAs").addEventListener("click", () => {
+      const dataStr = JSON.stringify({
+        plan: { ...appState.plan, deadline: formatDateISO(appState.plan.deadline) },
+        status: { ...appState.status, today: formatDateISO(appState.status.today) },
+        tasks: appState.tasks,
+        enabledRuleIds: appState.enabledRuleIds
+      }, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Plan_Engine.abp";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnOpen").addEventListener("click", () => {
+      document.getElementById("fileOpenInput").click();
+    });
+
+    document.getElementById("fileOpenInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.plan && parsed.status) {
+            appState = {
+              plan: { ...parsed.plan, deadline: parseDateISO(parsed.plan.deadline, new Date(2026, 11, 17)) },
+              status: { ...parsed.status, today: parseDateISO(parsed.status.today, new Date(2026, 11, 3)) },
+              tasks: Array.isArray(parsed.tasks) ? parsed.tasks : getDefaultTasks(),
+              enabledRuleIds: Array.isArray(parsed.enabledRuleIds) ? parsed.enabledRuleIds : getDefaultState().enabledRuleIds
+            };
+            document.getElementById("windowTitle").textContent = `ArduBlock ${file.name} *`;
+            runFullEngineCycle(true);
+          }
+        } catch (err) {
+          console.error("Failed to parse .abp file", err);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btnToolbarTaskList").addEventListener("click", () => {
+      document.getElementById("statusDock").style.display = "flex";
+      switchDockTab("tasks");
+    });
+
+    document.getElementById("btnToolbarPlanLib").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleDrawer(SIDEBAR_CATEGORIES.find((c) => c.id === "plan_library"));
+    });
+
+    document.getElementById("btnToolbarAddRule").addEventListener("click", openCustomRuleModal);
+
+    document.getElementById("btnResetDemo").addEventListener("click", () => {
+      appState = getDefaultState();
+      document.getElementById("windowTitle").textContent = "ArduBlock Plan_Engine.abp *";
+      runFullEngineCycle(true);
+    });
+
+    document.getElementById("chkSyncTaskList").addEventListener("change", (e) => {
+      appState.status.syncFromTaskList = e.target.checked;
+      if (e.target.checked) {
+        syncStatusFromTasks(true);
+      } else {
+        saveState(appState);
+      }
+    });
+
+    document.getElementById("btnSaveImage").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("btnToggleDock").addEventListener("click", (e) => {
+      const dock = document.getElementById("statusDock");
+      const hidden = dock.style.display === "none";
+      dock.style.display = hidden ? "flex" : "none";
+      e.target.textContent = hidden ? "Hide Bottom Deck" : "Show Bottom Deck";
+      setTimeout(updateMinimap, 20);
+    });
+
+    function toggleMaximize() {
+      const win = document.getElementById("appWindow");
+      if (win.style.maxWidth === "100vw") {
+        win.style.width = "97vw";
+        win.style.height = "95vh";
+        win.style.maxWidth = "1540px";
+        win.style.maxHeight = "980px";
+      } else {
+        win.style.width = "100vw";
+        win.style.height = "100vh";
+        win.style.maxWidth = "100vw";
+        win.style.maxHeight = "100vh";
+      }
+      setTimeout(updateMinimap, 40);
+    }
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      renderSidebar();
+      document.getElementById("storageBadge").textContent = loadedInit.storageMsg;
+      switchDockTab("kpi");
+      runFullEngineCycle(true);
+      window.addEventListener("resize", updateMinimap);
+    });
+  </script>
+</body>
+</html>

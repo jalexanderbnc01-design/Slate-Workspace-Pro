@@ -1,0 +1,34 @@
+/* Regimen V2 — Border Tokens
+ * Radii, widths, and focus ring definitions.
+ * Values derived from Figma reference geometry.
+ */
+
+:root {
+  /* ── Border Width ─────────────────────────────────────────────────── */
+  --regimen-border-width:    1px;
+  --regimen-border-width-2:  2px;
+
+  /* ── Border Radius ────────────────────────────────────────────────── */
+  --regimen-radius-xs:   4px;    /* small chips, tight corners */
+  --regimen-radius-sm:   6px;    /* compact buttons, inputs */
+  --regimen-radius-md:   8px;    /* standard buttons, badges */
+  --regimen-radius-lg:   10px;   /* panels, context bars */
+  --regimen-radius-xl:   12px;   /* cards, modals */
+  --regimen-radius-2xl:  14px;   /* large panels */
+  --regimen-radius-3xl:  18px;   /* hero sections */
+  --regimen-radius-4xl:  22px;   /* large canvas areas */
+  --regimen-radius-round: 9999px;
+
+  /* ── Focus Ring ───────────────────────────────────────────────────── */
+  --regimen-focus-outline-width:  2px;
+  --regimen-focus-outline-offset: 2px;
+  --regimen-focus-outline-color:  var(--regimen-color-focus-ring);
+  --regimen-focus-outline:
+    var(--regimen-focus-outline-width) solid var(--regimen-focus-outline-color);
+
+  /* ── Selected State (inset left-bar) ─────────────────────────────── */
+  --regimen-selected-bar-width:  2px;
+  --regimen-selected-bar-color:  var(--regimen-color-nav-accent-bar);
+  --regimen-selected-bar:
+    inset var(--regimen-selected-bar-width) 0 var(--regimen-selected-bar-color);
+}

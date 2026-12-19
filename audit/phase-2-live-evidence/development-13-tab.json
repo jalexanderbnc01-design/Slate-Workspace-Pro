@@ -1,0 +1,252 @@
+{
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "tabs": [
+    {
+      "id": "slate-workspace",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/slate-workspace/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "S\nSlate Workspace\nConnect Google\nG\nNEW\nHome\nMail\nCalendar\nDrive\nDocs\nSheets\nTasks\nContacts\nAPIs & Services\nJD\n\nJordan Doe\n\njordan@gmail.com\n\n10.2 GB of 15 GB used\n\nREADY TO CONNECT\nGood afternoon, there.\n\nConnect your Google account to access your Gmail, Calendar, Drive documents, and Tasks in Slate",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "slate-notes",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/slate-notes/reader.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "Slate Vault\n/\nWorkspace Hub\nWorkspace\nRSVP\nBionic\nFocus\nCommands\n\u2318K\nBots\nInspector\nSettings\nSLATE 003\nWORKSPACE HUB\nStory Vault\nRefresh Briefing\nDAILY WORKSPACE BRIEFING\nLOCAL-FIRST\nGenerate an optional daily briefing summarizing your recent notes and active workspace documents.\nTailored to your act",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "slate-regimen",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/slate-regimen/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "\u2713\nSlate\nPlan your day. Run your life.\nJD\nWORKSPACE\nToday\nPlanning\nTasks\nHabits\nFocus\nCheck-In\nReflect\nOPERATIONS\nBusiness\nMoney\nPresets\nPERSONAL\nQuotes\nInsights\nReview\nOverview\nAll Habits\nSYSTEM\nCalendar\nSettings\nClassic\nLocal workspace\nAll systems ready\nH\nhealth\nHabit group\n\u2606\nSELECT PROGRESS\n0%\nCom",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "smart-sheets",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/smart-sheets/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "LATTICE // GLASS OS\nMASTER PLANNER\nGRID\nTIMELINE\nNODE\nORBIT\nCOMMAND\nHELP\nUPGRADES\nITTT RULES\n2\nCYBER TERMINOLOGY\nAI: GEMINI 3.5 FLASH\nINSTANT\nCOMMAND ENGINE\nLATTICE INTEL // WORKFLOW EXECUTOR\nOPERATIONAL CRITICAL DECISIONS\n5 variables evaluated\nACCELERATE PRIORITY THREAD: PLAN-CLOTH-001\n\nCOGNITIVE A",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "human-core",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/human-core/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "HUMAN\n//\nCORE\nSYSTEM LIVE\nCOMMAND\nPEOPLE\nTALENT AI\nAI\nORG MAP\nHIRING\nREQUESTS\n1\nHEALTH\nSCHEDULE\n4\nCORE AI\n17:59:53 UTC\nSYSTEM LIVE // WORKFORCE TELEMETRY\nORGANIZATIONAL COMMAND\n\nReal-time workforce intelligence, talent capacity metrics, and active project telemetry.\n\nMatch Revit Healthcare\nAudit Cer",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "lexstratum",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/lexstratum/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "LEXSTRATUM\nXELIME \u00b7 SLATE\nPersonal Legal, Employment & Rights Intelligence\nAMLEP-OH-COL-001 \u2014 Apartment Maintenance & Tenant Rights\nEMP-OH-COL-001 \u2014 Employment & HR\n[CONF-PRIV] \u00b7 0/13 SHA-256\nReadiness:\n9.8%\nApproval Gate (0)\nIntelligence\nWORKSPACES\nDashboard\nAll Cases\nPRACTICE AREAS\nHousing\nEmploym",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "slate-os",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/slate-os/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "SLATE OS\nTERMINAL_V.04 // USER: ADMINISTRATOR // ACTIVE MESH\nSCAN SYSTEM\nLAT_SYS: 35.6895\u00b0 N\nLON_SYS: 139.6917\u00b0 E\n2026-12-19 17:59:56 UTC\nSYSTEM SECTORS\nOMINE ARCHIVE\n01\nSPATIAL MESH\n02\nTRIAGE PLANS\n03\nWORLD FACTIONS\n04\nSOCIAL GALLERY\n05\nDYNAMIC PARAMETERS\nDENSITY_INDEX\n84%\nTRANS_SYNC\n12.4Hz\nCORE_DI",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "slate-calendar",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/slate-calendar/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "C\nChronos\nToday\nDecember 2026\nMonth\nWeek\nDay\nAgenda\nYear\nAI Quick Add\nEvent\nDECEMBER 2026\nS\nM\nT\nW\nT\nF\nS\n29\n30\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n1\n2\nCALENDARS\nClear All\nWork & Projects\n0\nMeetings & Syncs\n0\nDeadlines\n0\nPersonal & Life\n0\nHealth & Fitnes",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "persona-messaging",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/persona-messaging/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "SIGNAL\nNET: GLOBAL\nPULSE\nCOMMUNITIES\nNEWS \ud83d\udcf0\nNETWORK\nPROJECTS\nGLOBAL\nARCHITECTURE\nAI & ROBOTICS\nCAD & BIM\n3D & WORLD\nLOCAL CLUSTER\nSEARCH_\nCMD_K\nOPERATOR\nALEX_0XF4\nJ\nSIGNAL PULSE\nFOR YOU\nFOLLOWING\nCOMMUNITY\nNEWS \ud83d\udcf0\nSPONSORS \u26a1\nLATEST\n10\n/ 10 ACTIVE\nNAV: \u2191/\u2193 KEYS OR SWIPE\nNEURAL_CIRCUIT\n|\n3D CAD REAL",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "vpn-client-dashboard",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/vpn-client-dashboard/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "Vanguard Core Dashboard\n\nCryptographic Virtual Tunneling Control Interface\n\nVirtual IP:\n\u2014.\u2014.\u2014.\u2014\nProtocol:\nWireGuard\nUNSECURED\nSECURITY TUNNEL CORE\nACTIVE GATEWAY\n\ud83c\uddee\ud83c\uddf8 Reykjavik, Iceland\nDISCONNECTED\nConnection Route Graph\nStatus: Dormant\nLocal Client\nReykjavik Node\nInternet\nSecure Node Directory\n10 ",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "arduplan",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/arduplan/arduplan.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "ArduBlock Plan_Engine.abp *\nNew\nSave\nSave As\nOpen\nPlan Library\nTask List\nAdd Rule\nReset Demo\nDefault v1.0\nBehind + Critical\nOver Budget\nOn Track\nPlan Library\nControl\nPlan Config\nStatus Sensors\nPace Calculators\nCondition Tests\nStrategy Library\n+ Add Custom Rule\nLOOP TELEMETRY\ndaysLeft: 14d\nexpected: ",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "slate-asset-project-library",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/slate-asset-project-library/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "\u25b2\nAsset Vault\nV14 \u00b7 Asset Operations & Portfolio Intelligence\n\u2318K\nSearch & Commands\n\u2600 Light\n\uff0b New Asset\nSaved\nOverview\nOperations\nAssets\nProjects\nLifecycle\nFinancials\nIntelligence\nTypes\nOrgs\nLinks\nMedia\nDatabase\nSlate\n\u25be WORKSPACE\nOverview\n8\nAll assets\n8\nRecent\n8\n\u2605 Favorites\n0\nProjects\n3\nCompare Split",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "id": "universal-preview",
+      "active": true,
+      "hostDisplay": "block",
+      "frameSrc": "http://127.0.0.1:4310/frames/universal-preview/index.html",
+      "frameHidden": false,
+      "centerWidth": 1330,
+      "bodyScrollWidth": 1920,
+      "viewportWidth": 1920,
+      "childText": "S\nSLATE\nUniversal Preview Local Inspection Studio\n/\nCompatibility\nLibrary\nDetails\n?\nFILE LIBRARY\nWorkspace\n07\nList\nGrid\nThumbs\nRecent\nName\nSize\nType\nAll\nRecent\nFavorites\nFolders\nDocs\nMedia\n3D/CAD\nCode\nData\nAll Collections\nWorkspace\nReview\nReference\n+ New\nDEMO LIBRARY\nMP3\nSlate_Test_Tone.mp3\nSyntheti",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    }
+  ],
+  "originalTabs": [
+    {
+      "label": "Main UI",
+      "centerTextLength": 1599,
+      "overlayDisplay": "none",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Interview Workspace",
+      "centerTextLength": 0,
+      "overlayDisplay": "none",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Career Plan",
+      "centerTextLength": 0,
+      "overlayDisplay": "none",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Data Steward",
+      "centerTextLength": 0,
+      "overlayDisplay": "none",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Profile",
+      "centerTextLength": 0,
+      "overlayDisplay": "none",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Career Doc",
+      "centerTextLength": 175,
+      "overlayDisplay": "none",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "File Browser",
+      "centerTextLength": 0,
+      "overlayDisplay": "none",
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    }
+  ],
+  "initial": {
+    "url": "http://127.0.0.1:4310/apps/career-engine/index.html",
+    "additionalTabs": 13,
+    "originalNavButtons": 25,
+    "leftPanels": 1,
+    "rightPanels": 1,
+    "centerPanels": 1,
+    "topbars": 1,
+    "bodyScrollWidth": 1920,
+    "viewportWidth": 1920
+  },
+  "targetStatePreserved": true,
+  "overlayHiddenAfterOriginal": true,
+  "frameStatePreserved": true,
+  "final": {
+    "additionalTabs": 13,
+    "leftPanels": 1,
+    "rightPanels": 1,
+    "topbars": 1,
+    "bodyScrollWidth": 1920,
+    "viewportWidth": 1920
+  },
+  "apiRequests": [],
+  "strictPass": true,
+  "status": "PASS"
+}

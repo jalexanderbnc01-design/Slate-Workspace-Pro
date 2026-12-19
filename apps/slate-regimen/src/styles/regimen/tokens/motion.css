@@ -1,0 +1,47 @@
+/* Regimen V2 — Motion Tokens
+ * Durations and easing curves.
+ * Respect prefers-reduced-motion via the foundation layer.
+ */
+
+:root {
+  /* ── Durations ────────────────────────────────────────────────────── */
+  --regimen-duration-instant:  50ms;
+  --regimen-duration-fast:    120ms;
+  --regimen-duration-base:    180ms;   /* default UI transitions */
+  --regimen-duration-slow:    280ms;
+  --regimen-duration-slower:  400ms;
+  --regimen-duration-panel:   250ms;   /* panel/sidebar open/close */
+
+  /* ── Easing ───────────────────────────────────────────────────────── */
+  --regimen-ease-standard:  cubic-bezier(0.4, 0, 0.2, 1);  /* material standard */
+  --regimen-ease-enter:     cubic-bezier(0.0, 0, 0.2, 1);  /* decelerate in */
+  --regimen-ease-exit:      cubic-bezier(0.4, 0, 1.0, 1);  /* accelerate out */
+  --regimen-ease-spring:    cubic-bezier(0.34, 1.56, 0.64, 1);  /* slight overshoot */
+
+  /* ── Composite Transitions ────────────────────────────────────────── */
+  --regimen-transition-hover:
+    background var(--regimen-duration-fast) var(--regimen-ease-standard),
+    color       var(--regimen-duration-fast) var(--regimen-ease-standard),
+    border-color var(--regimen-duration-fast) var(--regimen-ease-standard);
+
+  --regimen-transition-transform:
+    transform var(--regimen-duration-base) var(--regimen-ease-standard);
+
+  --regimen-transition-opacity:
+    opacity var(--regimen-duration-base) var(--regimen-ease-standard);
+
+  --regimen-transition-layout:
+    width  var(--regimen-duration-panel) var(--regimen-ease-standard),
+    height var(--regimen-duration-panel) var(--regimen-ease-standard);
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --regimen-duration-fast:   0ms;
+    --regimen-duration-base:   0ms;
+    --regimen-duration-slow:   0ms;
+    --regimen-duration-slower: 0ms;
+    --regimen-duration-panel:  0ms;
+  }
+}

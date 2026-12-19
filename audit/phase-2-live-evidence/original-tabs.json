@@ -1,0 +1,347 @@
+{
+  "results": [
+    {
+      "label": "Main UI",
+      "centerTextLength": 2114,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Interview Workspace",
+      "centerTextLength": 4004,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Career Plan",
+      "centerTextLength": 6857,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Data Steward",
+      "centerTextLength": 9311,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Profile",
+      "centerTextLength": 9291,
+      "iframes": [
+        "http://127.0.0.1:4310/apps/career-engine/doc-studio/index.html?embed=profile"
+      ],
+      "modalCount": 0,
+      "frameTexts": [
+        {
+          "url": "http://127.0.0.1:4310/apps/career-engine/doc-studio/index.html?embed=profile",
+          "text": "Social Profile\nCompiled Context Packet\nSync & Precedence (L1\u2013L6)\nSettings\nEdit Profile\nStage AI Proposal\nExport JSON\nSHEET G001 // XELIME CANONICAL PROFILE CONTROL PLANE // ELEV +1"
+        }
+      ],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Columbus Jobs",
+      "centerTextLength": 10382,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 1
+    },
+    {
+      "label": "Skills",
+      "centerTextLength": 9321,
+      "iframes": [
+        "http://127.0.0.1:4310/apps/career-engine/career-launch-system.html"
+      ],
+      "modalCount": 0,
+      "frameTexts": [
+        {
+          "url": "http://127.0.0.1:4310/apps/career-engine/career-launch-system.html",
+          "text": "Career Launch System\n\nSkill Graph & Roadmap Builder\n\nTARGET ROLE\nBIM & Infra Lead\nCreative Technologist\nFrontend Architect\nAction Hub\n3 open\n\nTop 3 urgent plan steps\n\nAdd Skill\n0 /"
+        }
+      ],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "XELIME System",
+      "centerTextLength": 15938,
+      "iframes": [
+        "http://127.0.0.1:4310/apps/career-engine/slate-home-xelime.html"
+      ],
+      "modalCount": 0,
+      "frameTexts": [
+        {
+          "url": "http://127.0.0.1:4310/apps/career-engine/slate-home-xelime.html",
+          "text": "SLATE HOME\nWORKSPACE / STATUS\n\u2699 Settings\nAlex\nGood afternoon \u2022 3 items need attention \u2022 1 interview next\nXELIME \u2192\n\u25a3\nTIMELINE\nINTERVIEWS \u00b7 NEXT ACTIONS \u00b7 PLANS\n+\n4 due\nTomorrow\nInt"
+        }
+      ],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Apps",
+      "centerTextLength": 9356,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Tasks",
+      "centerTextLength": 9357,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Flow",
+      "centerTextLength": 9356,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Media",
+      "centerTextLength": 9357,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Shopify",
+      "centerTextLength": 9359,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Clay Pipeline",
+      "centerTextLength": 10161,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Notion",
+      "centerTextLength": 9460,
+      "iframes": [
+        "http://127.0.0.1:4310/apps/career-engine/career-launch-system.html"
+      ],
+      "modalCount": 0,
+      "frameTexts": [
+        {
+          "url": "http://127.0.0.1:4310/apps/career-engine/career-launch-system.html",
+          "text": "Career Launch System\n\nSkill Graph & Roadmap Builder\n\nTARGET ROLE\nBIM & Infra Lead\nCreative Technologist\nFrontend Architect\nAction Hub\n3 open\n\nTop 3 urgent plan steps\n\nAdd Skill\n0 /"
+        }
+      ],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Settings \u2192 APIs",
+      "centerTextLength": 9460,
+      "iframes": [
+        "http://127.0.0.1:4310/apps/career-engine/career-launch-system.html"
+      ],
+      "modalCount": 1,
+      "frameTexts": [
+        {
+          "url": "http://127.0.0.1:4310/apps/career-engine/career-launch-system.html",
+          "text": "Career Launch System\n\nSkill Graph & Roadmap Builder\n\nTARGET ROLE\nBIM & Infra Lead\nCreative Technologist\nFrontend Architect\nAction Hub\n3 open\n\nTop 3 urgent plan steps\n\nAdd Skill\n0 /"
+        },
+        {
+          "url": "http://127.0.0.1:4310/apps/career-engine/settings-prototype.html",
+          "text": "Export JSON\nDiscard\nSave changes\nAll changes saved \u00b7 v1\nBrowser storage \u00b7 Cross-tab sync active\nTarget & Jobs\nProfile & Locks\n2L\nAI & Career Doc\nAPI Setup\n20\nProviders\n11\nSkills & "
+        }
+      ],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Career Doc",
+      "centerTextLength": 9463,
+      "iframes": [
+        "http://127.0.0.1:4310/apps/career-engine/doc-studio/index.html"
+      ],
+      "modalCount": 0,
+      "frameTexts": [
+        {
+          "url": "http://127.0.0.1:4310/apps/career-engine/doc-studio/index.html",
+          "text": "Career Doc\nOllama \u2022 gpt-oss:20b\nNotes\nNew Resume\nProfile\nJobs\nResumes\nCover Letters\nReview\nDocuments\nGuest\nSign in\nExit\nGuest mode: Your workspace starts blank and stays saved only"
+        }
+      ],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Cover Letter",
+      "centerTextLength": 9440,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Checklist Steps",
+      "centerTextLength": 9433,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Match Score Matrix",
+      "centerTextLength": 9474,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Portfolio Site",
+      "centerTextLength": 9290,
+      "iframes": [
+        "http://127.0.0.1:4310/apps/career-engine/portfolio-site/index.html"
+      ],
+      "modalCount": 0,
+      "frameTexts": [
+        {
+          "url": "http://127.0.0.1:4310/apps/career-engine/portfolio-site/index.html",
+          "text": "ALEX MORGAN\nDESIGN / DRAFTING\nCAD &\nSPATIAL DESIGN\nCOLUMBUS, OHIO\nPORTFOLIO\nGALLERY\nSERVICES\nINTERACTIVE LAB\nPROFILE \u2197\nPROCESS\n\u263c\nLET\u2019S TALK \u2197\nCAD & Design.\nSPECIALTY\n\u2197\nCAD/01\n\n"
+        },
+        {
+          "url": "about:srcdoc",
+          "text": "CAD / DESIGN PROFILE\nJH\nAlex Morgan\nColumbus, Ohio\nCAD & technical drafting\nEmail for inquiries \u2197\nPortfolio overview \u2197\nPROFILE\n01\n\u25bc\nCAD drafting professional with experience pr"
+        },
+        {
+          "url": "about:srcdoc",
+          "text": "Photo Library\n12 Photos\nLayout\nSelect\n+\nFloor plan \u00b7 Level 1\nFront elevation\nSite plan \u00b7 Office building\nDoor & finish schedule\nReflected ceiling plan\nSliding window detail\nRoof pl"
+        }
+      ],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "File Browser",
+      "centerTextLength": 9290,
+      "iframes": [
+        "http://127.0.0.1:4310/apps/career-engine/file-browser/index.html"
+      ],
+      "modalCount": 0,
+      "frameTexts": [
+        {
+          "url": "http://127.0.0.1:4310/apps/career-engine/file-browser/index.html",
+          "text": "Knowledge Base\nFolders\nTags\nGeneral Knowledge\n5\nOnboarding\n3\nOnboarding Design\n0\nFirst two weeks\n0\nIntegrations\n2\nDocuments\n1\nTeam Interviews\n1\nProduct & process\n1\nLocal Disk (E:\\s"
+        }
+      ],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Data Matrix",
+      "centerTextLength": 9290,
+      "iframes": [
+        "http://127.0.0.1:4310/apps/career-engine/data-matrix.html"
+      ],
+      "modalCount": 0,
+      "frameTexts": [
+        {
+          "url": "http://127.0.0.1:4310/apps/career-engine/data-matrix.html",
+          "text": "DRAG = RotateSHIFT + DRAG = PanSCROLL = Zoom AT CURSORDOUBLE-CLICK = Fit Big CubeF = Fit View Green = active planRed = ready planGray = memory plan\nB62 CONTROL\n?\nCUBE FIT\n2.00x\nPLA"
+        },
+        {
+          "url": "about:srcdoc",
+          "text": "Enable gyro Recenter Mode: screen idle (mouse fallback active)\n1\n2\n3\n4\n5\n6\n7\n8\n9\nYAW25\u00c2\u00b0\nPITCH30\u00c2\u00b0\nROLL0\u00c2\u00b0"
+        },
+        {
+          "url": "about:srcdoc",
+          "text": "\n  \n    \n    \n      \n        \n          \n          \n        \n        Overview\n      \n\n      \n        \n          \n          \n          \n        \n        3 Thinking Modes\n      \n\n   "
+        }
+      ],
+      "newPageErrors": 1,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "Notes",
+      "centerTextLength": 9508,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    },
+    {
+      "label": "AI Chat",
+      "centerTextLength": 10779,
+      "iframes": [],
+      "modalCount": 0,
+      "frameTexts": [],
+      "newPageErrors": 0,
+      "newConsoleErrors": 0
+    }
+  ],
+  "errors": [
+    "Cannot read properties of undefined (reading 'toFixed')"
+  ],
+  "consoleErrors": [
+    "Error: Backend connections are disabled in this local UI composition.\n    at mz (http://127.0.0.1:4310/apps/career-engine/assets/index-4_vyJXAF.js:4859:2085)\n    at async Je (http://127.0.0.1:4310/apps/career-engine/assets/index-4_vyJXAF.js:4984:54121)"
+  ],
+  "failed": [],
+  "apiRequests": [],
+  "externalRequests": [
+    "https://cdn.tailwindcss.com/",
+    "https://unpkg.com/@phosphor-icons/web",
+    "https://unpkg.com/force-graph",
+    "https://unpkg.com/@phosphor-icons/web@2.1.2/src/index.js",
+    "https://cdn.tailwindcss.com/3.4.17",
+    "https://unpkg.com/force-graph@1.52.1/dist/force-graph.min.js",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/thin/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/light/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/duotone/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/Phosphor.woff2",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js",
+    "https://cdn.tailwindcss.com/",
+    "https://unpkg.com/@phosphor-icons/web",
+    "https://unpkg.com/force-graph",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/thin/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/light/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/duotone/style.css",
+    "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/Phosphor.woff2"
+  ]
+}

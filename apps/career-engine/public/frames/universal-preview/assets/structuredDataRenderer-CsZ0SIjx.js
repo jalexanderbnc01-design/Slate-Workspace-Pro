@@ -1,0 +1,21 @@
+import{h as e,l as t,o as n,t as r}from"./index-CShl3alw.js";var i=e(r(),1),a=`{
+  "schemaVersion": "2.0",
+  "name": "Slate Universal Preview",
+  "module": "slate-file-preview",
+  "mode": "read-only",
+  "theme": {
+    "surface": "graphite",
+    "accent": "#EDAA58",
+    "density": "compact"
+  },
+  "renderers": [
+    "image", "vector", "pdf", "docx", "spreadsheet",
+    "presentation", "media", "code", "structured",
+    "database", "archive", "font", "model", "texture", "hex"
+  ],
+  "security": {
+    "allowScripts": false,
+    "sandboxPreviews": true
+  },
+  "runtime": "local-first"
+}`;function o(e){let t={},n=``;for(let r of e.split(/\r?\n/)){let e=r.trim();if(!e||e.startsWith(`#`)||e.startsWith(`;`))continue;let i=e.match(/^\[([^\]]+)\]$/);if(i){n=i[1].trim(),t[n]||(t[n]={});continue}let a=e.indexOf(`=`);if(a>0){let r=e.slice(0,a).trim(),i=e.slice(a+1).trim().replace(/^["']|["']$/g,``);n&&typeof t[n]==`object`?t[n][r]=i:t[r]=i}}return t}function s(e){let t=Array.from(e.children),n={};for(let t of Array.from(e.attributes))n[`@${t.name}`]=t.value;if(!t.length){let t=e.textContent?.trim()||``;return Object.keys(n).length?{...n,"#text":t}:t}let r={...n};for(let e of t){let t=s(e);if(e.tagName in r){let n=r[e.tagName];Array.isArray(n)?n.push(t):r[e.tagName]=[n,t]}else r[e.tagName]=t}return r}function c(e,t,r=0){if(r>8)return`<div class="tree-leaf">… (max depth reached)</div>`;let i=t===void 0?``:`<span class="tree-key">${n(t)}</span>: `;if(typeof e!=`object`||!e)return`<div class="tree-leaf">${i}<span class="${typeof e==`number`?`tree-num`:typeof e==`boolean`?`tree-bool`:`tree-str`}">${n(JSON.stringify(e))}</span></div>`;let a=Array.isArray(e),o=a?e.map((e,t)=>[String(t),e]):Object.entries(e),s=`${i}<span class="tree-meta">${a?`Array(${o.length})`:`Object{${o.length}}`}</span>`;if(o.length===0)return`<div class="tree-leaf">${s}</div>`;let l=o.slice(0,200).map(([e,t])=>c(t,e,r+1)).join(``);return`<details class="tree-node"${r<2?` open`:``}><summary>${s}</summary><div class="tree-children">${l}${o.length>200?`<div class="tree-leaf">… ${o.length-200} more items</div>`:``}</div></details>`}async function l(e){let r=e.fileItem.ext.toUpperCase(),l=``;if(e.fileItem.demo)l=a;else if(r===`KMZ`){let t=await e.getBytes(),n=await i.default.loadAsync(t),r=Object.values(n.files).find(e=>e.name.toLowerCase().endsWith(`.kml`));l=r?await r.async(`string`):`<error>No KML file found in KMZ</error>`}else l=await e.getText(6291456);if(e.signal.aborted)return{dispose:()=>{}};let u=null,d=`Valid`;try{if(r===`JSON`||r===`GEOJSON`)u=JSON.parse(l);else if(r===`YAML`||r===`YML`)u=t(l);else if(r===`XML`||r===`KML`||r===`KMZ`){let e=new DOMParser().parseFromString(l,`application/xml`),t=e.querySelector(`parsererror`);if(t)throw Error(t.textContent||`XML parse error`);u={[e.documentElement.tagName]:s(e.documentElement)}}else u=o(l)}catch(e){d=`Syntax error: ${e instanceof Error?e.message:String(e)}`,u={parseError:d,preview:l.slice(0,1e3)}}let f=`tree`,p=document.createElement(`div`);p.className=`structured-shell`;let m=document.createElement(`div`);m.className=`structured-banner`,m.innerHTML=`<strong>${n(r)} Inspector</strong> · <span>${n(d)}</span>`;let h=document.createElement(`div`);h.className=`structured-tree`,h.innerHTML=c(u);let g=document.createElement(`pre`);g.className=`code-view`,g.hidden=!0,g.innerHTML=`<code>${n(typeof u==`object`&&d===`Valid`&&(r===`JSON`||r===`GEOJSON`)?JSON.stringify(u,null,2):l)}</code>`,p.append(m,h,g),e.container.appendChild(p);let _=u&&typeof u==`object`&&!Array.isArray(u)?Object.keys(u).slice(0,40).map(e=>({label:e})):[];e.onMetadataUpdate({technical:{...e.fileItem.metadata?.technical||{},Validation:d,"Top-level Entries":String(u&&typeof u==`object`?Object.keys(u).length:1)},structure:_,extractedText:l});function v(){e.onControlsChange([{id:`struct-mode`,kind:`select`,label:`View`,value:f,options:[{value:`tree`,label:`Interactive Tree`},{value:`raw`,label:`Formatted Source`}]}])}return v(),e.onStatusChange(d,`${r} Data Inspector`),{onControlAction:(e,t)=>{e===`struct-mode`&&typeof t==`string`&&(f=t,h.hidden=f!==`tree`,g.hidden=f!==`raw`,v())},extractText:async()=>l,dispose:()=>e.container.replaceChildren()}}export{l as mountStructuredDataRenderer};

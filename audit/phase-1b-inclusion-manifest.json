@@ -1,0 +1,1258 @@
+{
+  "phase": "1B",
+  "generatedAt": "2026-12-19T15:48:35.155491+00:00",
+  "status": "KEEP_ALL_PENDING_OPERATOR_DECISION",
+  "sourceCopied": false,
+  "approvalRequired": true,
+  "privacyNotice": "Paths, sizes, hashes, and scan flags only; personal values and secrets are intentionally omitted. Flagged files require scrubbing or explicit operator approval before copying.",
+  "entries": [
+    {
+      "id": "interview-workspace",
+      "title": "Interview Workspace — editable v2.3.0 source",
+      "action": "copy-candidate",
+      "status": "PENDING_OPERATOR_APPROVAL_NOT_COPIED",
+      "sourceRoot": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview",
+      "files": [
+        {
+          "path": "src/core/shared/aiCompletion.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/aiCompletion.ts",
+          "bytes": 10221,
+          "sha256": "31194bf424de9b72b6f2df5c0ba995ab5eafeb6f99259c7bcecec685cec59a3d",
+          "privacyFlags": [
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "src/core/shared/mainUiStorage.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/mainUiStorage.ts",
+          "bytes": 2398,
+          "sha256": "72205c68668687a589c93aa6c2a1cd90a61f831006e3684e71d950cc95e05bac",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/shared/safeJson.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/safeJson.ts",
+          "bytes": 2356,
+          "sha256": "87ac2fc5eccc34da8bab3b8d76697586115682981768e4570de1182535159751",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/shared/shadowDom.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/shadowDom.ts",
+          "bytes": 978,
+          "sha256": "9f994eccec83ae03d63a7e4cd7e2e2fab5095309e630bca9a11a0c22f8bb24f4",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/types.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/types.ts",
+          "bytes": 50388,
+          "sha256": "62cccfec8ac6022f1e586929bd15e7ad116c92b0d8bb9e21926cd7c3786b9d70",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/InterviewWorkspaceApp.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/InterviewWorkspaceApp.tsx",
+          "bytes": 106355,
+          "sha256": "1b3f2f8a94a203fe3679f3fb7bcc31217468574af0bc66cdafb1c672bf04f18b",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/interview/actionRunner.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/actionRunner.ts",
+          "bytes": 15921,
+          "sha256": "1852306746cb06338ea400f7c79b7cdd62290d61bcfc9672689477caf7152eb1",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/components/InterviewCanvas.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/components/InterviewCanvas.tsx",
+          "bytes": 34323,
+          "sha256": "bd9a2cbdb454f27a867384a3350f158da989efcc09eb6166cab67f513da66f9e",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/interview/components/WindowContentViews.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/components/WindowContentViews.tsx",
+          "bytes": 24687,
+          "sha256": "292ef706e8f0c0ad27e8075b27b3992bb6889f1f0402727bdf709a3759969463",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/components/WorkspaceViews.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/components/WorkspaceViews.tsx",
+          "bytes": 81522,
+          "sha256": "0ed2e206d641e93660c4b965c3f08c720bc5eda179731b0bfd3da95a77e2ffbc",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/constants.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/constants.ts",
+          "bytes": 15123,
+          "sha256": "6f43dc7ac1315158dd477b77d7aa22a815a2c0360ea0194cece97b0a3bac8308",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/interview.css",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/interview.css",
+          "bytes": 1555,
+          "sha256": "d02c850d833e8bd275c8f7e91d6ec99153c7c892106ceedf98ad422736dee787",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/knowledgeParser.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/knowledgeParser.ts",
+          "bytes": 6600,
+          "sha256": "545e08773ec67c5aa9015f9050a2cb714939c91f44c5fd490ded0a7c16e3541a",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/mount.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/mount.tsx",
+          "bytes": 2819,
+          "sha256": "ff44dce2fdda541280ad0797c34196367690e8fc95763f1e9b12a9be09bd38e4",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/seedKnowledge.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/seedKnowledge.ts",
+          "bytes": 38592,
+          "sha256": "6021cc8d6191358f9fcf8d1b147297ffda5d57ddba27afc650d583a18a1a60f9",
+          "privacyFlags": [
+            "contact-like-values-present",
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "src/interview/storage.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/storage.ts",
+          "bytes": 39129,
+          "sha256": "80d85598a2c2762775b8f8d29e254e48d2b2a44fa54c2c798c678b4a4561dc66",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/types.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/types.ts",
+          "bytes": 10123,
+          "sha256": "1d3289960ee06604730fc0cbf0d06eeaeeba803b91f877726f734f1ef9660213",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/services/aiProviderConfig.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/services/aiProviderConfig.ts",
+          "bytes": 7638,
+          "sha256": "b132bf709508cb3e2f6dee5f6c9156a81ad5c692341930385bb24212ffdabcfe",
+          "privacyFlags": [
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "src/services/aiProviderRegistry.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/services/aiProviderRegistry.ts",
+          "bytes": 2140,
+          "sha256": "11ecad01fba9a9b38ed151b2707ee56350568b66a8eb541ac3b22cf04a628ff3",
+          "privacyFlags": [
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "vite.interview.config.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/vite.interview.config.ts",
+          "bytes": 943,
+          "sha256": "133eda0af6c26d646819c2e9db27686d4f70da9c99efc193a389305032d7bd56",
+          "privacyFlags": []
+        }
+      ],
+      "fileCount": 20,
+      "dependencies": {
+        "relativeSourceClosureIncludedInManifest": true,
+        "unresolvedRelativeImports": [],
+        "packageDependencies": [
+          "react",
+          "react-dom",
+          "lucide-react",
+          "vite",
+          "@vitejs/plugin-react",
+          "typescript",
+          "firebase (optional; environment configuration only)"
+        ]
+      },
+      "integrationMethod": "After approval, copy into a separate Career Engine source area and wire the existing mount/config explicitly. No tab integration.",
+      "privacyStatus": "MANUAL_PRIVACY_REVIEW_REQUIRED_BEFORE_COPY",
+      "privacyFlags": [
+        "contact-like-values-present",
+        "credential-term-present-manual-review"
+      ]
+    },
+    {
+      "id": "career-plan",
+      "title": "Career Plan / Career Progression — editable v2.3.0 source",
+      "action": "copy-candidate",
+      "status": "PENDING_OPERATOR_APPROVAL_NOT_COPIED",
+      "sourceRoot": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan",
+      "files": [
+        {
+          "path": "src/career-plan/CareerPlanApp.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan/CareerPlanApp.tsx",
+          "bytes": 69549,
+          "sha256": "afbc3db97d5293aec4feb9fe465876fc96310ef3c24685c81777bd46d0d020be",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/career-plan/actionRunner.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan/actionRunner.ts",
+          "bytes": 15862,
+          "sha256": "7369736e6a7be9a377b0f73bdc04064afd8457d9bf098f65d79f3edbeaf4a136",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/career-plan/career-plan.css",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan/career-plan.css",
+          "bytes": 3608,
+          "sha256": "46b1ae49abb6e0628af5f35eb82233cf0bb2103b2f2f3fe3d15587c58c17e8ab",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/career-plan/components/InspectorPanel.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan/components/InspectorPanel.tsx",
+          "bytes": 47788,
+          "sha256": "d7982d7b1fc159f23266a2dc31d8f673855e0381e55cc8849273175ea4176c7f",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/career-plan/components/ProgressionMatrixCanvas.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan/components/ProgressionMatrixCanvas.tsx",
+          "bytes": 44312,
+          "sha256": "1182f9f50089f4f4979a1ea1bec0a8f737e032c1163322e79344ed7141e07640",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/career-plan/components/SecondaryViews.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan/components/SecondaryViews.tsx",
+          "bytes": 60081,
+          "sha256": "62e8aa19e9846f58953be5cb02158a7a21372492c52a084a3ba47343a6fe981f",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/career-plan/constants.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan/constants.ts",
+          "bytes": 12399,
+          "sha256": "6cb8b39916665ea5c3e78114e95f3281f59f046944323fb5644d8b5b500cf980",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/career-plan/mount.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan/mount.tsx",
+          "bytes": 2916,
+          "sha256": "ebfb998fedb80698571a1a759eef1b2148b3f0de81906d419333678a6a8681bd",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/career-plan/storage.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan/storage.ts",
+          "bytes": 58881,
+          "sha256": "9f6f3814cf6aeda04b763e2bf087a1d7b0e8d62652cbbf146c206a5bea0cc497",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/career-plan/types.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/career-plan/types.ts",
+          "bytes": 8348,
+          "sha256": "49cb7fc5280c2299e7dfed38a10f710c188f3bf54c8d96faa6b1b3361fe890f7",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/shared/aiCompletion.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/aiCompletion.ts",
+          "bytes": 10221,
+          "sha256": "31194bf424de9b72b6f2df5c0ba995ab5eafeb6f99259c7bcecec685cec59a3d",
+          "privacyFlags": [
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "src/core/shared/mainUiStorage.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/mainUiStorage.ts",
+          "bytes": 2398,
+          "sha256": "72205c68668687a589c93aa6c2a1cd90a61f831006e3684e71d950cc95e05bac",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/shared/safeJson.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/safeJson.ts",
+          "bytes": 2356,
+          "sha256": "87ac2fc5eccc34da8bab3b8d76697586115682981768e4570de1182535159751",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/shared/shadowDom.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/shadowDom.ts",
+          "bytes": 978,
+          "sha256": "9f994eccec83ae03d63a7e4cd7e2e2fab5095309e630bca9a11a0c22f8bb24f4",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/types.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/types.ts",
+          "bytes": 50388,
+          "sha256": "62cccfec8ac6022f1e586929bd15e7ad116c92b0d8bb9e21926cd7c3786b9d70",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/constants.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/constants.ts",
+          "bytes": 15123,
+          "sha256": "6f43dc7ac1315158dd477b77d7aa22a815a2c0360ea0194cece97b0a3bac8308",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/seedKnowledge.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/seedKnowledge.ts",
+          "bytes": 38592,
+          "sha256": "6021cc8d6191358f9fcf8d1b147297ffda5d57ddba27afc650d583a18a1a60f9",
+          "privacyFlags": [
+            "contact-like-values-present",
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "src/interview/storage.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/storage.ts",
+          "bytes": 39129,
+          "sha256": "80d85598a2c2762775b8f8d29e254e48d2b2a44fa54c2c798c678b4a4561dc66",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/interview/types.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/interview/types.ts",
+          "bytes": 10123,
+          "sha256": "1d3289960ee06604730fc0cbf0d06eeaeeba803b91f877726f734f1ef9660213",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/services/aiProviderConfig.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/services/aiProviderConfig.ts",
+          "bytes": 7638,
+          "sha256": "b132bf709508cb3e2f6dee5f6c9156a81ad5c692341930385bb24212ffdabcfe",
+          "privacyFlags": [
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "src/services/aiProviderRegistry.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/services/aiProviderRegistry.ts",
+          "bytes": 2140,
+          "sha256": "11ecad01fba9a9b38ed151b2707ee56350568b66a8eb541ac3b22cf04a628ff3",
+          "privacyFlags": [
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "vite.career-plan.config.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/vite.career-plan.config.ts",
+          "bytes": 930,
+          "sha256": "26bdb8dde8a32fb9a1b57e557f5f4c331574c20cf133c7c971ff09e6e3b9dcc0",
+          "privacyFlags": []
+        }
+      ],
+      "fileCount": 22,
+      "dependencies": {
+        "relativeSourceClosureIncludedInManifest": true,
+        "unresolvedRelativeImports": [],
+        "packageDependencies": [
+          "react",
+          "react-dom",
+          "lucide-react",
+          "vite",
+          "@vitejs/plugin-react",
+          "typescript",
+          "firebase (optional; environment configuration only)"
+        ]
+      },
+      "integrationMethod": "After approval, copy the manifest files and included shared source closure; preserve the existing data model. No UI redesign or tab integration.",
+      "privacyStatus": "MANUAL_PRIVACY_REVIEW_REQUIRED_BEFORE_COPY",
+      "privacyFlags": [
+        "contact-like-values-present",
+        "credential-term-present-manual-review"
+      ]
+    },
+    {
+      "id": "data-steward",
+      "title": "Data Steward — editable v2.3.0 source",
+      "action": "copy-candidate",
+      "status": "PENDING_OPERATOR_APPROVAL_NOT_COPIED",
+      "sourceRoot": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward",
+      "files": [
+        {
+          "path": "src/core/auditReportData.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/auditReportData.ts",
+          "bytes": 27031,
+          "sha256": "fde2d0d03eb689c458bb0d779536ecbd46d4debbfdad32edd385c6829caeed9f",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/core/core/errorHandler.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/core/errorHandler.ts",
+          "bytes": 2353,
+          "sha256": "2e5061ba0017727a942009ac21be34037e0600a516eace20092102104b013297",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/core/eventBus.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/core/eventBus.ts",
+          "bytes": 8317,
+          "sha256": "cb982d202d81dbee1828263edc4239f35407d3fbe4e234b269d5a858f0941ea6",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/core/eventScheduler.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/core/eventScheduler.ts",
+          "bytes": 7274,
+          "sha256": "5bc6bc0d88b8680b257323595b0ab72563e150c953a833ae1336ac85cf6ed0b7",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/core/lifecycle.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/core/lifecycle.ts",
+          "bytes": 96682,
+          "sha256": "8b69ad93c6a84f5d12553c3b8fced48f4600b875091ff958b3a3f95937ee29ce",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/core/permissionManager.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/core/permissionManager.ts",
+          "bytes": 8384,
+          "sha256": "7b497e1bbfbd7775b87fb781c0e594755eb3d809f970311e1555c58edf292764",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/core/serviceRegistry.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/core/serviceRegistry.ts",
+          "bytes": 999,
+          "sha256": "ab5a98ab3ec3e32386fa79f000054fb2e50b274e6866ee14303bb70564438ff6",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/core/stateManager.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/core/stateManager.ts",
+          "bytes": 1811,
+          "sha256": "cf40289950dca46f1cb1f9ffa48d9683386852f11d8e9d6cbacf3cbff8127e33",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/core/taskManager.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/core/taskManager.ts",
+          "bytes": 2872,
+          "sha256": "4c0358a88c5865d9e81183ee2aa512f9e78a1234c6ae8fa042d00f229fa41bfc",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/data/applicationPackages.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/data/applicationPackages.ts",
+          "bytes": 3008,
+          "sha256": "e5ad59b314cd32aa229f7fc14e2e3510e6daf9f56e86eb12ccfae80e5d67b8dd",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/data/applicationsResumesPlans.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/data/applicationsResumesPlans.ts",
+          "bytes": 27008,
+          "sha256": "9ef36519e09ccc0f626fc385bd1dbea802910300af0500daf9cefd9a49b12c00",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/data/canonicalSync.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/data/canonicalSync.ts",
+          "bytes": 20912,
+          "sha256": "d389faffde7b7046ca30d46f44cb9b57a0133b7d77e0ff51a021a03e6f311f61",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/data/identityAndEmployment.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/data/identityAndEmployment.ts",
+          "bytes": 15656,
+          "sha256": "f9f16f4482490fff23bcf05b4e35a8eb9621857637f56d5998ade1b72cccdf37",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/data/index.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/data/index.ts",
+          "bytes": 10875,
+          "sha256": "57d4d42d875e9755e73f8cba7d6af535915cbfedb07303636b3d69ca111cb58e",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/data/phase3Stores.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/data/phase3Stores.ts",
+          "bytes": 28353,
+          "sha256": "a2373a612bbfa62b5841f42c29cd2f501eb79d48667492262d7c21d194290d8a",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/core/data/phase4Stores.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/data/phase4Stores.ts",
+          "bytes": 10522,
+          "sha256": "30764d72b20310de891dcdd2f780111aa9ee1199cb8e11564999bd5791ee5529",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/core/data/skillsAndOpportunities.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/data/skillsAndOpportunities.ts",
+          "bytes": 11698,
+          "sha256": "49f4575860c24635db4ee22e7b1b72ce64ba37cd78819334b197b230d630c1ed",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/data/storageKeys.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/data/storageKeys.ts",
+          "bytes": 2858,
+          "sha256": "264f0fd009e708f8b21f833d14494198240620d419294e8143edcfd6fc5b16a4",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/agents.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/agents.ts",
+          "bytes": 47296,
+          "sha256": "5134c79099091edd598ca6a033d33ba7f080cd7a08a61f319c5b3371dc2d582b",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/applicationPrep.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/applicationPrep.ts",
+          "bytes": 15144,
+          "sha256": "bacca160958ddfa5ae8065e3736f87a93b5e40c2015d5e96c1b5a896748a88c3",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/careerAnalytics.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/careerAnalytics.ts",
+          "bytes": 23321,
+          "sha256": "96bbcbc206b1b45a1abe45444ea2a0237760375a184c6e1b380c6b55a6c9cf1c",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/dataSteward.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/dataSteward.ts",
+          "bytes": 52677,
+          "sha256": "dcb7f6186335cc86a2ae0c0198c140d97c91d6c70d355380a137d82da7d10dfb",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/decisionIntelligence.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/decisionIntelligence.ts",
+          "bytes": 20184,
+          "sha256": "a47e2a2fc3f5a5f6e691ebc8895afb877f9a8cd15d17c7100ffdd16872009b51",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/identityIntelligence.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/identityIntelligence.ts",
+          "bytes": 14005,
+          "sha256": "a5c13bf06862fb6a81605c4264f82bf8778998a1e25fc05ccc0be2979a233050",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/identityVersioning.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/identityVersioning.ts",
+          "bytes": 28683,
+          "sha256": "77bc43e1c3dd86b7591212609b967d73c29fec5cebc56673467aa8b54c8ea0e0",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/core/intelligence/jobCommandCenter.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/jobCommandCenter.ts",
+          "bytes": 24811,
+          "sha256": "f4d3328d1dbc680356d38f68dfb19b963453d37e16cf2765b8ef151c404f2014",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/jobIntelligence.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/jobIntelligence.ts",
+          "bytes": 20364,
+          "sha256": "f8e131a2e8cebf84447b4ab69d6fbea3fc3e92f6866e7114c35ab9dca31422a9",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/proactiveAssistant.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/proactiveAssistant.ts",
+          "bytes": 23638,
+          "sha256": "42fc305de389577a675c4bfad3b9e911456a627bfc4ebee02e4d04a4c4f282a2",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/core/intelligence/recordGraph.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/recordGraph.ts",
+          "bytes": 16557,
+          "sha256": "e49ba8450d1a24a350979435fa96e68c011f78a483610fb6466b88d7f7ec00d3",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/tailoringAndLetters.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/tailoringAndLetters.ts",
+          "bytes": 18694,
+          "sha256": "4e26a60f4f1dadb883dfadba7adc959dd8996659b425446c17d1d1ebc77dd48b",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/intelligence/taskPlanner.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/intelligence/taskPlanner.ts",
+          "bytes": 18198,
+          "sha256": "7081209f09706870c9eee041fec6361635b14b69feb52eec9c61298d853d64c3",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/operations/approvalSystem.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/operations/approvalSystem.ts",
+          "bytes": 12133,
+          "sha256": "3503952384ef873ee0db168b9bd7c0791f9a1908039bdf5c6f79142b6cd49162",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/operations/diagnostics.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/operations/diagnostics.ts",
+          "bytes": 16707,
+          "sha256": "cfcf549fb975d7bfe009efdf7cdc59ffe1fa69589b59dad93d2a3c5efd8cfef1",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/core/operations/executionHistory.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/operations/executionHistory.ts",
+          "bytes": 3189,
+          "sha256": "e076bbb5088dc0462d5ab2b6029fed9ab41dee2ce43a558bda558427c5f7c7ca",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/operations/executor.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/operations/executor.ts",
+          "bytes": 32831,
+          "sha256": "fb5b3173f1c29827b253775057dcc11244b3c6760ec8b8683057b80f4a0872c2",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/operations/findingLifecycle.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/operations/findingLifecycle.ts",
+          "bytes": 9566,
+          "sha256": "8a0e7d7fc1c1203cadc1dcfb5f3bad7c314ab819a2109abf9b34407e7b88e62b",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/operations/inboxStore.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/operations/inboxStore.ts",
+          "bytes": 2878,
+          "sha256": "a7eb0233b546b4fff64bf152cc042a8b2410f6003e53678be45c2560b8fc5938",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/operations/recovery.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/operations/recovery.ts",
+          "bytes": 4373,
+          "sha256": "5b4b7b13df443cc8285dd860afdf1ade4f0ba196752fc59693ab30d36289e989",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/operations/taskPlans.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/operations/taskPlans.ts",
+          "bytes": 4858,
+          "sha256": "da778ee58ad3182b21d883018a9e1939f9e013ecd430d18e858b5050882710c3",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/operations/taskQueue.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/operations/taskQueue.ts",
+          "bytes": 6240,
+          "sha256": "eea9360c737d5ddceda62b0475c3308e630350095e248d8779b97a67abe8998a",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/operations/validation.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/operations/validation.ts",
+          "bytes": 29985,
+          "sha256": "af651c1a9de51e212018e19a320838b6acb806001817248ee59eab9319216958",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/core/runtime.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/runtime.ts",
+          "bytes": 882,
+          "sha256": "57da1522ee8b42eb02c4a1098428b18c706ca192630afaf213440b7494b85e80",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/shared/aiCompletion.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/aiCompletion.ts",
+          "bytes": 10221,
+          "sha256": "31194bf424de9b72b6f2df5c0ba995ab5eafeb6f99259c7bcecec685cec59a3d",
+          "privacyFlags": [
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "src/core/shared/documentExportAdapter.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/documentExportAdapter.ts",
+          "bytes": 9043,
+          "sha256": "41c236d9da89a13590d2a7634856885ad5d0570155c4f8cae4d49122a9137c30",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/shared/mainUiStorage.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/mainUiStorage.ts",
+          "bytes": 2398,
+          "sha256": "72205c68668687a589c93aa6c2a1cd90a61f831006e3684e71d950cc95e05bac",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/shared/safeJson.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/safeJson.ts",
+          "bytes": 2356,
+          "sha256": "87ac2fc5eccc34da8bab3b8d76697586115682981768e4570de1182535159751",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/shared/shadowDom.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/shared/shadowDom.ts",
+          "bytes": 978,
+          "sha256": "9f994eccec83ae03d63a7e4cd7e2e2fab5095309e630bca9a11a0c22f8bb24f4",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/slate/slateAdapters.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/slate/slateAdapters.ts",
+          "bytes": 15458,
+          "sha256": "a42b96d14c24a185211a8ce74467279359942aa61b6a2405a093207c236d2aca",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/types.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/types.ts",
+          "bytes": 50388,
+          "sha256": "62cccfec8ac6022f1e586929bd15e7ad116c92b0d8bb9e21926cd7c3786b9d70",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/core/workspaces/registry.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/core/workspaces/registry.ts",
+          "bytes": 3480,
+          "sha256": "ec02327ce003fe57719b16d7454a6f361818022a97a1144c2c961a72b221aabc",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/services/aiProviderConfig.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/services/aiProviderConfig.ts",
+          "bytes": 7638,
+          "sha256": "b132bf709508cb3e2f6dee5f6c9156a81ad5c692341930385bb24212ffdabcfe",
+          "privacyFlags": [
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "src/services/aiProviderRegistry.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/services/aiProviderRegistry.ts",
+          "bytes": 2140,
+          "sha256": "11ecad01fba9a9b38ed151b2707ee56350568b66a8eb541ac3b22cf04a628ff3",
+          "privacyFlags": [
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "src/services/coverLetterExport.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/services/coverLetterExport.ts",
+          "bytes": 11984,
+          "sha256": "1360ed9b3345531362e4b46111086926288eaa19ab1ee03a4a996f970033ac08",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/services/exportHelpers.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/services/exportHelpers.ts",
+          "bytes": 6475,
+          "sha256": "29207609a044c465b804dc66f77b5df7bdf19d6f89da29704de17ded23af23dc",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/services/resumeExport.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/services/resumeExport.ts",
+          "bytes": 38030,
+          "sha256": "c4d2d178e3224d05aa3a88cc19265d6a3917e2c184a745aad089ec8a97d0171c",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/DataStewardApp.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/DataStewardApp.tsx",
+          "bytes": 32615,
+          "sha256": "a4a77e7be3eedf7ab645de983323feadf6002fbb67e6fadce6ddc7990acd33aa",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/AnalyticsAndBriefingsViews.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/AnalyticsAndBriefingsViews.tsx",
+          "bytes": 37523,
+          "sha256": "72029addecc9399c4de743fc5a8decef7f29c2717f5c31938b2891185f4d3247",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/ApplicationPrepStudioView.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/ApplicationPrepStudioView.tsx",
+          "bytes": 57430,
+          "sha256": "25c8cc8a8ff293783fa8145555dae88d37205408081f0c68c43eaa8c6d841cf8",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/AuditReportView.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/AuditReportView.tsx",
+          "bytes": 7215,
+          "sha256": "017659eb46dbf25297701d6eeb53b8e3fc6b5485f2572be6d122fb353f685add",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/DecisionIntelligenceView.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/DecisionIntelligenceView.tsx",
+          "bytes": 56903,
+          "sha256": "1d2302d52e790de41934bffc26f0692ab9c223dd1d293866492323da2f4624fd",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/DiagnosticsAndSlateViews.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/DiagnosticsAndSlateViews.tsx",
+          "bytes": 36115,
+          "sha256": "9403d3bec522f83db6e2dcd53ed66caae58ac2b7887594e8f434c164066d99cb",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/FindingsAndAgents.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/FindingsAndAgents.tsx",
+          "bytes": 41923,
+          "sha256": "ded8c4e29a1c53b58498cc15908809caf28dd62c28b1c8b27ba66a195c7a9d3f",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/IdentityChallengeView.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/IdentityChallengeView.tsx",
+          "bytes": 68526,
+          "sha256": "0f5edf6bbb97fda459afcc057ef016080a4c39ad1eddc9ff1ac29673a4e3cfa1",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/steward/components/InboxAndPlansViews.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/InboxAndPlansViews.tsx",
+          "bytes": 23629,
+          "sha256": "32012a6494fc976f1678fb1e10101df737494c95ec5d7fdc9a45c8e99610c861",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/JobsCommandCenterView.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/JobsCommandCenterView.tsx",
+          "bytes": 49100,
+          "sha256": "58eee0beba06af3d648b6c4c25698535ade40d96e4fa70c582dac66ce7bfdbac",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/LineageStrip.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/LineageStrip.tsx",
+          "bytes": 10728,
+          "sha256": "dd423b0656d947621526ee582fa5082e6ec903f7885bf1e945342fe7ea1ab2a5",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/OperationsAndGovernance.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/OperationsAndGovernance.tsx",
+          "bytes": 40675,
+          "sha256": "aa2101b668bdbe55d6ae775059d22a394a8bbfb77d2700a95d3e303aadaa7e45",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/components/OverviewAndApprovals.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/OverviewAndApprovals.tsx",
+          "bytes": 53124,
+          "sha256": "9f7f80adbacc71c5680eb9ca962149a091022141c41c2b8b4bbe953d51cd478b",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "src/steward/components/ReadinessHubView.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/components/ReadinessHubView.tsx",
+          "bytes": 10427,
+          "sha256": "771e03f3d3ceb04220830ef48a170c5b975e8f1802ad8a35c06ad2e0f9560368",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/format.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/format.ts",
+          "bytes": 1469,
+          "sha256": "5d521b7d23ba66f4f84bef87ce39530e9cffe8d58c3cc6534f648e9860da3689",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/mount.tsx",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/mount.tsx",
+          "bytes": 3546,
+          "sha256": "03ea229e354e471c270afb9db84ef8141fe66852c5c220df8912f4da98a5c88d",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/steward/steward.css",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/steward/steward.css",
+          "bytes": 1468,
+          "sha256": "7837ca63cbcde820d13775fbedbf2d9812762d739e380ecc8e385988c1fc069f",
+          "privacyFlags": []
+        },
+        {
+          "path": "src/types/career.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/src/types/career.ts",
+          "bytes": 21080,
+          "sha256": "03da6c443750d904ee609fcec6d40192667b355824f02cccda6f184c1e846002",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "vite.steward.config.ts",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/apps/career-doc/vite.steward.config.ts",
+          "bytes": 929,
+          "sha256": "e3e9c4266da6e0d47a853a242f8994f7a5c3aa95f53d20898bd6aacfa8506fa7",
+          "privacyFlags": []
+        }
+      ],
+      "fileCount": 74,
+      "dependencies": {
+        "relativeSourceClosureIncludedInManifest": true,
+        "unresolvedRelativeImports": [],
+        "packageDependencies": [
+          "react",
+          "react-dom",
+          "lucide-react",
+          "vite",
+          "@vitejs/plugin-react",
+          "typescript",
+          "firebase (optional; environment configuration only)"
+        ]
+      },
+      "integrationMethod": "After approval and privacy review, copy into a separate source area. Do not copy private databases, credentials, or runtime data.",
+      "privacyStatus": "MANUAL_PRIVACY_REVIEW_REQUIRED_BEFORE_COPY",
+      "privacyFlags": [
+        "contact-like-values-present",
+        "credential-term-present-manual-review"
+      ]
+    },
+    {
+      "id": "portfolio-site",
+      "title": "Portfolio Site — standalone editable HTML",
+      "action": "copy-candidate-after-privacy-scrub",
+      "status": "PENDING_OPERATOR_APPROVAL_NOT_COPIED",
+      "sourceRoot": "E:/slate/exports/Career-Engine-v230-verify/public/apps/career-engine/portfolio-site",
+      "files": [
+        {
+          "path": "E:/slate/exports/Career-Engine-v230-verify/public/apps/career-engine/portfolio-site/portfolio.html",
+          "source": "E:/slate/exports/Career-Engine-v230-verify/public/apps/career-engine/portfolio-site/portfolio.html",
+          "bytes": 97488,
+          "sha256": "5b975d8c74e27bfbb1bebb96c75199b03c4bc36cd3996310701994c71043462a",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        }
+      ],
+      "fileCount": 1,
+      "dependencies": {
+        "runtime": "Self-contained HTML/CSS/JavaScript; verify external runtime dependencies before integration."
+      },
+      "integrationMethod": "Static hosting or a separately approved future iframe tab. Do not use generated index.html or bundled viewer.html as editable source.",
+      "privacyStatus": "PERSONAL_CONTACT_DATA_PRESENT_SCRUB_OR_EXPLICIT_APPROVAL_REQUIRED",
+      "privacyFlags": [
+        "contact-like-values-present"
+      ]
+    },
+    {
+      "id": "grid-panels-html",
+      "title": "Grid panels / resizable layout HTML prototype",
+      "action": "copy-candidate-after-privacy-review",
+      "status": "PENDING_OPERATOR_APPROVAL_NOT_COPIED",
+      "sourceRoot": "E:/slate/slate/apps/career-engine",
+      "files": [
+        {
+          "path": "E:/slate/slate/apps/career-engine/data-matrix.html",
+          "source": "E:/slate/slate/apps/career-engine/data-matrix.html",
+          "bytes": 1038745,
+          "sha256": "2ce366455e6b146a70bd2ace549583974e0bb163ff20c004cb62d1956569397d",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        }
+      ],
+      "fileCount": 1,
+      "dependencies": {
+        "runtime": "Standalone HTML; inspect imported vendor/runtime files before integration."
+      },
+      "integrationMethod": "Reference editable panel logic; copy requires privacy review and separate integration design.",
+      "privacyStatus": "MANUAL_PRIVACY_REVIEW_REQUIRED_BEFORE_COPY",
+      "privacyFlags": [
+        "contact-like-values-present"
+      ]
+    },
+    {
+      "id": "preset-panels-html",
+      "title": "Preset panels / resizing HTML prototype",
+      "action": "copy-candidate-after-privacy-review",
+      "status": "PENDING_OPERATOR_APPROVAL_NOT_COPIED",
+      "sourceRoot": "E:/slate/slate/apps/career-engine",
+      "files": [
+        {
+          "path": "E:/slate/slate/apps/career-engine/preset-panel.html",
+          "source": "E:/slate/slate/apps/career-engine/preset-panel.html",
+          "bytes": 146236,
+          "sha256": "b0404ba67c2401090ac3332d4716f1472f5217828e39b38e563c445e5791dc53",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        }
+      ],
+      "fileCount": 1,
+      "dependencies": {
+        "runtime": "Standalone HTML; inspect imported vendor/runtime files before integration."
+      },
+      "integrationMethod": "Reference editable resize/preset logic; private document reference requires scrubbing or explicit approval.",
+      "privacyStatus": "MANUAL_PRIVACY_REVIEW_REQUIRED_BEFORE_COPY",
+      "privacyFlags": [
+        "contact-like-values-present",
+        "private-document-reference-review"
+      ]
+    },
+    {
+      "id": "shell-layout-reference",
+      "title": "Slate shell grid/docking/resizing/saved-layout implementations",
+      "action": "reference-only",
+      "status": "RECOVERED_REFERENCE_NOT_APPROVED_FOR_COPY",
+      "sourceRoot": "E:/slate/slate/ui/shell/src/ui",
+      "files": [
+        {
+          "path": "SlateDashboardWidgets.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateDashboardWidgets.js",
+          "bytes": 130179,
+          "sha256": "d3737c3827600413309b0900361b5cae45e919766608b4a4fc16415f064a9548",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "SlateWidgetLayoutEngine.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateWidgetLayoutEngine.js",
+          "bytes": 2069,
+          "sha256": "19f940e01656a8106b609f04b0a9478915484b69052f56d04c76de5785e972c1",
+          "privacyFlags": []
+        },
+        {
+          "path": "SlateWidgetPersistence.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateWidgetPersistence.js",
+          "bytes": 1299,
+          "sha256": "0aba9f4428beb64fe56d292cc7f7c9d803e655aa9ce4929e75737ff69f76b552",
+          "privacyFlags": []
+        },
+        {
+          "path": "SlateWidgetStore.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateWidgetStore.js",
+          "bytes": 1870,
+          "sha256": "be804afa9b6ded6f680f49b24864fb36eac67caa2baea9e3695c3ef8a99a19e5",
+          "privacyFlags": []
+        },
+        {
+          "path": "SlateWidgetInteractionManager.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateWidgetInteractionManager.js",
+          "bytes": 1838,
+          "sha256": "466d032a5d03c5f89995e597cb1286c14a4cd91d7396e8a2c33990097bae5b49",
+          "privacyFlags": []
+        },
+        {
+          "path": "SlateWidgetRegistry.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateWidgetRegistry.js",
+          "bytes": 98170,
+          "sha256": "b2d28c86e629fdf9a6140481a6ca71cd822b457bcd9d1e851c237b48e32cd5a6",
+          "privacyFlags": [
+            "contact-like-values-present"
+          ]
+        },
+        {
+          "path": "SlateSplitLayout.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateSplitLayout.js",
+          "bytes": 12473,
+          "sha256": "3eb86d7dce379ac6eb51f8c283d18fc7b1bd1f4337c77501638f4511817d1181",
+          "privacyFlags": []
+        },
+        {
+          "path": "SlateLayoutScaleEngine.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateLayoutScaleEngine.js",
+          "bytes": 7933,
+          "sha256": "f24ac1056878738dc6ac7026ac98e1f154ed12d7a8ec1e5512fc12de19603333",
+          "privacyFlags": []
+        },
+        {
+          "path": "SlateDockManager.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateDockManager.js",
+          "bytes": 21255,
+          "sha256": "a5ff34a32ff8a1ada7e054190d98405e5319e5645920b75faf03b58e57d75a31",
+          "privacyFlags": []
+        },
+        {
+          "path": "SlateDockCollectionManager.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateDockCollectionManager.js",
+          "bytes": 2663,
+          "sha256": "b7922961050764dd05692dfb584da385b33e784ef7415d425eaf2019071eddbb",
+          "privacyFlags": []
+        },
+        {
+          "path": "SlateDock.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateDock.js",
+          "bytes": 22164,
+          "sha256": "bd5d4ffba90f3112c6d9a1f22fa5668730255ae68a44fdd6d247c59e3e64a3c7",
+          "privacyFlags": []
+        },
+        {
+          "path": "SlateWindowManager.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateWindowManager.js",
+          "bytes": 38645,
+          "sha256": "2d6fa4fc6623507f1a76298ba4d0366ffd7d2d7ce32dec02c1b4c96062cd018c",
+          "privacyFlags": []
+        },
+        {
+          "path": "SlateWindowTabComposition.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/SlateWindowTabComposition.js",
+          "bytes": 17717,
+          "sha256": "b092c12bea89dc63c6f5e0b23a7bc7f144940354e901d95864fb1dfb4df67e58",
+          "privacyFlags": []
+        },
+        {
+          "path": "windows/WindowModule.js",
+          "source": "E:/slate/slate/ui/shell/src/ui/windows/WindowModule.js",
+          "bytes": 37921,
+          "sha256": "234744f52e75f36447388f5ce99fd91747297c9537b69834bde3a42d695d356e",
+          "privacyFlags": []
+        }
+      ],
+      "fileCount": 14,
+      "dependencies": {
+        "note": "Selected reference files only; not a request to copy the complete Slate shell, dock, window manager, or backend."
+      },
+      "integrationMethod": "Document reusable behavior only. No shell/dock/window-manager copy or integration without separate explicit approval.",
+      "privacyStatus": "NOT_COPIED_REFERENCE_ONLY",
+      "privacyFlags": []
+    },
+    {
+      "id": "file-browser-and-related-react-reference",
+      "title": "File Browser and related React candidates",
+      "action": "reference-only",
+      "status": "PROVENANCE_AND_PRIVACY_REVIEW_REQUIRED_NOT_COPIED",
+      "sourceRoot": "Multiple prior development trees; see file entries",
+      "files": [
+        {
+          "path": "E:/slate/career-file-browser/artifacts/knowledge-browser/src/App.tsx",
+          "source": "E:/slate/career-file-browser/artifacts/knowledge-browser/src/App.tsx",
+          "bytes": 43076,
+          "sha256": "f065c6b9a6a7d6a877cb046b5a3e40e2986cee48b4fc5e63ffcef476be6e69d2",
+          "privacyFlags": [
+            "contact-like-values-present",
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "E:/slate/career-file-browser/artifacts/knowledge-browser/package.json",
+          "source": "E:/slate/career-file-browser/artifacts/knowledge-browser/package.json",
+          "bytes": 2741,
+          "sha256": "3bf1ca179512f889b73fe53a343dff40cc0cad24d166f5c79567785c48547d20",
+          "privacyFlags": []
+        },
+        {
+          "path": "E:/slate/slate/ui/shell/src/ui/windows/file-browser-3d/src/App.tsx",
+          "source": "E:/slate/slate/ui/shell/src/ui/windows/file-browser-3d/src/App.tsx",
+          "bytes": 32973,
+          "sha256": "9b00e01f8022c456139515a789c408ff72438e76bc8ece5e07b0dd3a89817b80",
+          "privacyFlags": []
+        },
+        {
+          "path": "E:/slate/slate-careerv2/src/components/PortfolioProofTab.tsx",
+          "source": "E:/slate/slate-careerv2/src/components/PortfolioProofTab.tsx",
+          "bytes": 19074,
+          "sha256": "6dead622b8eaf4e6c23b3514660722f89e303b8f3dc7b43aecbffad256a05942",
+          "privacyFlags": [
+            "credential-term-present-manual-review"
+          ]
+        },
+        {
+          "path": "E:/slate/slate-careerv2/src/utils/portfolioStorage.ts",
+          "source": "E:/slate/slate-careerv2/src/utils/portfolioStorage.ts",
+          "bytes": 1933,
+          "sha256": "62ec991a41fab47b94404f1f53df67e9bb23d45f109d4883665f9982ed2b425e",
+          "privacyFlags": []
+        }
+      ],
+      "fileCount": 5,
+      "dependencies": {
+        "note": "Knowledge Browser has workspace/API and resizable-panel dependencies; File Browser 3D has its own Vite package; PortfolioProofTab uses Firebase client/context."
+      },
+      "integrationMethod": "Do not copy until provenance, dependency closure, and privacy are approved. Current Career Engine file-browser bundles are not editable source.",
+      "privacyStatus": "MANUAL_REVIEW_REQUIRED_NOT_COPIED",
+      "privacyFlags": [
+        "provenance-unverified",
+        "possible-credential-terms"
+      ]
+    }
+  ],
+  "excludedArtifacts": [
+    {
+      "source": "E:/slate/exports/Career-Engine-v230-verify/public/apps/career-engine/portfolio-site/index.html",
+      "sha256": "5ad6b05598921fd1ae8c8fbe2f68c2a1a42c90729903c80553b9da6bca208a8c",
+      "reason": "Generated/bundled artifact; not editable source."
+    },
+    {
+      "source": "E:/slate/exports/Career-Engine-v230-verify/public/apps/career-engine/portfolio-site/viewer.html",
+      "sha256": "e2360d2489cbac3652dccd7f5ad05290dae748e2dfe6468c9a7ef2db139206fa",
+      "reason": "Bundled/minified-style viewer artifact; not used as recovery source."
+    },
+    {
+      "source": "E:/slate/slate/apps/career-engine/interview-workspace/interview-workspace.js",
+      "sha256": "90f23c78fcf8c50a128e4ba238175249136fa1578adce6d5c24a8a095098463c",
+      "reason": "Generated/minified bundle; excluded."
+    },
+    {
+      "source": "E:/slate/slate/apps/career-engine/career-plan/career-plan.js",
+      "sha256": "840c1846b48060f734bbb4db0eab55b9fc72724f2fc0e8dc107ba2ff227eefd0",
+      "reason": "Generated/minified bundle; excluded."
+    },
+    {
+      "source": "E:/slate/slate/apps/career-engine/data-steward/data-steward.js",
+      "sha256": "33e0562aa016aa0e41c36bdd089db91063f919ccc05c3b8656287e6edbf10737",
+      "reason": "Generated/minified bundle; excluded."
+    }
+  ],
+  "canonicalWorkspaceService": {
+    "status": "FOUND_BUT_NOT_CONNECTED",
+    "url": "http://127.0.0.1:3002/api/career/workspace",
+    "reasonNotConnected": "The canonical Slate service has no authentication and the host applies wildcard CORS to these routes. Do not expose it directly or write isolated test data to the real snapshot.",
+    "proposal": "Require explicit operator approval for a same-origin, opt-in server-side proxy with isolated snapshot storage and no automatic writes during tests."
+  },
+  "operatorDecision": {
+    "sourceInclusion": "KEEP_ALL_PENDING",
+    "canonicalProxy": "KEEP_LOCAL_ONLY",
+    "decidedAt": "2026-12-19T16:00:56.622Z",
+    "sourceCopied": false,
+    "proxyImplemented": false
+  }
+}

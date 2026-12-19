@@ -1,0 +1,319 @@
+{
+  "phase": "1B",
+  "status": "PARTIAL",
+  "summary": "Editable sources recovered and documented; standalone persistence stabilized and validated. Operator elected to keep all source inclusion pending and remain local-only; no copies or proxy were made.",
+  "sourceCopied": false,
+  "inclusionManifest": {
+    "markdown": "audit/phase-1b-inclusion-manifest.md",
+    "json": "audit/phase-1b-inclusion-manifest.json",
+    "status": "KEEP_ALL_PENDING_OPERATOR_DECISION",
+    "fileEntries": 138,
+    "copyCandidateEntries": 6,
+    "unresolvedRelativeImports": 0
+  },
+  "features": [
+    {
+      "feature": "File Browser",
+      "status": "PARTIAL",
+      "validation": "BLOCKED for runtime inclusion; provenance/privacy/dependency review required"
+    },
+    {
+      "feature": "Career Plan / Career Progression",
+      "status": "RECOVERED_SOURCE_PENDING_APPROVAL",
+      "validation": "22-file closure; zero unresolved imports; not integrated"
+    },
+    {
+      "feature": "Data Steward",
+      "status": "RECOVERED_SOURCE_PENDING_APPROVAL",
+      "validation": "74-file closure; zero unresolved imports; not integrated"
+    },
+    {
+      "feature": "Interview Workspace",
+      "status": "RECOVERED_SOURCE_PENDING_APPROVAL",
+      "validation": "20-file closure; zero unresolved imports; not integrated"
+    },
+    {
+      "feature": "Portfolio Site",
+      "status": "EDITABLE_SOURCE_PENDING_PRIVACY_APPROVAL",
+      "validation": "Generated index.html and bundled viewer.html excluded; not copied"
+    },
+    {
+      "feature": "Grid panels and saved layouts",
+      "status": "RECOVERED_REFERENCE_NOT_COPIED",
+      "validation": "No runtime integration"
+    },
+    {
+      "feature": "Docking/resizing/window management",
+      "status": "RECOVERED_REFERENCE_NOT_COPIED",
+      "validation": "No complete shell/dock/window-manager copy"
+    },
+    {
+      "feature": "Workspace snapshot service",
+      "status": "FOUND_NOT_CONNECTED",
+      "validation": "Read-only GET 200; no POST; circuit breaker PASS; proxy pending approval"
+    },
+    {
+      "feature": "Local workspace persistence",
+      "status": "STABILIZED",
+      "validation": "PASS"
+    },
+    {
+      "feature": "Core application and build",
+      "status": "STABLE",
+      "validation": "PASS"
+    },
+    {
+      "feature": "Original Slate Career Engine",
+      "status": "UNCHANGED",
+      "validation": "127/127 hashes matched"
+    },
+    {
+      "feature": "AI testing policy",
+      "status": "PASS",
+      "validation": "Ollama gpt-oss:20b HTTP 200"
+    }
+  ],
+  "validation": {
+    "typescriptLint": "PASS",
+    "productionBuild": "PASS",
+    "developmentStartup": "PASS port 4310 HMR 24679 stopped",
+    "productionStartup": "PASS port 4311 stopped",
+    "productionSmoke": {
+      "url": "http://127.0.0.1:4311/",
+      "title": "Slate Workspace Pro — Career Engine",
+      "modules": [
+        {
+          "label": "Profile",
+          "present": true
+        },
+        {
+          "label": "Jobs",
+          "present": true
+        },
+        {
+          "label": "Resumes",
+          "present": true
+        },
+        {
+          "label": "Cover Letters",
+          "present": true
+        },
+        {
+          "label": "Review",
+          "present": true
+        },
+        {
+          "label": "Documents",
+          "present": true
+        }
+      ],
+      "unavailable": true,
+      "workspaceRequests": [],
+      "pageErrors": [],
+      "health": {
+        "ok": true,
+        "aiConfigured": false
+      },
+      "pass": true
+    },
+    "persistence": {
+      "url": "http://127.0.0.1:4310/",
+      "workspaceRequests": [],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "checks": {
+        "initialLocalSave": true,
+        "unavailableBanner": true,
+        "jobCreateAndEdit": true,
+        "resumeCreateEditAndLocalSave": true,
+        "sectionSwitching": true,
+        "pdfExport": {
+          "bytes": 15769,
+          "signature": "25504446"
+        },
+        "beforeRestart": {
+          "syntheticJobPersisted": true,
+          "syntheticResumePersisted": true
+        },
+        "afterBrowserRestart": {
+          "syntheticJobRecovered": true,
+          "syntheticResumeRecovered": true,
+          "storageKeys": [
+            "career_engine_workspace_v1"
+          ]
+        },
+        "emptyCollectionsPreserved": {
+          "resumes": 0,
+          "coverLetters": 0,
+          "stickyNotes": 0,
+          "stickyCategories": 0
+        },
+        "noWorkspaceRequestsInDefaultMode": true,
+        "noPageErrors": true
+      },
+      "status": "PASS"
+    },
+    "enabledFailurePath": {
+      "url": "http://127.0.0.1:4312/",
+      "initialBanner": true,
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:4312/api/career/workspace"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:4312/api/career/workspace"
+        }
+      ],
+      "requestCountAfterEdit": 1,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "localSave": true,
+      "pass": true
+    },
+    "originalSourceHashes": {
+      "baselineFiles": 127,
+      "matched": 127,
+      "changed": [],
+      "missing": [],
+      "root": "E:/slate/slate/apps/career-engine"
+    },
+    "ollama": {
+      "provider": "ollama",
+      "endpoint": "http://127.0.0.1:11434",
+      "model": "gpt-oss:20b",
+      "httpStatus": 200,
+      "responsePresent": true,
+      "done": true
+    },
+    "secretScan": {
+      "files": [
+        {
+          "path": "E:/slate-workspace-pro/.env.example",
+          "scanCounts": {
+            "private_key": 0,
+            "email": 0,
+            "quoted_secret_literal": 0
+          }
+        },
+        {
+          "path": "E:/slate-workspace-pro/README.md",
+          "scanCounts": {
+            "private_key": 0,
+            "email": 0,
+            "quoted_secret_literal": 0
+          }
+        },
+        {
+          "path": "E:/slate-workspace-pro/apps/career-engine/.env.example",
+          "scanCounts": {
+            "private_key": 0,
+            "email": 0,
+            "quoted_secret_literal": 0
+          }
+        },
+        {
+          "path": "E:/slate-workspace-pro/apps/career-engine/src/App.tsx",
+          "scanCounts": {
+            "private_key": 0,
+            "email": 0,
+            "quoted_secret_literal": 0
+          }
+        },
+        {
+          "path": "E:/slate-workspace-pro/apps/career-engine/src/store/CareerContext.tsx",
+          "scanCounts": {
+            "private_key": 0,
+            "email": 0,
+            "quoted_secret_literal": 0
+          }
+        },
+        {
+          "path": "E:/slate-workspace-pro/audit/phase-1b-inclusion-manifest.json",
+          "scanCounts": {
+            "private_key": 0,
+            "email": 0,
+            "quoted_secret_literal": 0
+          }
+        },
+        {
+          "path": "E:/slate-workspace-pro/audit/phase-1b-inclusion-manifest.md",
+          "scanCounts": {
+            "private_key": 0,
+            "email": 0,
+            "quoted_secret_literal": 0
+          }
+        },
+        {
+          "path": "E:/slate-workspace-pro/audit/phase-1b-workspace-snapshot-audit.json",
+          "scanCounts": {
+            "private_key": 0,
+            "email": 0,
+            "quoted_secret_literal": 0
+          }
+        },
+        {
+          "path": "E:/slate-workspace-pro/audit/phase-1b-workspace-snapshot-audit.md",
+          "scanCounts": {
+            "private_key": 0,
+            "email": 0,
+            "quoted_secret_literal": 0
+          }
+        }
+      ],
+      "envNonemptyValues": [],
+      "envFiles": [],
+      "firebaseConfigFiles": [],
+      "note": "Quoted-literal and env-value scan; earlier broad regex matches were reviewed as code identifiers/placeholders."
+    },
+    "canonicalSnapshot": {
+      "postPerformed": false,
+      "modifiedBeforePhase1B": true,
+      "mtime": "2026-12-10T20:57:42.852462"
+    },
+    "serversStopped": true,
+    "canonicalPort3002LeftRunning": true
+  },
+  "blockers": [
+    "Operator elected to keep all source inclusion pending; no source was copied. Future copying still requires the documented privacy review and approval.",
+    "File Browser provenance, dependency closure, and privacy review are incomplete.",
+    "Operator elected local-only operation. Canonical proxy, authentication/origin policy, isolated snapshot store, and versioning are not implemented; successful canonical sync was not claimed.",
+    "Recovered sources are not wired into the running application or tabs.",
+    "Firebase, Google Drive, and cloud AI credentials remain unsupplied.",
+    "Stale npm lockfile remains; Bun is the validated installation path."
+  ],
+  "modifiedFiles": [
+    ".env.example",
+    "README.md",
+    "apps/career-engine/.env.example",
+    "apps/career-engine/src/App.tsx",
+    "apps/career-engine/src/store/CareerContext.tsx",
+    "audit/phase-1b-inclusion-manifest.json",
+    "audit/phase-1b-inclusion-manifest.md",
+    "audit/phase-1b-source-recovery.md",
+    "audit/phase-1b-workspace-snapshot-audit.json",
+    "audit/phase-1b-workspace-snapshot-audit.md",
+    "audit/phase-1b-evidence/*.json",
+    "audit/phase-1b-validation.json",
+    "PHASE_1B_VALIDATION.md"
+  ],
+  "restrictions": [
+    "No UI redesign",
+    "No additional application/tab integration",
+    "No original Slate modification",
+    "No duplicate backend service",
+    "No mock functionality replacement",
+    "No GitHub push",
+    "No Phase 2"
+  ],
+  "operatorDecisions": {
+    "sourceInclusion": "KEEP_ALL_PENDING",
+    "canonicalProxy": "KEEP_LOCAL_ONLY",
+    "decidedAt": "2026-12-19T16:00:56.622Z"
+  }
+}

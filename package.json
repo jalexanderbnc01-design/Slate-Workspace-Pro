@@ -1,0 +1,17 @@
+{
+  "name": "slate-workspace-pro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Independent Slate Workspace Pro application workspace",
+  "scripts": {
+    "dev": "npm --prefix apps/career-engine run dev",
+    "dev:career-engine": "npm --prefix apps/career-engine run dev",
+    "build": "npm --prefix apps/career-engine run build",
+    "build:career-engine": "npm --prefix apps/career-engine run build",
+    "start": "npm --prefix apps/career-engine run start",
+    "lint": "npm --prefix apps/career-engine run lint"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,58 @@
+/* Regimen V2 — Primitive Tokens
+ * Raw palette values extracted from Figma reference archive.
+ * Never reference these directly in components; use semantic tokens instead.
+ * Source: references/regimen-v2/figma-source/src/index.css + slate.css
+ */
+
+:root {
+  /* ── Backgrounds ──────────────────────────────────────────────────── */
+  --regimen-primitive-bg-deep:        #0d0e10;
+  --regimen-primitive-bg-base:        #111214;
+  --regimen-primitive-bg-panel:       #17181b;
+  --regimen-primitive-bg-panel-alt:   #1d1f23;
+  --regimen-primitive-bg-elevated:    #22242a;
+
+  /* Shell variant (slate.css .sg-shell) */
+  --regimen-primitive-bg-shell:       #17191c;
+  --regimen-primitive-bg-shell-alt:   #222427;
+
+  /* ── Text ─────────────────────────────────────────────────────────── */
+  --regimen-primitive-text-primary:   #f0f1f2;
+  --regimen-primitive-text-soft:      #bbbfc5;
+  --regimen-primitive-text-muted:     #82868e;
+  --regimen-primitive-text-subtle:    #a4abb5;
+
+  /* ── Borders ──────────────────────────────────────────────────────── */
+  --regimen-primitive-border-base:    #2a2c31;
+  --regimen-primitive-border-shell:   #2b2e33;
+  --regimen-primitive-border-subtle:  rgba(255, 255, 255, 0.08);
+  --regimen-primitive-border-dimmer:  rgba(255, 255, 255, 0.14);
+
+  /* ── Accent & Interactive ─────────────────────────────────────────── */
+  --regimen-primitive-blue:           #a6b9ff;
+  --regimen-primitive-blue-focus:     #829fff;
+  --regimen-primitive-green:          #56bd69;
+  --regimen-primitive-green-alt:      #8cce9b;
+  --regimen-primitive-amber:          #d3ad63;
+  --regimen-primitive-red:            #ef4b4b;
+
+  /* ── Activity Colors ──────────────────────────────────────────────── */
+  --regimen-primitive-activity-calendar:    #d3ad63;
+  --regimen-primitive-activity-task:        #a7c487;
+  --regimen-primitive-activity-habit:       #c58bcb;
+  --regimen-primitive-activity-project:     #7fa6d8;
+  --regimen-primitive-activity-automation:  #9aa7b8;
+
+  /* Activity backgrounds (12% opacity fills) */
+  --regimen-primitive-activity-calendar-bg:   rgba(211, 173, 99, 0.12);
+  --regimen-primitive-activity-task-bg:       rgba(167, 196, 135, 0.12);
+  --regimen-primitive-activity-habit-bg:      rgba(197, 139, 203, 0.12);
+  --regimen-primitive-activity-project-bg:    rgba(127, 166, 216, 0.12);
+  --regimen-primitive-activity-automation-bg: rgba(154, 167, 184, 0.12);
+
+  /* ── State Colors ─────────────────────────────────────────────────── */
+  --regimen-primitive-state-warning:  #f0c779;
+  --regimen-primitive-state-error:    #e09b8f;
+  --regimen-primitive-state-success:  #56bd69;
+  --regimen-primitive-state-info:     #a6b9ff;
+}

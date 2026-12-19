@@ -1,0 +1,1 @@
+import{ProfileModule as e}from"./ProfileModule-nBon5KMW.js";import{i as t}from"./index-Bs4E_CcC.js";var n=t();function r(){return(0,n.jsx)(e,{})}export{r as CareerProfileModule};

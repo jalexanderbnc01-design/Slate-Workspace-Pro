@@ -1,0 +1,1177 @@
+{
+  "phase": "Phase 2 UI recovery",
+  "generated_utc": "2026-12-19T16:41:45.771799+00:00",
+  "approval": "Operator approved Human Core and LEXSTRATUM datasets, plus Slate OS, Persona Messaging, and VPN Client Dashboard UI sources",
+  "files": [
+    {
+      "application": "human-core",
+      "source": "E:/slate/slate/apps/human-core/src/data/mockData.ts",
+      "destination": "E:/slate-workspace-pro/apps/human-core/src/data/mockData.ts",
+      "sha256": "a857ec921420c0bd42e9fe2e9f24a51adf7dad33b1576e7f64fea74e398c5e0b",
+      "destination_sha256": "a857ec921420c0bd42e9fe2e9f24a51adf7dad33b1576e7f64fea74e398c5e0b",
+      "bytes": 56674,
+      "privacy_disposition": "operator-approved persona dataset; no credentials/private database copied",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 15
+      }
+    },
+    {
+      "application": "lexstratum",
+      "source": "E:/slate/external-apps/LEXSTRATUM/src/data/seedPortfolio.ts",
+      "destination": "E:/slate-workspace-pro/apps/lexstratum/src/data/seedPortfolio.ts",
+      "sha256": "1a712965246f5135122b1d466d1e90294e87df0c1156b12bcca688e401c9e851",
+      "destination_sha256": "1a712965246f5135122b1d466d1e90294e87df0c1156b12bcca688e401c9e851",
+      "bytes": 91329,
+      "privacy_disposition": "operator-approved legal-portfolio seed dataset; private SQLite database excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "lexstratum",
+      "source": "E:/slate/external-apps/LEXSTRATUM/src/data/seedExtensions.ts",
+      "destination": "E:/slate-workspace-pro/apps/lexstratum/src/data/seedExtensions.ts",
+      "sha256": "de37357f5d580d3c3f15c2a438eee5e4356cc63fdf85a0ed2a27aaf317b66468",
+      "destination_sha256": "de37357f5d580d3c3f15c2a438eee5e4356cc63fdf85a0ed2a27aaf317b66468",
+      "bytes": 38253,
+      "privacy_disposition": "operator-approved legal-portfolio seed dataset; private SQLite database excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/App.tsx",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/App.tsx",
+      "sha256": "0ed6b05de94e8fc00c5820b95fba322b8424cc114de3c1176a6fdaf0219f91b3",
+      "destination_sha256": "0ed6b05de94e8fc00c5820b95fba322b8424cc114de3c1176a6fdaf0219f91b3",
+      "bytes": 48571,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/NodeMeshTab.tsx",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/NodeMeshTab.tsx",
+      "sha256": "0a2905d0d00be3a7a0379500684224687777ebd12d29d055143fdaec2e76fabc",
+      "destination_sha256": "0a2905d0d00be3a7a0379500684224687777ebd12d29d055143fdaec2e76fabc",
+      "bytes": 23123,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/SocialGalleryTab.tsx",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/SocialGalleryTab.tsx",
+      "sha256": "fc21ee209b41f90fac6869f287768097aeb87dc130296e4e600520e28106849f",
+      "destination_sha256": "fc21ee209b41f90fac6869f287768097aeb87dc130296e4e600520e28106849f",
+      "bytes": 29789,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/SyncSocialsModal.tsx",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/SyncSocialsModal.tsx",
+      "sha256": "bcbab86551bc77128ea49e5f68db85228aea6e48ecbc91570232b916f004ff81",
+      "destination_sha256": "bcbab86551bc77128ea49e5f68db85228aea6e48ecbc91570232b916f004ff81",
+      "bytes": 18110,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/SystemScanOverlay.tsx",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/SystemScanOverlay.tsx",
+      "sha256": "ef459038b3696caed85b78cc8222b3f77395bfbd78138699dfdc294dc43bf4d0",
+      "destination_sha256": "ef459038b3696caed85b78cc8222b3f77395bfbd78138699dfdc294dc43bf4d0",
+      "bytes": 10023,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/TriageTab.tsx",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/TriageTab.tsx",
+      "sha256": "ab4e0228895f9b578cd6e791cd10977dd1c694e63252c7cd1a43425524df53aa",
+      "destination_sha256": "ab4e0228895f9b578cd6e791cd10977dd1c694e63252c7cd1a43425524df53aa",
+      "bytes": 20130,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/VaultTab.tsx",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/VaultTab.tsx",
+      "sha256": "f2c8076492c556d8e0664e13e66c32535205217ada43d78caa6a7cff45d3f369",
+      "destination_sha256": "f2c8076492c556d8e0664e13e66c32535205217ada43d78caa6a7cff45d3f369",
+      "bytes": 52061,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/index.css",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/index.css",
+      "sha256": "42070e0b45bb201b2b838a52aaaa6e965f964e0b542d97f1fe517fe59c4b75a8",
+      "destination_sha256": "42070e0b45bb201b2b838a52aaaa6e965f964e0b542d97f1fe517fe59c4b75a8",
+      "bytes": 23,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/index.html",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/index.html",
+      "sha256": "aec7ef24f09c2a98ab901727574204d7e27401648a135a50072d75297e7c6cea",
+      "destination_sha256": "aec7ef24f09c2a98ab901727574204d7e27401648a135a50072d75297e7c6cea",
+      "bytes": 291,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/main.tsx",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/main.tsx",
+      "sha256": "5580d48b0fec68698a113d45a640b88d479dc35eb1f4b87c51f67c6cc81cee9b",
+      "destination_sha256": "5580d48b0fec68698a113d45a640b88d479dc35eb1f4b87c51f67c6cc81cee9b",
+      "bytes": 231,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/mockData.ts",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/mockData.ts",
+      "sha256": "fa356e5b7f32774db727acbada5e2a1576b7474ccb103f26e39ba49e4f287b4a",
+      "destination_sha256": "fa356e5b7f32774db727acbada5e2a1576b7474ccb103f26e39ba49e4f287b4a",
+      "bytes": 9563,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/types.ts",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/types.ts",
+      "sha256": "9f62df3de2b53d200b9fd64633f1c8edf057e73ef7ca44acc61361475efb363d",
+      "destination_sha256": "9f62df3de2b53d200b9fd64633f1c8edf057e73ef7ca44acc61361475efb363d",
+      "bytes": 1572,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/urlValidator.ts",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/urlValidator.ts",
+      "sha256": "af1523996bd984bf8343fc6ec79f5364bf0c90bf994a1477bb47c2a826b9f09f",
+      "destination_sha256": "af1523996bd984bf8343fc6ec79f5364bf0c90bf994a1477bb47c2a826b9f09f",
+      "bytes": 1760,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/package.json",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/package.json",
+      "sha256": "7ab12e327d313244ecc5a706b1bd716565c3229fa0181c841f2a8472c79df851",
+      "destination_sha256": "7ab12e327d313244ecc5a706b1bd716565c3229fa0181c841f2a8472c79df851",
+      "bytes": 951,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/package-lock.json",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/package-lock.json",
+      "sha256": "66b612fce026479398c3b229ae8681fbbe294375e99b2699b72a685096665176",
+      "destination_sha256": "66b612fce026479398c3b229ae8681fbbe294375e99b2699b72a685096665176",
+      "bytes": 149138,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/tsconfig.json",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/tsconfig.json",
+      "sha256": "e93e15c3794e43a117964ea191ae985cbedea70c41d3d82b2e20aa8d07374fe4",
+      "destination_sha256": "e93e15c3794e43a117964ea191ae985cbedea70c41d3d82b2e20aa8d07374fe4",
+      "bytes": 508,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "slate-os",
+      "source": "E:/slate/2026-04-20-make-me-a-prototype-of-this/codex-intake/apps/slate-os/vite.config.ts",
+      "destination": "E:/slate-workspace-pro/apps/slate-os/vite.config.ts",
+      "sha256": "d056e483c7eafc813c16c9dca91aad7f1fbffabfdbd213d7b7b3dd95c364f3a0",
+      "destination_sha256": "d056e483c7eafc813c16c9dca91aad7f1fbffabfdbd213d7b7b3dd95c364f3a0",
+      "bytes": 638,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/App.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/App.tsx",
+      "sha256": "994ca0bb0a7630da6c4d6262a944bf992a84aead287923a07db1ec43b2646ffb",
+      "destination_sha256": "994ca0bb0a7630da6c4d6262a944bf992a84aead287923a07db1ec43b2646ffb",
+      "bytes": 26925,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/AbstractBackground.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/AbstractBackground.tsx",
+      "sha256": "2348c7e37bcc1d3a64fe559177958cec9a2e4702772a845060e8cf97f619dd83",
+      "destination_sha256": "2348c7e37bcc1d3a64fe559177958cec9a2e4702772a845060e8cf97f619dd83",
+      "bytes": 1610,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/AdBannerWidget.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/AdBannerWidget.tsx",
+      "sha256": "eaad356e0e57fb5c6c307f651b138b43a1c9c09e9765437f87901a43890f9eab",
+      "destination_sha256": "eaad356e0e57fb5c6c307f651b138b43a1c9c09e9765437f87901a43890f9eab",
+      "bytes": 5491,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/AdClaimModal.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/AdClaimModal.tsx",
+      "sha256": "90f8574ba012b18db98d7206557970386f3c9065c413a5626be4af4137a2719c",
+      "destination_sha256": "90f8574ba012b18db98d7206557970386f3c9065c413a5626be4af4137a2719c",
+      "bytes": 8221,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/CareerProfilePanel.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/CareerProfilePanel.tsx",
+      "sha256": "cad0c5bcd55ff8f18aaf15f7e4a359cb333b53b650ba09bd76f09ec964869e0e",
+      "destination_sha256": "cad0c5bcd55ff8f18aaf15f7e4a359cb333b53b650ba09bd76f09ec964869e0e",
+      "bytes": 62080,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 1
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/CommandPalette.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/CommandPalette.tsx",
+      "sha256": "eb4a64916ec026e48dc9c19b2c0cd0fb0ab0bb5bc39e121c3b6312768c1fcd72",
+      "destination_sha256": "eb4a64916ec026e48dc9c19b2c0cd0fb0ab0bb5bc39e121c3b6312768c1fcd72",
+      "bytes": 4553,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/CommunitiesView.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/CommunitiesView.tsx",
+      "sha256": "598dcad7223678b2fd6bcc41f4c6294e93de3e0a633acfb83e34b59b192316c3",
+      "destination_sha256": "598dcad7223678b2fd6bcc41f4c6294e93de3e0a633acfb83e34b59b192316c3",
+      "bytes": 30034,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/CommunityPulse.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/CommunityPulse.tsx",
+      "sha256": "bce0d481bab5fc02b22c239be51edf13ae4585c83329a7806c4ce2baca415b25",
+      "destination_sha256": "bce0d481bab5fc02b22c239be51edf13ae4585c83329a7806c4ce2baca415b25",
+      "bytes": 7705,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/CreateDossierPanel.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/CreateDossierPanel.tsx",
+      "sha256": "4ac3233d482ccf5ccc9063ef5209f9bce1f32b2527589007772820b5d90d85b5",
+      "destination_sha256": "4ac3233d482ccf5ccc9063ef5209f9bce1f32b2527589007772820b5d90d85b5",
+      "bytes": 10918,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/CreateLab.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/CreateLab.tsx",
+      "sha256": "b8df35a3796589b58d6d030792fcca53846a47233d86ca28159fc397150aee9e",
+      "destination_sha256": "b8df35a3796589b58d6d030792fcca53846a47233d86ca28159fc397150aee9e",
+      "bytes": 20607,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/FooterNav.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/FooterNav.tsx",
+      "sha256": "f5085e130683f190a7529006161d6a0c62f51ffbd380b5bb320506998b01a59a",
+      "destination_sha256": "f5085e130683f190a7529006161d6a0c62f51ffbd380b5bb320506998b01a59a",
+      "bytes": 3979,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/Header.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/Header.tsx",
+      "sha256": "683e941b904ccee3dbafe29097d713d1fe19d5369af15e55d0763679ac48b3d3",
+      "destination_sha256": "683e941b904ccee3dbafe29097d713d1fe19d5369af15e55d0763679ac48b3d3",
+      "bytes": 6568,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/ConversationHeader.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/ConversationHeader.tsx",
+      "sha256": "de12de506c13bc3122859223ddd3ecd1aafa35acbe2ca97bb2cd572b74edd030",
+      "destination_sha256": "de12de506c13bc3122859223ddd3ecd1aafa35acbe2ca97bb2cd572b74edd030",
+      "bytes": 3459,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/ConversationItem.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/ConversationItem.tsx",
+      "sha256": "35ea88f208914a834a87c153aed3f3323973c0cda8208c3f0f5797b2874f299c",
+      "destination_sha256": "35ea88f208914a834a87c153aed3f3323973c0cda8208c3f0f5797b2874f299c",
+      "bytes": 2915,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/ConversationList.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/ConversationList.tsx",
+      "sha256": "7dbc508fa0a535adedf5446d64ed2afec1ac6c1c2bf6041eb7727470a0b65140",
+      "destination_sha256": "7dbc508fa0a535adedf5446d64ed2afec1ac6c1c2bf6041eb7727470a0b65140",
+      "bytes": 5944,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/MediaViewer.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/MediaViewer.tsx",
+      "sha256": "4ec0221602b367beae9effce1df0937bace046f739bd4c344f919026831ae85f",
+      "destination_sha256": "4ec0221602b367beae9effce1df0937bace046f739bd4c344f919026831ae85f",
+      "bytes": 2087,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/MessageBubble.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/MessageBubble.tsx",
+      "sha256": "331bb1d833c9323ee805f268c739f685c2603d382901e7b97d83976d84143372",
+      "destination_sha256": "331bb1d833c9323ee805f268c739f685c2603d382901e7b97d83976d84143372",
+      "bytes": 7777,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/MessageComposer.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/MessageComposer.tsx",
+      "sha256": "93ed43cc0597a09ff0f11393d90f58fbe29f98033bb18e90239900f47ba7ff60",
+      "destination_sha256": "93ed43cc0597a09ff0f11393d90f58fbe29f98033bb18e90239900f47ba7ff60",
+      "bytes": 5776,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/MessageList.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/MessageList.tsx",
+      "sha256": "697cf040e299a138b6aa70ccfd04bd7a77691b15ac8e2d7bdf60ff462cc12456",
+      "destination_sha256": "697cf040e299a138b6aa70ccfd04bd7a77691b15ac8e2d7bdf60ff462cc12456",
+      "bytes": 4200,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/MessageProfilePanel.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/MessageProfilePanel.tsx",
+      "sha256": "670dd1d2983d55fe5a875dfca322c01b89b0dc3733c03b81834471906624ef41",
+      "destination_sha256": "670dd1d2983d55fe5a875dfca322c01b89b0dc3733c03b81834471906624ef41",
+      "bytes": 6564,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/messages.data.ts",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/messages.data.ts",
+      "sha256": "0137b8254fba90e66c80ac1a4eeac0f7abf562c7bcd0d31c346109353ce544c7",
+      "destination_sha256": "0137b8254fba90e66c80ac1a4eeac0f7abf562c7bcd0d31c346109353ce544c7",
+      "bytes": 4568,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/messages.store.ts",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/messages.store.ts",
+      "sha256": "21945bf9d58c93accc07a6a35be15e741961087861ea8bf641a343c075790467",
+      "destination_sha256": "21945bf9d58c93accc07a6a35be15e741961087861ea8bf641a343c075790467",
+      "bytes": 5988,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/messages.types.ts",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/messages.types.ts",
+      "sha256": "fae477b0f0c7bf8b925b79369fecd697d7100042d567563a9789e15f0d7b1e40",
+      "destination_sha256": "fae477b0f0c7bf8b925b79369fecd697d7100042d567563a9789e15f0d7b1e40",
+      "bytes": 1400,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/MessagesRail.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/MessagesRail.tsx",
+      "sha256": "63659ba4e40fcd44d072a79c963ea164710265e55ab4a7f59160cfebdee4d1e6",
+      "destination_sha256": "63659ba4e40fcd44d072a79c963ea164710265e55ab4a7f59160cfebdee4d1e6",
+      "bytes": 4750,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/MessagesView.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/MessagesView.tsx",
+      "sha256": "a729b9ffcb25f9ac086caec79639b7c84fab2d6a197499a8d58d3a94155b613d",
+      "destination_sha256": "a729b9ffcb25f9ac086caec79639b7c84fab2d6a197499a8d58d3a94155b613d",
+      "bytes": 4165,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/messages/PersonaAIChat.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/messages/PersonaAIChat.tsx",
+      "sha256": "58aa7e3d85dbd5b6514718a8f3b19872ac87a4999c112bc9a801caecc0e5b31f",
+      "destination_sha256": "58aa7e3d85dbd5b6514718a8f3b19872ac87a4999c112bc9a801caecc0e5b31f",
+      "bytes": 2099,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/MessagesView.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/MessagesView.tsx",
+      "sha256": "f4e3c2b45bd0fcca69065bfc9a79be56283506acaf52b215532a04a2f1f4a0ad",
+      "destination_sha256": "f4e3c2b45bd0fcca69065bfc9a79be56283506acaf52b215532a04a2f1f4a0ad",
+      "bytes": 111,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/MiniHumanViewWindow.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/MiniHumanViewWindow.tsx",
+      "sha256": "4e2435433411f957b06447f07749cd8d02dddaaebcd7eb584e70ce3d87c13ffa",
+      "destination_sha256": "4e2435433411f957b06447f07749cd8d02dddaaebcd7eb584e70ce3d87c13ffa",
+      "bytes": 25166,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/NetworkMap.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/NetworkMap.tsx",
+      "sha256": "6512fe95dc8e507608ba7a67777dde29aa51835281ec57552dc7affd2d402219",
+      "destination_sha256": "6512fe95dc8e507608ba7a67777dde29aa51835281ec57552dc7affd2d402219",
+      "bytes": 42218,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/NetworkVisualizer.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/NetworkVisualizer.tsx",
+      "sha256": "303ed328bed929c5377bbe843e15b1db949545b4c294f064f8c2f9714aa282c6",
+      "destination_sha256": "303ed328bed929c5377bbe843e15b1db949545b4c294f064f8c2f9714aa282c6",
+      "bytes": 23089,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/NewsFeedView.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/NewsFeedView.tsx",
+      "sha256": "a9ce118cb6c9d2e0510689ac008af01e3752f9d28d14c4210d54fd1bf5260cc9",
+      "destination_sha256": "a9ce118cb6c9d2e0510689ac008af01e3752f9d28d14c4210d54fd1bf5260cc9",
+      "bytes": 14442,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/PulseFeed.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/PulseFeed.tsx",
+      "sha256": "8eae0281b4a8dd449994cb73a317f7411a8b934efd5e092d1587dfe15d7cde39",
+      "destination_sha256": "8eae0281b4a8dd449994cb73a317f7411a8b934efd5e092d1587dfe15d7cde39",
+      "bytes": 43060,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/SignalCard.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/SignalCard.tsx",
+      "sha256": "34a264372c8b74d7049d14a9c4556365649602caf90063c297945e5798c503c9",
+      "destination_sha256": "34a264372c8b74d7049d14a9c4556365649602caf90063c297945e5798c503c9",
+      "bytes": 34276,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/SignalInspectorModal.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/SignalInspectorModal.tsx",
+      "sha256": "fdb05df8c69b397eb9aa40a4611c373f7cd8a7f0ed365765afe3fa4032c66518",
+      "destination_sha256": "fdb05df8c69b397eb9aa40a4611c373f7cd8a7f0ed365765afe3fa4032c66518",
+      "bytes": 7585,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/SignalVault.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/SignalVault.tsx",
+      "sha256": "73f99581a2c3e2faa71a6fec9a991d0b0d847457352811acdf830cbb1ec6d554",
+      "destination_sha256": "73f99581a2c3e2faa71a6fec9a991d0b0d847457352811acdf830cbb1ec6d554",
+      "bytes": 11666,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/SlateAiCopilot.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/SlateAiCopilot.tsx",
+      "sha256": "bf554fa80d5a6bde522644b51564e8c04b50882b6112f29dce008b8effeed7f3",
+      "destination_sha256": "bf554fa80d5a6bde522644b51564e8c04b50882b6112f29dce008b8effeed7f3",
+      "bytes": 9297,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/ThreeCadViewer.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/ThreeCadViewer.tsx",
+      "sha256": "bd3d3b8dae65ac2df2bbc42f6e07191b1047531376eb3d4e4319d4d1df5d2412",
+      "destination_sha256": "bd3d3b8dae65ac2df2bbc42f6e07191b1047531376eb3d4e4319d4d1df5d2412",
+      "bytes": 20778,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/components/UserProfileModal.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/components/UserProfileModal.tsx",
+      "sha256": "35b0bad54211cd347c06967acb6d140c76219dab8a907e22be3eb4fd3eb92b4f",
+      "destination_sha256": "35b0bad54211cd347c06967acb6d140c76219dab8a907e22be3eb4fd3eb92b4f",
+      "bytes": 117133,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/data/initialData.ts",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/data/initialData.ts",
+      "sha256": "9832c611d1bd995a40bd40fe5d5308fb172a763f074e3d83853d0f430bc0fbe7",
+      "destination_sha256": "9832c611d1bd995a40bd40fe5d5308fb172a763f074e3d83853d0f430bc0fbe7",
+      "bytes": 29630,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/index.css",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/index.css",
+      "sha256": "b8c326a719931fa5da734c70ca2465d1b05a9bdee12507f42e1763e37af0347f",
+      "destination_sha256": "b8c326a719931fa5da734c70ca2465d1b05a9bdee12507f42e1763e37af0347f",
+      "bytes": 3306,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/main.tsx",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/main.tsx",
+      "sha256": "5580d48b0fec68698a113d45a640b88d479dc35eb1f4b87c51f67c6cc81cee9b",
+      "destination_sha256": "5580d48b0fec68698a113d45a640b88d479dc35eb1f4b87c51f67c6cc81cee9b",
+      "bytes": 231,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/persona.css",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/persona.css",
+      "sha256": "ce374a41b8f008132f9477bf8f48c9475c92141c405579659bb246368d208121",
+      "destination_sha256": "ce374a41b8f008132f9477bf8f48c9475c92141c405579659bb246368d208121",
+      "bytes": 14379,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/src/types.ts",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/src/types.ts",
+      "sha256": "62cbaa7a87f2a3f29dc66cfe0a17339aceac2bb8d0abc3372e759cae0da96a0a",
+      "destination_sha256": "62cbaa7a87f2a3f29dc66cfe0a17339aceac2bb8d0abc3372e759cae0da96a0a",
+      "bytes": 5056,
+      "privacy_disposition": "operator-approved conditional UI source and named persona/message dataset; server code excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/index.html",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/index.html",
+      "sha256": "4e2a848dad123ecc13e2d17b0e1e4f814fad06f8e51501dac1c0c6ad0d0bce39",
+      "destination_sha256": "4e2a848dad123ecc13e2d17b0e1e4f814fad06f8e51501dac1c0c6ad0d0bce39",
+      "bytes": 360,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/package.json",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/package.json",
+      "sha256": "88db0e1a83eeed609f6514c319b909fdd5cfc22ad14fcfbb5a3d75045169999b",
+      "destination_sha256": "88db0e1a83eeed609f6514c319b909fdd5cfc22ad14fcfbb5a3d75045169999b",
+      "bytes": 1094,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/package-lock.json",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/package-lock.json",
+      "sha256": "a9873c49cfadd58953f583c6ccc61783c162b412625af00aeb258f9a57a4fbdc",
+      "destination_sha256": "a9873c49cfadd58953f583c6ccc61783c162b412625af00aeb258f9a57a4fbdc",
+      "bytes": 161916,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/tsconfig.json",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/tsconfig.json",
+      "sha256": "e93e15c3794e43a117964ea191ae985cbedea70c41d3d82b2e20aa8d07374fe4",
+      "destination_sha256": "e93e15c3794e43a117964ea191ae985cbedea70c41d3d82b2e20aa8d07374fe4",
+      "bytes": 508,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "persona-messaging",
+      "source": "E:/slate/slate/apps/signal/vite.config.ts",
+      "destination": "E:/slate-workspace-pro/apps/persona-messaging/vite.config.ts",
+      "sha256": "2415ad0356ab2e1aa192c85c46a2472b12b4c7c8065707e559a797f95024c7e3",
+      "destination_sha256": "2415ad0356ab2e1aa192c85c46a2472b12b4c7c8065707e559a797f95024c7e3",
+      "bytes": 725,
+      "privacy_disposition": "operator-approved conditional UI source; server/env/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/App.tsx",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/App.tsx",
+      "sha256": "f6fb9fa83fc34df1d28bfd5eed0029a867252e942bffb50c9e8da3c09c6bb22b",
+      "destination_sha256": "f6fb9fa83fc34df1d28bfd5eed0029a867252e942bffb50c9e8da3c09c6bb22b",
+      "bytes": 18400,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/Features.tsx",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/Features.tsx",
+      "sha256": "35e1167e3f6340d7d4a3066b06fe7867c7b3f8c9c726f6f7ae08dd20c3fb3da2",
+      "destination_sha256": "35e1167e3f6340d7d4a3066b06fe7867c7b3f8c9c726f6f7ae08dd20c3fb3da2",
+      "bytes": 9055,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/Header.tsx",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/Header.tsx",
+      "sha256": "4d74c271e71e1fe3be4439ecedc288523b8c3b20b68416132a131aef454e56d7",
+      "destination_sha256": "4d74c271e71e1fe3be4439ecedc288523b8c3b20b68416132a131aef454e56d7",
+      "bytes": 3671,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/ServerList.tsx",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/ServerList.tsx",
+      "sha256": "a96f556966e627b9764fdc024c6d8e46eb538ec1648fa74f0372270c07686bef",
+      "destination_sha256": "a96f556966e627b9764fdc024c6d8e46eb538ec1648fa74f0372270c07686bef",
+      "bytes": 7651,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/SpeedTest.tsx",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/SpeedTest.tsx",
+      "sha256": "cc8ccfcf01e4a032be0276defce724ec09482e4bbd3f02922078615121a99f33",
+      "destination_sha256": "cc8ccfcf01e4a032be0276defce724ec09482e4bbd3f02922078615121a99f33",
+      "bytes": 16610,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/Telemetry.tsx",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/Telemetry.tsx",
+      "sha256": "6e720ac4d3be5aad918bdc842a7978221a521f074cc52950a3de4c19cafec533",
+      "destination_sha256": "6e720ac4d3be5aad918bdc842a7978221a521f074cc52950a3de4c19cafec533",
+      "bytes": 5666,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/data.ts",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/data.ts",
+      "sha256": "1bb6324bd499de7d32f3b4a32f891c118b8f9eaafa3a3f452da38d61ede90399",
+      "destination_sha256": "1bb6324bd499de7d32f3b4a32f891c118b8f9eaafa3a3f452da38d61ede90399",
+      "bytes": 4006,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/types.ts",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/types.ts",
+      "sha256": "7044881079be6bb1190b1c4e5187b30007f7677d95d9e751bbb0f8f02157a9d1",
+      "destination_sha256": "7044881079be6bb1190b1c4e5187b30007f7677d95d9e751bbb0f8f02157a9d1",
+      "bytes": 1027,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/index.css",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/index.css",
+      "sha256": "044bb3bf26df4e43a55d16dfcf7619d1f6146f8d22fb2a5e0a86de34c148d1c4",
+      "destination_sha256": "044bb3bf26df4e43a55d16dfcf7619d1f6146f8d22fb2a5e0a86de34c148d1c4",
+      "bytes": 953,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/index.html",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/index.html",
+      "sha256": "1e8109009d90b9364d32cc8274badfc799830c7374fb9f685313413fc8085431",
+      "destination_sha256": "1e8109009d90b9364d32cc8274badfc799830c7374fb9f685313413fc8085431",
+      "bytes": 307,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/main.tsx",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/main.tsx",
+      "sha256": "5580d48b0fec68698a113d45a640b88d479dc35eb1f4b87c51f67c6cc81cee9b",
+      "destination_sha256": "5580d48b0fec68698a113d45a640b88d479dc35eb1f4b87c51f67c6cc81cee9b",
+      "bytes": 231,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/package.json",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/package.json",
+      "sha256": "afa032ccaf4549c5d7b341d6b64747e5518575a3620cb74166615d58c8a7ef4a",
+      "destination_sha256": "afa032ccaf4549c5d7b341d6b64747e5518575a3620cb74166615d58c8a7ef4a",
+      "bytes": 845,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/package-lock.json",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/package-lock.json",
+      "sha256": "2cb062b96df9492ac87a5c68b54e0641065364cd471d51c11b6b8d3e44877073",
+      "destination_sha256": "2cb062b96df9492ac87a5c68b54e0641065364cd471d51c11b6b8d3e44877073",
+      "bytes": 148819,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/tsconfig.json",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/tsconfig.json",
+      "sha256": "e93e15c3794e43a117964ea191ae985cbedea70c41d3d82b2e20aa8d07374fe4",
+      "destination_sha256": "e93e15c3794e43a117964ea191ae985cbedea70c41d3d82b2e20aa8d07374fe4",
+      "bytes": 508,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    },
+    {
+      "application": "vpn-client-dashboard",
+      "source": "E:/slate/update 2/vpn-client-dashboard/vite.config.ts",
+      "destination": "E:/slate-workspace-pro/apps/vpn-client-dashboard/vite.config.ts",
+      "sha256": "c7b7cc4b3a6b6a08f0a4fb916bb4d4e41804d5767611bce43d4c1ad53a198192",
+      "destination_sha256": "c7b7cc4b3a6b6a08f0a4fb916bb4d4e41804d5767611bce43d4c1ad53a198192",
+      "bytes": 708,
+      "privacy_disposition": "operator-approved recovered editable UI source; environment/generated files excluded",
+      "secret_scan": {
+        "private_key": 0,
+        "google_api_key": 0,
+        "email_like": 0
+      }
+    }
+  ],
+  "excluded": [
+    "server.ts and server implementation files",
+    ".env and credential files",
+    "node_modules",
+    "dist and generated bundles",
+    "private SQLite databases",
+    "unrelated personal documents"
+  ]
+}

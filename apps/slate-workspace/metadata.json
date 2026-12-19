@@ -1,0 +1,6 @@
+{
+  "name": "Slate Workspace",
+  "description": "A Google Material 3 productivity window inside the Slate desktop environment with real Google OAuth 2.0 and personal Google account integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,15 @@
+/* Regimen V2 — Token Index
+ * Imports all token layers in dependency order:
+ * primitives → semantic → layout/activity/motion
+ */
+
+@import './primitives.css';
+@import './colors.css';
+@import './typography.css';
+@import './spacing.css';
+@import './borders.css';
+@import './elevation.css';
+@import './density.css';
+@import './layout.css';
+@import './activity.css';
+@import './motion.css';

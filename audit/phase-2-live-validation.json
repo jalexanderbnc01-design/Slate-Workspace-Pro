@@ -1,0 +1,89 @@
+{
+  "status": "PASS_WITH_LEGACY_LIMITATIONS",
+  "ui_composition": {
+    "additional_tabs": 13,
+    "development": {
+      "status": "PASS",
+      "strictPass": true
+    },
+    "production": {
+      "status": "PASS",
+      "strictPass": true
+    },
+    "all_frames_nonempty": true,
+    "target_state_preserved": true,
+    "frame_state_preserved": true
+  },
+  "build": {
+    "lint": "PASS",
+    "production_build": "PASS"
+  },
+  "runtime_copy": {
+    "files_copied": 127,
+    "redactions": 1,
+    "destination": "E:\\slate-workspace-pro\\apps\\career-engine\\public\\apps\\career-engine"
+  },
+  "secret_scan": {
+    "public_runtime": {
+      "root": "E:\\slate-workspace-pro\\apps\\career-engine\\public\\apps\\career-engine",
+      "files_scanned": 128,
+      "findings": [],
+      "status": "PASS"
+    },
+    "production_runtime": {
+      "root": "E:\\slate-workspace-pro\\apps\\career-engine\\dist\\apps\\career-engine",
+      "files_scanned": 128,
+      "findings": [],
+      "status": "PASS"
+    }
+  },
+  "original_source_hash_checks": [
+    {
+      "path": "index.html",
+      "source_unchanged": true
+    },
+    {
+      "path": "assets/index-4_vyJXAF.js",
+      "source_unchanged": true
+    },
+    {
+      "path": "assets/index-D22LCDC9.css",
+      "source_unchanged": true
+    },
+    {
+      "path": "career-plan/career-plan.js",
+      "source_unchanged": true
+    },
+    {
+      "path": "data-steward/data-steward.js",
+      "source_unchanged": true
+    },
+    {
+      "path": "interview-workspace/interview-workspace.js",
+      "source_unchanged": true
+    }
+  ],
+  "original_tabs": {
+    "activated": 25,
+    "page_errors": [
+      "Cannot read properties of undefined (reading 'toFixed')"
+    ],
+    "console_errors": [
+      "Error: Backend connections are disabled in this local UI composition.\n    at mz (http://127.0.0.1:4310/apps/career-engine/assets/index-4_vyJXAF.js:4859:2085)\n    at async Je (http://127.0.0.1:4310/apps/career-engine/assets/index-4_vyJXAF.js:4984:54121)"
+    ],
+    "api_requests": [],
+    "external_requests_note": "Legacy embedded HTML tools can request public CDNs/fonts; Maps embed was disabled."
+  },
+  "known_limitations": [
+    "The combined Career Engine shell remains a compiled runtime artifact; its editable shell source is unavailable.",
+    "Backend-dependent features are disabled in the local UI composition.",
+    "Data Matrix has a pre-existing toFixed error also observed on the original port 3002 UI.",
+    "Some legacy embedded HTML tools can request public CDNs/fonts."
+  ],
+  "evidence_directory": "E:\\slate-workspace-pro\\audit\\phase-2-live-evidence",
+  "privacy_disposition": {
+    "status": "operator-approved-application-data",
+    "report": "audit/phase-2-live-privacy-disposition.json",
+    "note": "Legacy application profile/demo content authorized by operator; no unrelated personal documents or private databases included."
+  }
+}

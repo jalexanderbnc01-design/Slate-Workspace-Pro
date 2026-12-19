@@ -1,0 +1,22 @@
+# Shopify App Configuration for Slate Integration
+# Store: ominex-b8ipwzsv.myshopify.com
+
+client_id = "1234567890abcdef"
+name = "slate-commerce-app"
+handle = "slate-commerce-app"
+application_url = "http://127.0.0.1:3000"
+embedded = true
+
+[webhooks]
+api_version = "2026-04"
+
+[[webhooks.subscriptions]]
+topics = ["orders/create", "products/create", "products/update", "inventory_levels/update"]
+uri = "http://127.0.0.1:3000/api/shopify/webhooks"
+
+[access_scopes]
+# Minimum scopes needed for Slate control center reads
+scopes = "read_products,read_orders,read_customers,read_inventory"
+
+[pos]
+embedded = false

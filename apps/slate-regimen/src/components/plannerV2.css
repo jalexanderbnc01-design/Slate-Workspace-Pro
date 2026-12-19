@@ -1,0 +1,155 @@
+/* Planner workspace (Day, Week, Month). Uses the Regimen token set from src/styles/regimen/tokens.
+   Activity colours map to the --regimen-activity-* tokens; numerals use the DM Mono token. */
+
+.plannerV2 { display: flex; flex-direction: column; flex: 1; min-height: 560px; height: 100%; background: var(--regimen-color-bg); color: var(--regimen-color-text); font: var(--regimen-text-md)/1.4 var(--regimen-font-sans); }
+.plannerV2 * { box-sizing: border-box; }
+.plannerV2 :focus-visible { outline: var(--regimen-focus-outline-width) solid var(--regimen-color-focus-ring); outline-offset: -2px; }
+
+.plannerV2Toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 52px; padding: 7px 12px; border-bottom: 1px solid var(--regimen-color-border-subtle); background: var(--regimen-color-surface); }
+.plannerV2TitleBlock { min-width: 0; }
+.plannerV2TitleBlock h2 { margin: 1px 0 0; font: 600 var(--regimen-text-lg)/1.2 var(--regimen-font-sans); color: var(--regimen-color-text); white-space: nowrap; }
+.plannerV2Eyebrow { font: 500 var(--regimen-text-sm)/1.2 var(--regimen-font-mono); letter-spacing: .08em; color: var(--regimen-color-text-muted); text-transform: uppercase; }
+.plannerV2Nav { display: inline-flex; align-items: center; gap: 4px; }
+.plannerV2Nav .wsButton { min-width: 28px; padding: 4px 8px; }
+.plannerV2Spacer { flex: 1; min-width: 8px; }
+.plannerV2Chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.plannerV2Chip { display: inline-flex; align-items: baseline; gap: 6px; font: var(--regimen-text-sm)/1.2 var(--regimen-font-mono); color: var(--regimen-color-text-muted); border: 1px solid var(--regimen-color-border); border-radius: var(--regimen-radius-sm); padding: 3px 7px; white-space: nowrap; }
+.plannerV2Chip b { color: var(--regimen-color-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.plannerV2Chip.near b { color: var(--regimen-color-warning); }
+.plannerV2Chip.over b { color: var(--regimen-color-error); }
+
+.plannerV2Body { flex: 1; min-height: 0; display: grid; }
+
+/* Unscheduled panel */
+.plannerV2Unscheduled { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--regimen-color-surface); border-right: 1px solid var(--regimen-color-border-subtle); }
+.plannerV2Head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 6px 10px; border-bottom: 1px solid var(--regimen-color-border-subtle); font: 500 var(--regimen-text-sm)/1.2 var(--regimen-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--regimen-color-text-muted); flex-shrink: 0; }
+.plannerV2HeadActions { display: inline-flex; align-items: center; gap: 4px; }
+.plannerV2Count { font-variant-numeric: tabular-nums; color: var(--regimen-color-text-soft); letter-spacing: 0; }
+.plannerV2List { flex: 1; min-height: 0; overflow: auto; }
+.plannerV2Row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 6px; min-height: var(--regimen-row-md); padding: 4px 8px 4px 10px; border-bottom: 1px solid var(--regimen-color-border-dimmer); }
+.plannerV2Row:hover { background: var(--regimen-color-hover); }
+.plannerV2Row.active { background: var(--regimen-color-selected-bg); box-shadow: inset 2px 0 0 var(--regimen-color-selected-accent); }
+.plannerV2Check { width: 14px; height: 14px; border: 1px solid var(--regimen-color-border); border-radius: 3px; background: transparent; color: var(--regimen-color-positive); font-size: 9px; line-height: 1; cursor: pointer; padding: 0; }
+.plannerV2RowMain { min-width: 0; background: transparent; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 1px; }
+.plannerV2RowTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--regimen-color-text); font-size: var(--regimen-text-md); }
+.plannerV2Meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--regimen-color-text-muted); font: var(--regimen-text-sm)/1.3 var(--regimen-font-mono); }
+.plannerV2RowAction { padding: 2px 6px; font-size: var(--regimen-text-sm); }
+.plannerV2ProgressRow { display: flex; justify-content: space-between; padding: 6px 10px 4px; border-top: 1px solid var(--regimen-color-border-subtle); color: var(--regimen-color-text-muted); font: var(--regimen-text-sm)/1.2 var(--regimen-font-mono); }
+.plannerV2AddTask { margin: 6px 8px 8px; justify-content: center; }
+.plannerV2Resize { position: absolute; top: 0; right: -3px; width: 6px; height: 100%; cursor: col-resize; z-index: 4; touch-action: none; }
+.plannerV2Resize:hover { background: color-mix(in srgb, var(--regimen-color-selected-accent) 35%, transparent); }
+
+/* Canvas */
+.plannerV2Canvas { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.plannerV2Scroll { flex: 1; min-height: 0; overflow: auto; position: relative; }
+.plannerV2DayView, .plannerV2WeekView { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.plannerV2DayHead, .plannerV2WeekHead { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: stretch; background: var(--regimen-color-surface); border-bottom: 1px solid var(--regimen-color-border-subtle); }
+.plannerV2DayHead > div:last-child { padding: 6px 10px; display: grid; gap: 1px; }
+.plannerV2DayHead b { color: var(--regimen-color-text); font: 600 var(--regimen-text-md)/1.3 var(--regimen-font-sans); }
+.plannerV2DayHead span { color: var(--regimen-color-text-muted); font: var(--regimen-text-sm)/1.3 var(--regimen-font-mono); }
+.plannerV2WeekHead { grid-template-columns: 52px repeat(7, minmax(0, 1fr)); }
+.plannerV2RailSpacer { border-right: 1px solid var(--regimen-color-border-subtle); }
+/* The first rail label sits on the scroll origin; keep it below the sticky day header. */
+.plannerV2RailLabel:first-child { transform: translateY(0); }
+.plannerV2DayCell { display: grid; justify-items: start; gap: 0; padding: 5px 8px; background: transparent; border: 0; border-right: 1px solid var(--regimen-color-border-dimmer); color: var(--regimen-color-text-muted); text-align: left; font: inherit; cursor: pointer; }
+.plannerV2DayCell:last-child { border-right: 0; }
+.plannerV2DayCell b { color: var(--regimen-color-text); font: 500 var(--regimen-text-lg)/1.2 var(--regimen-font-mono); font-variant-numeric: tabular-nums; }
+.plannerV2DayCell:hover { background: var(--regimen-color-hover); }
+.plannerV2DayCell.selected { background: var(--regimen-color-selected-bg); box-shadow: inset 0 -2px 0 var(--regimen-color-selected-accent); }
+.plannerV2DayCell.today .plannerV2Weekday { color: var(--regimen-color-today); }
+.plannerV2Weekday { font: 500 var(--regimen-text-xs)/1.2 var(--regimen-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--regimen-color-text-muted); }
+.plannerV2Load { font: var(--regimen-text-sm)/1.3 var(--regimen-font-mono); color: var(--regimen-color-text-muted); font-variant-numeric: tabular-nums; }
+.plannerV2Load.near { color: var(--regimen-color-warning); }
+.plannerV2Load.over { color: var(--regimen-color-error); }
+.plannerV2Load.healthy { color: var(--regimen-color-positive-alt); }
+
+.plannerV2Grid { display: grid; grid-template-columns: 52px minmax(0, 1fr); min-height: 100%; }
+.plannerV2WeekGrid { position: relative; }
+.plannerV2ColumnsOne { min-width: 0; }
+.plannerV2WeekColumns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-width: 0; }
+.plannerV2Rail { position: relative; border-right: 1px solid var(--regimen-color-border-subtle); background: var(--regimen-color-bg-deep); }
+.plannerV2RailLabel { position: absolute; right: 6px; transform: translateY(-50%); color: var(--regimen-color-text-subtle); font: var(--regimen-text-sm)/1 var(--regimen-font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plannerV2Column { position: relative; min-width: 0; border-right: 1px solid var(--regimen-color-border-dimmer); background: var(--regimen-color-bg); }
+.plannerV2WeekColumns .plannerV2Column:last-child { border-right: 0; }
+.plannerV2Column.selected { background: color-mix(in srgb, var(--regimen-color-selected-bg) 45%, var(--regimen-color-bg)); }
+.plannerV2HourLine { position: absolute; left: 0; right: 0; border-top: 1px solid var(--regimen-color-border-subtle); pointer-events: none; }
+.plannerV2HalfLine { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--regimen-color-border-dimmer); pointer-events: none; }
+.plannerV2Outside { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .02) 0 6px, transparent 6px 12px); pointer-events: none; }
+.plannerV2Now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--regimen-color-today); z-index: 3; pointer-events: none; }
+.plannerV2Now span { position: absolute; left: 3px; top: -9px; padding: 0 4px; background: var(--regimen-color-today); color: var(--regimen-color-bg); font: 600 var(--regimen-text-xs)/14px var(--regimen-font-mono); border-radius: 3px; }
+
+/* Activity blocks: colours come from the activity tokens */
+.plannerV2Block { position: absolute; left: 3px; right: 3px; padding: 3px 6px; overflow: hidden; border: 1px solid var(--regimen-activity-task-border); border-left: 3px solid var(--regimen-activity-task-fg); border-radius: var(--regimen-radius-sm); background: var(--regimen-activity-task-bg); color: var(--regimen-color-text); font: inherit; text-align: left; cursor: pointer; z-index: 2; }
+.plannerV2Block:hover { filter: brightness(1.12); }
+.plannerV2Block.selected { box-shadow: 0 0 0 1px var(--regimen-color-selected-accent); }
+.plannerV2Block b, .plannerV2Block small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plannerV2Block b { font: 500 var(--regimen-text-base)/1.3 var(--regimen-font-sans); color: var(--regimen-color-text); }
+.plannerV2Block small { margin-top: 1px; font: var(--regimen-text-sm)/1.3 var(--regimen-font-mono); color: var(--regimen-color-text-muted); }
+.plannerV2Block.event { border-color: var(--regimen-activity-calendar-border); border-left-color: var(--regimen-activity-calendar-fg); background: var(--regimen-activity-calendar-bg); }
+.plannerV2Block.task { border-color: var(--regimen-activity-task-border); border-left-color: var(--regimen-activity-task-fg); background: var(--regimen-activity-task-bg); }
+.plannerV2Block.draft { cursor: grab; border-style: dashed; border-left-style: solid; border-left-color: var(--regimen-color-warning); background: color-mix(in srgb, var(--regimen-color-warning) 10%, var(--regimen-color-bg)); }
+.plannerV2Block.draft:active { cursor: grabbing; }
+.plannerV2BlockGrip { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; padding: 0; border: 0; background: color-mix(in srgb, var(--regimen-color-warning) 22%, transparent); color: var(--regimen-color-warning); font-size: 7px; line-height: 7px; cursor: ns-resize; }
+
+/* Month */
+.plannerV2Month { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.plannerV2MonthWeekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--regimen-color-surface); border-bottom: 1px solid var(--regimen-color-border-subtle); }
+.plannerV2MonthWeekdays span { padding: 5px 8px; font: 500 var(--regimen-text-xs)/1.2 var(--regimen-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--regimen-color-text-muted); }
+.plannerV2MonthNote { padding: 3px 10px; border-bottom: 1px solid var(--regimen-color-border-dimmer); color: var(--regimen-color-text-muted); font: var(--regimen-text-sm)/1.3 var(--regimen-font-mono); }
+.plannerV2MonthGrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(96px, 1fr); overflow: auto; background: var(--regimen-color-border-subtle); gap: 1px; }
+.plannerV2MonthCell { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 6px 7px; background: var(--regimen-color-bg); border: 0; color: var(--regimen-color-text-soft); text-align: left; font: inherit; cursor: pointer; overflow: hidden; }
+.plannerV2MonthCell:hover { background: var(--regimen-color-hover); }
+.plannerV2MonthCell.outside { background: var(--regimen-color-bg-deep); color: var(--regimen-color-text-subtle); }
+.plannerV2MonthCell.selected { background: var(--regimen-color-selected-bg); box-shadow: inset 0 0 0 1px var(--regimen-color-selected-accent); }
+.plannerV2MonthCell.today strong { color: var(--regimen-color-today); }
+/* Status is a small dot, shown only when it needs attention. Healthy days carry no mark, so the grid is not coloured edge to edge. */
+.plannerV2MonthCell.over, .plannerV2MonthCell.near { position: relative; }
+.plannerV2MonthCell.over::after, .plannerV2MonthCell.near::after { content: ''; position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--regimen-color-error); }
+.plannerV2MonthCell.near::after { background: var(--regimen-color-warning); }
+.plannerV2MonthTop { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.plannerV2MonthTop strong { color: var(--regimen-color-text); font: 500 var(--regimen-text-lg)/1.2 var(--regimen-font-mono); font-variant-numeric: tabular-nums; }
+.plannerV2MonthCell small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--regimen-text-sm)/1.3 var(--regimen-font-mono); color: var(--regimen-color-text-muted); }
+.plannerV2Overflow { color: var(--regimen-color-warning) !important; }
+.plannerV2Quiet { color: var(--regimen-color-text-subtle) !important; }
+
+/* Feedback */
+.plannerV2Feedback { position: absolute; top: 8px; right: 10px; z-index: 8; display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--regimen-color-border); border-radius: var(--regimen-radius-md); background: var(--regimen-color-surface-elevated); box-shadow: var(--regimen-shadow-md); color: var(--regimen-color-text-soft); font: var(--regimen-text-sm)/1.2 var(--regimen-font-mono); }
+
+/* Inspector */
+.plannerV2Inspector { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: auto; background: var(--regimen-color-surface); border-left: 1px solid var(--regimen-color-border-subtle); }
+.plannerV2Section { padding: 10px 12px; border-bottom: 1px solid var(--regimen-color-border-subtle); display: grid; gap: 7px; align-content: start; }
+.plannerV2Section h3, .plannerV2Detail h3 { margin: 0; font: 600 var(--regimen-text-lg)/1.25 var(--regimen-font-sans); color: var(--regimen-color-text); overflow-wrap: anywhere; }
+.plannerV2SubHead { margin: 4px 0 0; font: 500 var(--regimen-text-sm)/1.2 var(--regimen-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--regimen-color-text-muted); }
+.plannerV2Detail { padding: 10px 12px; display: grid; gap: 7px; align-content: start; }
+.plannerV2Detail p { margin: 0; }
+.plannerV2Badge { display: inline-flex; justify-self: start; align-items: center; height: var(--regimen-badge-height); padding: var(--regimen-badge-padding); border: 1px solid currentColor; border-radius: var(--regimen-radius-xs); font: 500 var(--regimen-text-xs)/1 var(--regimen-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--regimen-activity-calendar-fg); }
+.plannerV2Badge.task { color: var(--regimen-activity-task-fg); }
+.plannerV2Badge.draft { color: var(--regimen-color-warning); }
+.plannerV2Actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.plannerV2FormGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plannerV2FormGrid label { display: grid; gap: 3px; color: var(--regimen-color-text-muted); font: var(--regimen-text-sm)/1.2 var(--regimen-font-mono); }
+.plannerV2Fit { color: var(--regimen-color-positive-alt); }
+.plannerV2Warn { color: var(--regimen-color-error); }
+.plannerV2Status { color: var(--regimen-color-text-soft); font: var(--regimen-text-sm)/1.3 var(--regimen-font-mono); }
+.plannerV2PlanRow { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 6px; align-items: start; padding: 5px 0; border-bottom: 1px solid var(--regimen-color-border-dimmer); }
+.plannerV2PlanRow b { color: var(--regimen-color-text-muted); font: var(--regimen-text-sm)/1.4 var(--regimen-font-mono); }
+.plannerV2PlanRow strong { display: block; color: var(--regimen-color-text); font-weight: 500; overflow-wrap: anywhere; }
+.plannerV2PlanRow small { color: var(--regimen-color-text-muted); font: var(--regimen-text-sm)/1.3 var(--regimen-font-mono); }
+.plannerV2PlanActions { grid-column: 2; display: flex; gap: 4px; flex-wrap: wrap; }
+.plannerV2PlanRow > div:nth-child(2) { min-width: 0; }
+.plannerV2Inspector .wsKV { font-size: var(--regimen-text-base); }
+.plannerV2Inspector .wsKV dd { font-family: var(--regimen-font-mono); font-size: var(--regimen-text-sm); }
+
+/* Status bar: counts and lock state, from the same data the canvas uses. */
+.plannerV2StatusBar { display: flex; align-items: center; gap: 14px; min-height: 24px; padding: 0 12px; border-top: 1px solid var(--regimen-color-border-subtle); background: var(--regimen-color-surface); color: var(--regimen-color-text-muted); font: var(--regimen-text-sm)/1 var(--regimen-font-mono); white-space: nowrap; overflow: hidden; }
+.plannerV2StatusBar i { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--regimen-color-positive); vertical-align: middle; }
+.plannerV2StatusBar i.warn { background: var(--regimen-color-warning); }
+.plannerV2StatusBar .plannerV2Spacer { flex: 1; }
+
+/* Responsive: below 1180px the inspector drops under the canvas. */
+@media (max-width: 1180px) {
+  .plannerV2Body { grid-template-columns: 1fr !important; grid-template-rows: auto minmax(520px, 1fr) auto; }
+  .plannerV2Unscheduled { border-right: 0; border-bottom: 1px solid var(--regimen-color-border-subtle); max-height: 280px; }
+  .plannerV2Inspector { border-left: 0; border-top: 1px solid var(--regimen-color-border-subtle); }
+  .plannerV2Resize { display: none; }
+}

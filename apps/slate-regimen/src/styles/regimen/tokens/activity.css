@@ -1,0 +1,60 @@
+/* Regimen V2 — Activity Color Tokens
+ * Semantic tokens for calendar, task, habit, project, automation item types.
+ * Source: productivity.css .workflowType-* and .workflowBar-* rules.
+ */
+
+:root {
+  /* ── Calendar Events ──────────────────────────────────────────────── */
+  --regimen-activity-calendar-fg:     var(--regimen-primitive-activity-calendar);
+  --regimen-activity-calendar-bg:     var(--regimen-primitive-activity-calendar-bg);
+  --regimen-activity-calendar-border: rgba(211, 173, 99, 0.42);
+  --regimen-activity-calendar-bar:    #4a381e;   /* timeline bar fill */
+  --regimen-activity-calendar-allday: #3f321f;   /* all-day dashed bar */
+
+  /* ── Tasks ────────────────────────────────────────────────────────── */
+  --regimen-activity-task-fg:     var(--regimen-primitive-activity-task);
+  --regimen-activity-task-bg:     var(--regimen-primitive-activity-task-bg);
+  --regimen-activity-task-border: rgba(167, 196, 135, 0.42);
+  --regimen-activity-task-bar:    #2c4933;
+
+  /* Task priority variants */
+  --regimen-activity-task-must-fg:    #d67868;
+  --regimen-activity-task-must-bar:   #4b2f2c;
+  --regimen-activity-task-should-fg:  #c9a25e;
+  --regimen-activity-task-should-bar: #45391f;
+  --regimen-activity-task-nice-fg:    #6b9d78;
+  --regimen-activity-task-nice-bar:   #293f31;
+
+  /* ── Habits ───────────────────────────────────────────────────────── */
+  --regimen-activity-habit-fg:     var(--regimen-primitive-activity-habit);
+  --regimen-activity-habit-bg:     var(--regimen-primitive-activity-habit-bg);
+  --regimen-activity-habit-border: rgba(197, 139, 203, 0.42);
+  --regimen-activity-habit-bar:    #3b3040;
+
+  /* Habit completion (green) */
+  --regimen-activity-habit-done-fg:  var(--regimen-primitive-green-alt);
+  --regimen-activity-habit-done-bar: #293b2d;
+
+  /* ── Projects ─────────────────────────────────────────────────────── */
+  --regimen-activity-project-fg:     var(--regimen-primitive-activity-project);
+  --regimen-activity-project-bg:     var(--regimen-primitive-activity-project-bg);
+  --regimen-activity-project-border: rgba(127, 166, 216, 0.42);
+  --regimen-activity-project-bar:    #273c57;
+
+  /* ── Automations ──────────────────────────────────────────────────── */
+  --regimen-activity-automation-fg:     var(--regimen-primitive-activity-automation);
+  --regimen-activity-automation-bg:     var(--regimen-primitive-activity-automation-bg);
+  --regimen-activity-automation-border: rgba(154, 167, 184, 0.42);
+  --regimen-activity-automation-bar:    #232b34;
+
+  /* ── Capacity Stack Colors ────────────────────────────────────────── */
+  --regimen-capacity-calendar:  #4d83c7;   /* blue  — time committed */
+  --regimen-capacity-tasks:     #c99b52;   /* amber — estimated work */
+  --regimen-capacity-habits:    #77a778;   /* green — habit time */
+  --regimen-capacity-free:      #70be7d;   /* bright green — free */
+
+  /* ── Milestone Markers ────────────────────────────────────────────── */
+  --regimen-milestone-default:  #f0ad6d;
+  --regimen-milestone-project:  #8fb5e2;
+  --regimen-milestone-task:     var(--regimen-primitive-green-alt);
+}

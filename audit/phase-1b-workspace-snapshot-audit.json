@@ -1,0 +1,88 @@
+{
+  "phase": "1B",
+  "generatedAt": "2026-12-19T15:48:02.516Z",
+  "status": "CANONICAL_SERVICE_FOUND_NOT_CONNECTED_OPERATOR_LOCAL_ONLY",
+  "readOnlyChecks": {
+    "get": "http://127.0.0.1:3002/api/career/workspace",
+    "httpStatus": 200,
+    "ok": true,
+    "schema": "slate.career-engine.workspace/1",
+    "responseBytes": 22778,
+    "cors": "*",
+    "postPerformed": false,
+    "realSnapshotModified": false
+  },
+  "canonicalImplementation": {
+    "registeredFrom": "E:/slate/server.js",
+    "loadedRoute": "E:/slate/server/career-engine-ai-routes.js",
+    "identicalCopy": "E:/slate/Slate/server/services/career-engine-ai-routes.js",
+    "routeSha256": "8d495aac2c4c8c19d2e9eb6c7bdb8ea9225c6f305caa77101d762abdaf5cd732",
+    "snapshotFile": "E:/slate/Slate/data/career-engine/workspace-snapshot.json",
+    "writeBehavior": "atomic temporary-file write followed by rename",
+    "authentication": "none found on the workspace routes",
+    "cors": "wildcard on the Slate host route pipeline"
+  },
+  "contract": {
+    "getSuccess": "{ ok: true, snapshot: { schema, savedAt, data } }",
+    "getNoSnapshot": "HTTP 404 with { ok: false, error: 'No saved workspace snapshot.' }",
+    "postRequest": "raw PersistedWorkspace JSON object",
+    "postSuccess": "{ ok: true, savedAt, bytes }",
+    "workspaceFields": [
+      "profile",
+      "jobs",
+      "resumes",
+      "coverLetters",
+      "companies",
+      "companyResearches",
+      "jobMatches",
+      "applicationReviews",
+      "documentSnapshots",
+      "aiWritingHistory",
+      "reviewScoringConfig",
+      "stickyNotes",
+      "stickyCategories",
+      "driveExportSettings",
+      "activeResumeId",
+      "activeCoverLetterId",
+      "activeReviewId"
+    ]
+  },
+  "standaloneCallers": [
+    "apps/career-engine/src/store/CareerContext.tsx: one-shot GET for fresh profiles and debounced POST after state changes"
+  ],
+  "standaloneServerRoute": "absent",
+  "risks": [
+    "The standalone server returns no workspace route, causing repeated failed POST requests after edits.",
+    "A fresh-profile GET can race the initial local save and overwrite a canonical snapshot.",
+    "Empty resumes, cover letters, and sticky notes could be replaced by defaults during restore.",
+    "Last-write-wins snapshot writes have no versioning or conflict detection.",
+    "The canonical route has no authentication and wildcard CORS; direct browser exposure is unsafe."
+  ],
+  "currentMitigation": {
+    "defaultSyncEnabled": false,
+    "localStorageAuthoritative": true,
+    "oneShotRestoreOnlyWhenExplicitlyEnabled": true,
+    "restoreCancelledByLocalEdits": true,
+    "emptyCollectionsPreserved": true,
+    "failedRequestsCircuitBrokenForPageSession": true,
+    "successRequiresValidJsonOkTrue": true,
+    "uiReportsUnavailable": true
+  },
+  "proposalRequiringApproval": {
+    "approach": "same-origin opt-in proxy in the existing standalone Career Engine server",
+    "requirements": [
+      "explicit operator approval",
+      "VITE_WORKSPACE_SYNC_ENABLED=true only after proxy configuration",
+      "server-side allowlist for http://127.0.0.1:3002",
+      "isolated snapshot storage for tests; never write test data to the real canonical snapshot",
+      "authentication/authorization and origin restriction before any shared deployment",
+      "versioning or conflict handling before shared multi-client use"
+    ],
+    "status": "NOT_IMPLEMENTED_OPERATOR_CHOICE_LOCAL_ONLY"
+  },
+  "operatorDecision": {
+    "canonicalProxy": "KEEP_LOCAL_ONLY",
+    "decidedAt": "2026-12-19T16:00:56.622Z",
+    "proxyImplemented": false
+  }
+}
