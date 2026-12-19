@@ -15,6 +15,12 @@
     { id: 'universal-preview', label: 'Slate Universal Preview', src: '/frames/universal-preview/index.html' },
   ];
 
+  // Career Engine native tabs that host a Workspace Pro frame inside the
+  // existing shell tab instead of adding a new button to the tab belt.
+  const hostedCeTabs = [
+    { id: 'shopify-control', label: 'Shopify Control', ceTabLabel: 'Shopify', src: '/frames/shopify-control/index.html' },
+  ];
+
   const state = {
     activeId: null,
     previousActiveButton: null,
@@ -124,6 +130,17 @@
     button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
+  const activateHosted = (application) => {
+    const host = ensureHost();
+    if (!host) return;
+    state.activeId = application.id;
+    host.style.display = 'block';
+    ensureFrame(application);
+    state.frames.forEach((record, id) => {
+      record.wrapper.hidden = id !== application.id;
+    });
+  };
+
   const addApplications = () => {
     const { nav, center } = findShell();
     if (!nav || !center) return false;
@@ -141,6 +158,15 @@
             event.stopPropagation();
             activate(application, button);
           }
+          return;
+        }
+        const hosted = hostedCeTabs.find((item) =>
+          button.classList.contains('ce-tab-item') &&
+          !button.dataset.workspaceProTab &&
+          button.textContent.trim() === item.ceTabLabel
+        );
+        if (hosted) {
+          activateHosted(hosted);
           return;
         }
         if (state.activeId) deactivate(false);

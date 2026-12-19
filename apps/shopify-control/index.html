@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slate Shopify Control Center</title>
+<style>
+:root{
+  --bg:#090b0b;--panel:#101414;--panel2:#151a1a;--panel3:#0d1111;
+  --line:#293130;--line2:#394542;--text:#f3f6f5;--muted:#85908e;
+  --accent:#9ee27d;--accent2:#d7f7c7;--soft:#1a2a1b;--warn:#e7c96b;
+  --danger:#ef7777;--blue:#7daee2;--radius:14px
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{height:100vh;overflow:hidden;background:radial-gradient(circle at 82% 0,rgba(158,226,125,.06),transparent 28%),var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{height:100vh;display:grid;grid-template-rows:48px minmax(0,1fr) 58px;background:var(--panel)}
+.systembar{display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);background:#0b0e0e}
+.brand{display:flex;align-items:center;gap:9px;min-width:220px;font-weight:750;letter-spacing:.04em}
+.mark{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--soft);border:1px solid #3c5936;color:var(--accent);font-size:11px}
+.path{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.system-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.mode-switch{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:#090d0d}
+.mode-switch button{border:0;background:transparent;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:750;color:var(--muted)}
+.mode-switch .active.sim{background:#22301f;color:var(--accent)}
+.mode-switch .active.live{background:#2b1818;color:#ffa0a0}
+.workspace{min-height:0;display:grid;grid-template-columns:210px minmax(0,1fr) 280px}
+.sidebar{min-height:0;overflow:auto;border-right:1px solid var(--line);background:#0d1010;padding:10px;display:flex;flex-direction:column}
+.group-label{padding:8px 9px 5px;color:#66716f;font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{border:1px solid transparent;background:transparent;color:#cbd2d0;border-radius:9px;padding:9px 10px;text-align:left;display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.nav button:hover{background:#141919;border-color:#202727}
+.nav button.active{background:var(--soft);border-color:#2f4a2b;color:var(--accent)}
+.count{font-size:9px;color:var(--muted);border:1px solid var(--line);padding:2px 6px;border-radius:999px}
+.sidebar-status{margin-top:auto;border-top:1px solid var(--line);padding:11px 8px 2px;font-size:10px;color:var(--muted);line-height:1.8}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:7px}
+.dot.warn{background:var(--warn)} .dot.red{background:var(--danger)}
+.main{min-width:0;min-height:0;display:flex;flex-direction:column}
+.topbar{height:62px;flex:0 0 auto;border-bottom:1px solid var(--line);background:#111515;padding:0 15px;display:flex;align-items:center;gap:12px}
+.eyebrow{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.title h1{font-size:18px;margin:4px 0 0}
+.top-actions{margin-left:auto;display:flex;gap:7px}
+.btn{border:1px solid var(--line);background:#151a1a;color:var(--text);border-radius:9px;padding:8px 10px;font-size:11px}
+.btn:hover{background:#1a2020;border-color:#45524f}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#102010;font-weight:750}
+.btn.danger{background:#211313;border-color:#633838;color:#ffaaaa}
+.btn.active{background:var(--soft);border-color:#385633;color:var(--accent)}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 7px;font-size:9px;border:1px solid #2e482b;background:var(--soft);color:var(--accent)}
+.badge.warn{background:#2e2716;border-color:#574a27;color:var(--warn)}
+.badge.red{background:#2b1717;border-color:#583131;color:#ff9e9e}
+.content{min-height:0;overflow:auto;padding:13px}
+.view{display:none}.view.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:13px;min-width:0}
+.metric-label{font-size:9px;text-transform:uppercase;letter-spacing:.11em;color:var(--muted)}
+.metric-value{font-size:24px;font-weight:750;margin-top:6px}
+.metric-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:9px;margin-top:9px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.section-head h3{font-size:12px;margin:0}.section-head p{font-size:10px;color:var(--muted);margin:3px 0 0}
+.progress{margin-top:11px}.progress-line{display:flex;justify-content:space-between;gap:10px;font-size:10px;margin-bottom:5px}
+.track{height:7px;background:#0d1111;border:1px solid #222a29;border-radius:999px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#82c567,var(--accent));border-radius:999px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.quick .btn{text-align:left;min-height:48px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;background:#101414}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);font-size:10px;white-space:nowrap}
+th{font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#71807d;background:#0f1313}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#151b1b}
+.product-name{font-weight:700}.sub{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.toolbar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+.toolbar-group{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+input,select,textarea{background:#0d1111;border:1px solid var(--line);border-radius:9px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#52615e}
+.field{padding:8px 9px;font-size:11px;width:100%}.search{padding:8px 10px;font-size:11px;width:270px}
+.rightbar{min-height:0;overflow:auto;border-left:1px solid var(--line);background:#0d1010;padding:9px;display:flex;flex-direction:column;gap:8px}
+.side-card{border:1px solid var(--line);border-radius:11px;background:#111515;padding:10px}
+.side-card h4{font-size:10px;margin:0 0 7px}
+.side-row{font-size:9px;padding:6px 0;border-bottom:1px solid #202727;color:#cbd2d0}.side-row:last-child{border-bottom:0}
+.mini{display:flex;justify-content:space-between;gap:7px;font-size:9px;padding:5px 0;color:var(--muted)}.mini span:last-child{color:#d9e0de}
+.commandbar{border-top:1px solid var(--line);background:#0c0f0f;display:grid;grid-template-columns:210px minmax(0,1fr) 280px}
+.command-label{border-right:1px solid var(--line);display:flex;align-items:center;padding:0 14px;font-size:9px;letter-spacing:.14em;color:#687472;text-transform:uppercase}
+.command-input{display:flex;gap:7px;align-items:center;padding:8px 10px}.command-input input{flex:1;padding:9px 10px;font-size:11px}
+.command-status{border-left:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 11px;font-size:9px;color:var(--muted)}
+/* website */
+.site-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:9px}
+.section-list{display:grid;gap:5px}.section-item{padding:8px;border:1px solid var(--line);border-radius:8px;background:#101414;font-size:10px;cursor:pointer}
+.section-item.active{border-color:#3a5934;background:var(--soft);color:var(--accent)}
+.preview-shell{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b0d0d}
+.preview-toolbar{height:38px;display:flex;gap:6px;align-items:center;padding:0 8px;border-bottom:1px solid var(--line)}
+.preview-url{flex:1;background:#0d1111;border:1px solid #242d2b;border-radius:7px;padding:6px 8px;font-size:9px;color:#6e7976}
+.preview-wrap{padding:14px;display:flex;justify-content:center}.store-preview{width:100%;max-width:860px;background:#f0ede6;color:#181918;transition:max-width .2s}
+.store-preview.tablet{max-width:650px}.store-preview.mobile{max-width:360px}
+.fake-nav{height:44px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d7d2c9;font-size:10px}
+.fake-logo{font-weight:900;letter-spacing:.18em}.hero{min-height:250px;display:grid;place-items:center;text-align:center;padding:25px;background:linear-gradient(135deg,#262926,#565c52);color:white}
+.hero small{letter-spacing:.25em;text-transform:uppercase;opacity:.75}.hero h2{font-size:30px;margin:7px 0 4px}.hero p{font-size:11px;margin:0 0 13px;opacity:.82}
+.fake-cta{display:inline-block;border:1px solid rgba(255,255,255,.65);padding:7px 11px;font-size:9px;letter-spacing:.12em}
+.fake-products{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:13px}.fake-img{aspect-ratio:4/5;background:linear-gradient(145deg,#d6d1c7,#aaa69f);margin-bottom:6px}.fake-product{font-size:9px}.fake-product span{display:block;color:#666b67;margin-top:2px}
+/* AI */
+.ai-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:9px}.chat{min-height:420px;display:flex;flex-direction:column}.messages{flex:1;display:flex;flex-direction:column;gap:8px;padding-bottom:9px}.message{max-width:82%;border:1px solid var(--line);background:#111616;border-radius:10px;padding:8px 10px;font-size:10px;line-height:1.5}.message.user{align-self:flex-end;background:var(--soft);border-color:#2e482b}.message.ai{align-self:flex-start}.ai-input{display:flex;gap:7px;border-top:1px solid var(--line);padding-top:9px}.ai-input input{flex:1;padding:8px 9px;font-size:10px}
+.proposal{display:grid;gap:6px}.proposal-item{border:1px solid var(--line);border-radius:8px;background:#101414;padding:8px;font-size:10px}.proposal-item strong{display:block;margin-bottom:3px}
+/* simulation */
+.sim-banner{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #365331;background:#172117;color:#dff4d5;border-radius:11px;padding:8px 10px;margin-bottom:9px;font-size:10px}.sim-banner strong{color:var(--accent)}
+.sim-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:9px}
+.control-stack{display:grid;gap:9px}.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.scenario-btn{text-align:left;min-height:52px}.scenario-btn span{display:block;color:var(--muted);font-size:8px;margin-top:3px}.scenario-btn.active{background:var(--soft);border-color:#385633;color:var(--accent)}
+.control-row{display:grid;grid-template-columns:1fr 88px;align-items:center;gap:8px;font-size:10px}.control-row label{color:var(--muted)}
+.range-wrap{display:grid;grid-template-columns:minmax(0,1fr) 65px;gap:8px;align-items:center;font-size:9px}input[type=range]{width:100%;accent-color:var(--accent)}
+.speed-group{display:flex;gap:5px;flex-wrap:wrap}.speed-btn.active{background:var(--soft);border-color:#385633;color:var(--accent)}
+.sim-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.sim-status{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:9px}.sim-status .metric-value{font-size:20px}
+.event-feed{max-height:315px;overflow:auto;display:grid;gap:5px}.sim-event{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:7px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#101414;font-size:9px}.sim-event time{color:#6d7775}.event-type{font-size:8px;color:var(--muted);letter-spacing:.08em}
+.compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.compare-card{border:1px solid var(--line);border-radius:9px;background:#0f1313;padding:9px}.compare-card h4{font-size:9px;color:var(--muted);margin:0 0 7px;text-transform:uppercase;letter-spacing:.1em}.compare-line{display:flex;justify-content:space-between;gap:8px;font-size:9px;padding:3px 0}
+.delta-positive{color:var(--accent)}.delta-negative{color:#ff8f8f}.review-list{display:grid;gap:5px}.review-item{border:1px solid var(--line);border-radius:8px;background:#0f1313;padding:7px 8px;font-size:9px}
+.activity-list{display:grid;gap:5px}.activity{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:#111616;font-size:9px}.activity time{color:#697472}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.setting-row{display:flex;justify-content:space-between;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:10px}.setting-row:last-child{border-bottom:0}.toggle{width:34px;height:18px;border-radius:999px;border:1px solid var(--line2);background:#0d1111;padding:2px}.toggle span{display:block;width:12px;height:12px;border-radius:50%;background:#76807e;transition:.15s}.toggle.on{background:var(--soft);border-color:#395b32}.toggle.on span{transform:translateX(15px);background:var(--accent)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.modal.open{display:flex}.modal-panel{width:min(700px,100%);max-height:86vh;overflow:auto;background:#111515;border:1px solid var(--line2);border-radius:14px}.modal-head,.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:12px 13px;border-bottom:1px solid var(--line)}.modal-foot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end}.modal-head h3{margin:0;font-size:12px}.modal-body{padding:13px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}.form-group label{display:block;font-size:9px;color:var(--muted);margin-bottom:4px}textarea.field{min-height:82px;resize:vertical}
+.toast{position:fixed;right:18px;bottom:70px;z-index:80;border:1px solid #3c4946;background:#171d1d;border-radius:9px;padding:9px 11px;font-size:10px;opacity:0;transform:translateY(7px);transition:.15s;pointer-events:none}.toast.show{opacity:1;transform:none}
+@media(max-width:1180px){.workspace{grid-template-columns:190px minmax(0,1fr)}.rightbar{display:none}.commandbar{grid-template-columns:190px minmax(0,1fr)}.command-status{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sim-status{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){body{overflow:auto}.app{height:auto;min-height:100vh;grid-template-rows:auto auto auto}.systembar{height:auto;min-height:48px;flex-wrap:wrap;padding:8px}.workspace{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}.group-label,.sidebar-status{display:none}.nav{flex-direction:row}.nav button{white-space:nowrap}.main{min-height:700px}.grid2,.ai-layout,.site-layout,.sim-grid{grid-template-columns:1fr}.grid3,.compare-grid{grid-template-columns:1fr}.commandbar{grid-template-columns:1fr}.command-label{display:none}}
+@media(max-width:560px){.path{display:none}.brand{min-width:0}.system-actions{width:100%;margin-left:0}.mode-switch{flex:1}.mode-switch button{flex:1}.stats,.sim-status,.settings-grid,.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.quick,.scenario-grid,.sim-actions{grid-template-columns:1fr}.topbar{height:auto;align-items:flex-start;flex-direction:column;padding:10px}.top-actions{margin-left:0;width:100%}.top-actions .btn{flex:1}.fake-products{grid-template-columns:1fr 1fr}.fake-products .fake-product:last-child{display:none}}
+</style>
+</head>
+<body data-store-mode="simulation">
+<div class="app">
+<header class="systembar">
+  <div class="brand"><span class="mark">S</span><span>SLATE / SHOPIFY</span></div>
+  <div class="path" id="headerPath">commerce://your-store.myshopify.com/control-center</div>
+  <div class="system-actions">
+    <div class="mode-switch">
+      <button id="modeSim" class="active sim">● SIMULATION</button>
+      <button id="modeLive" class="live">○ LIVE STORE</button>
+    </div>
+    <span class="badge" id="modeBadge">SAFE MODE</span>
+  </div>
+</header>
+
+<div class="workspace">
+<aside class="sidebar">
+  <div class="group-label">Commerce</div>
+  <nav class="nav">
+    <button class="active" data-view="overview"><span>Overview</span></button>
+    <button data-view="simulation"><span>Simulation</span><span class="count">SIM</span></button>
+    <button data-view="products"><span>Products</span><span class="count" id="productCountBadge">37</span></button>
+    <button data-view="orders"><span>Orders</span><span class="count" id="orderCountBadge">9</span></button>
+    <button data-view="inventory"><span>Inventory</span><span class="count" id="inventoryCountBadge">18</span></button>
+    <button data-view="customers"><span>Customers</span></button>
+    <button data-view="website"><span>Website</span></button>
+    <button data-view="marketing"><span>Marketing</span></button>
+    <button data-view="analytics"><span>Analytics</span></button>
+    <button data-view="ai"><span>AI Agent</span></button>
+    <button data-view="activity"><span>Activity</span></button>
+    <button data-view="settings"><span>Settings</span></button>
+  </nav>
+  <div class="sidebar-status">
+    <div><span class="dot" id="sidebarDotApi"></span>Shopify API</div>
+    <div><span class="dot" id="sidebarDotCli"></span>Theme CLI</div>
+    <div><span class="dot warn" id="sidebarDotData"></span>Simulation data</div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="title"><div class="eyebrow" id="pageEyebrow">Store Command</div><h1 id="pageTitle">Overview</h1></div>
+    <div class="top-actions">
+      <button class="btn" id="previewSite">Preview</button>
+      <button class="btn" id="syncStore">Sync Store</button>
+      <button class="btn primary" id="addProduct">+ Product</button>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="view active" id="overview">
+      <div class="stats">
+        <div class="card"><div class="metric-label">Revenue</div><div class="metric-value" id="revVal">$4,280</div><div class="metric-sub" id="revSub">+12.8% this month</div></div>
+        <div class="card"><div class="metric-label">Orders</div><div class="metric-value" id="ordVal">84</div><div class="metric-sub" id="ordSub">9 awaiting action</div></div>
+        <div class="card"><div class="metric-label">Visitors</div><div class="metric-value" id="visVal">2,540</div><div class="metric-sub" id="visSub">+8.4% this period</div></div>
+        <div class="card"><div class="metric-label">Conversion</div><div class="metric-value" id="convVal">3.3%</div><div class="metric-sub" id="convSub">AOV $50.95</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="section-head"><div><h3>Store Performance</h3><p>Current operating health.</p></div><span class="badge" id="sourceBadge">LIVE DATA MOCK</span></div>
+          <div class="progress"><div class="progress-line"><span>Revenue target</span><span id="targetRev">$740 / $1,000</span></div><div class="track"><div class="fill" id="targetRevBar" style="width:74%"></div></div></div>
+          <div class="progress"><div class="progress-line"><span>Orders fulfilled</span><span id="targetOrd">21 / 27</span></div><div class="track"><div class="fill" id="targetOrdBar" style="width:78%"></div></div></div>
+          <div class="progress"><div class="progress-line"><span>Inventory health</span><span id="targetInv">86%</span></div><div class="track"><div class="fill" id="targetInvBar" style="width:86%"></div></div></div>
+        </div>
+        <div class="card">
+          <div class="section-head"><div><h3>Quick Controls</h3><p>Jump into store operations.</p></div></div>
+          <div class="quick">
+            <button class="btn" data-go="simulation">Run Simulation</button>
+            <button class="btn" data-go="products">Edit Products</button>
+            <button class="btn" data-go="website">Website Editor</button>
+            <button class="btn" data-go="ai">Ask Store AI</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="simulation">
+      <div class="sim-banner"><div><strong>Sandbox Active</strong> · Simulated store operations will not affect real Shopify data.</div></div>
+      <div class="sim-grid">
+        <div class="card control-stack">
+          <div class="section-head"><div><h3>Sandbox Config</h3></div></div>
+          <div class="scenario-grid">
+            <button class="btn scenario-btn active" data-scenario="normal">Normal<span>Steady traffic</span></button>
+            <button class="btn scenario-btn" data-scenario="viral">Viral Drop<span>High volume</span></button>
+            <button class="btn scenario-btn" data-scenario="sale">Flash Sale<span>High conversion</span></button>
+            <button class="btn scenario-btn" data-scenario="slow">Quiet Period<span>Low traffic</span></button>
+          </div>
+          <div class="control-row"><label>Visitors / day</label><input id="simVisitorsValue" class="field" type="number" value="2500"></div>
+          <div class="range-wrap"><input id="simVisitors" type="range" min="100" max="25000" step="100" value="2500"><span id="simVisitorsLabel">2,500</span></div>
+          <div class="control-row"><label>Conversion %</label><input id="simConversionValue" class="field" type="number" value="3.3" step=".1"></div>
+          <div class="range-wrap"><input id="simConversion" type="range" min=".1" max="15" step=".1" value="3.3"><span id="simConversionLabel">3.3%</span></div>
+          <div class="control-row"><label>Average order value</label><input id="simAovValue" class="field" type="number" value="51"></div>
+          <div class="control-row"><label>Duration (days)</label><input id="simDuration" class="field" type="number" value="7"></div>
+          <div class="sim-actions">
+            <button class="btn primary" id="simRun">▶ Run</button>
+            <button class="btn" id="simPause">Pause</button>
+            <button class="btn danger" id="simReset">Reset</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-head"><div><h3>Simulation Event Feed</h3><p>Traffic, orders, carts, inventory.</p></div><button class="btn" id="clearSimFeed" style="font-size:9px;padding:3px 6px">Clear</button></div>
+          <div class="event-feed" id="simEventFeed"><div class="sim-event"><time>00:00</time><div>Simulation baseline ready.</div><span class="event-type">SYSTEM</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="products">
+      <div class="toolbar">
+        <div class="toolbar-group"><input id="productSearch" class="search" placeholder="Search product, SKU..."><select id="productFilter" class="field" style="width:auto"><option value="all">All</option><option value="active">Active</option><option value="low">Low stock</option><option value="draft">Draft</option></select></div>
+        <button class="btn primary" id="addProduct2">+ New Product</button>
+      </div>
+      <div class="table-wrap"><table id="productsTable"><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Collection</th><th>Status</th><th>Action</th></tr></thead><tbody>
+        <!-- Filled dynamically -->
+      </tbody></table></div>
+    </div>
+
+    <div class="view" id="orders">
+      <div class="table-wrap"><table id="ordersTable"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Fulfillment</th><th>Action</th></tr></thead><tbody>
+        <!-- Filled dynamically -->
+      </tbody></table></div>
+    </div>
+
+    <div class="view" id="inventory">
+      <div class="stats">
+        <div class="card"><div class="metric-label">Units</div><div class="metric-value" id="invUnits">624</div><div class="metric-sub">Across catalog</div></div>
+        <div class="card"><div class="metric-label">Low Stock</div><div class="metric-value" id="invLowStock">18</div><div class="metric-sub">Needs attention</div></div>
+        <div class="card"><div class="metric-label">Out of Stock</div><div class="metric-value" id="invOutOfStock">7</div><div class="metric-sub">Variants unavailable</div></div>
+        <div class="card"><div class="metric-label">Value</div><div class="metric-value" id="invValue">$12.4K</div><div class="metric-sub">Estimated retail</div></div>
+      </div>
+    </div>
+
+    <div class="view" id="customers">
+      <div class="stats">
+        <div class="card"><div class="metric-label">Customers</div><div class="metric-value" id="custTotal">1,268</div></div>
+        <div class="card"><div class="metric-label">Returning</div><div class="metric-value" id="custReturn">31%</div></div>
+        <div class="card"><div class="metric-label">VIP</div><div class="metric-value" id="custVip">42</div></div>
+        <div class="card"><div class="metric-label">Email Opt-in</div><div class="metric-value" id="custOptIn">68%</div></div>
+      </div>
+    </div>
+
+    <div class="view" id="website">
+      <div class="site-layout">
+        <div class="card">
+          <div class="section-head"><div><h3>Theme Sections</h3><p>Select and preview storefront content.</p></div></div>
+          <div class="section-list">
+            <div class="section-item active">Homepage Hero</div><div class="section-item">Featured Products</div><div class="section-item">Header</div><div class="section-item">Product Page</div><div class="section-item">Collection Page</div><div class="section-item">Cart</div><div class="section-item">Footer</div>
+          </div>
+          <div style="border-top:1px solid var(--line);margin-top:11px;padding-top:11px">
+            <div class="form-group"><label>Hero Heading</label><input id="heroHeadingInput" class="field" value="THE WORLD IS YOURS"></div>
+            <div class="form-group" style="margin-top:7px"><label>Subheading</label><input id="heroSubInput" class="field" value="Fall 2026 Collection"></div>
+            <button class="btn primary" id="applyPreviewText" style="width:100%;margin-top:7px">Apply Preview</button>
+          </div>
+        </div>
+        <div class="preview-shell">
+          <div class="preview-toolbar">
+            <button class="btn device-btn active" data-device="desktop">Desktop</button><button class="btn device-btn" data-device="tablet">Tablet</button><button class="btn device-btn" data-device="mobile">Mobile</button><div class="preview-url" id="previewUrlText">https://your-store.myshopify.com</div>
+          </div>
+          <div class="preview-wrap">
+            <div class="store-preview" id="storePreview">
+              <div class="fake-nav"><span class="fake-logo">SÉRANCIA</span><span>SHOP &nbsp; LOOKBOOK &nbsp; ABOUT &nbsp; CART (0)</span></div>
+              <div class="hero"><div><small>New Collection</small><h2 id="previewHeroHeading">THE WORLD IS YOURS</h2><p id="previewHeroSub">Fall 2026 Collection</p><span class="fake-cta">SHOP COLLECTION</span></div></div>
+              <div class="fake-products">
+                <div class="fake-product"><div class="fake-img"></div><strong>Phantom Hoodie</strong><span>$68</span></div>
+                <div class="fake-product"><div class="fake-img"></div><strong>War Child Tee</strong><span>$38</span></div>
+                <div class="fake-product"><div class="fake-img"></div><strong>Serancia Cap</strong><span>$32</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="marketing">
+      <div class="grid3">
+        <div class="card"><div class="metric-label">Campaigns</div><div class="metric-value">3</div><div class="metric-sub">Active promotions</div></div>
+        <div class="card"><div class="metric-label">Discount Codes</div><div class="metric-value" id="discountCount">12</div><div class="metric-sub">Active promo codes</div></div>
+        <div class="card"><div class="metric-label">Abandoned Recovery</div><div class="metric-value">46%</div><div class="metric-sub">Email recovery rate</div></div>
+      </div>
+    </div>
+
+    <div class="view" id="analytics">
+      <div class="stats">
+        <div class="card"><div class="metric-label">AOV</div><div class="metric-value" id="analAov">$50.95</div></div>
+        <div class="card"><div class="metric-label">Conversion</div><div class="metric-value" id="analConv">3.3%</div></div>
+        <div class="card"><div class="metric-label">Repeat Rate</div><div class="metric-value">31%</div></div>
+        <div class="card"><div class="metric-label">Refund Rate</div><div class="metric-value">1.8%</div></div>
+      </div>
+    </div>
+
+    <div class="view" id="ai">
+      <div class="ai-layout">
+        <div class="card chat">
+          <div class="section-head"><div><h3>Store AI</h3><p>Ask for analysis or proposed actions.</p></div><span class="badge" id="aiBadge">REVIEW MODE</span></div>
+          <div class="messages" id="messages"><div class="message ai" id="aiWelcomeMessage">Simulation Mode is active. I can propose product, inventory, theme, campaign, and analytics changes without touching your live store.</div></div>
+          <div class="ai-input"><input id="aiChatInput" placeholder="Example: simulate lowering the hoodie price to $55"><button class="btn primary" id="aiSend">Send</button></div>
+        </div>
+        <div class="card">
+          <div class="section-head"><div><h3>Proposed Actions</h3><p>Review changes before promotion.</p></div></div>
+          <div class="proposal"><div class="proposal-item"><strong>Homepage Hero</strong>Test shorter copy and more spacing.</div><div class="proposal-item"><strong>Phantom Hoodie</strong>Flag low inventory.</div><div class="proposal-item"><strong>SEO</strong>Generate missing image alt text.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="activity">
+      <div class="card"><div class="section-head"><div><h3>Activity Log</h3><p>Manual, AI, and simulation events.</p></div></div>
+        <div class="activity-list" id="activityList">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="settings">
+      <div class="settings-grid">
+        <div class="card">
+          <div class="section-head"><div><h3>Connections</h3></div></div>
+          <div class="setting-row"><span>Shopify API</span><span class="badge" id="settingApiBadge">Checking</span></div>
+          <div class="setting-row"><span>Theme CLI</span><span class="badge" id="settingCliBadge">Connected mock</span></div>
+          <div class="setting-row"><span>CLI Version</span><span id="settingCliVersion">3.x</span></div>
+          <div class="setting-row"><span>Project Path</span><span>integrations/shopify</span></div>
+        </div>
+        <div class="card">
+          <div class="section-head"><div><h3>AI & Security Permissions</h3></div></div>
+          <div class="setting-row"><span>Safe Mode (Blocks live writes)</span><button class="toggle on" id="safeModeToggle"><span></span></button></div>
+          <div class="setting-row"><span>Product edits</span><button class="toggle on"><span></span></button></div>
+          <div class="setting-row"><span>Inventory edits</span><button class="toggle on"><span></span></button></div>
+          <div class="setting-row"><span>Refunds</span><button class="toggle"><span></span></button></div>
+          <div class="setting-row"><span>Delete products</span><button class="toggle"><span></span></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside class="rightbar">
+  <div class="side-card">
+    <h4>STORE HEALTH</h4>
+    <div class="side-row" id="healthLowStock"><span class="dot warn"></span>4 products low stock</div>
+    <div class="side-row" id="healthMissingImages"><span class="dot warn"></span>6 images missing alt text</div>
+    <div class="side-row" id="healthTheme"><span class="dot"></span>Theme healthy</div>
+    <div class="side-row" id="healthUnfulfilled"><span class="dot warn"></span>2 unfulfilled orders</div>
+  </div>
+  <div class="side-card">
+    <h4>SYSTEM</h4>
+    <div class="mini"><span>Store Mode</span><span id="rightMode">Simulation</span></div>
+    <div class="mini"><span>Shopify CLI</span><span id="rightCliStatus">Checking</span></div>
+    <div class="mini"><span>CLI Version</span><span id="rightCliVersion">3.x</span></div>
+    <div class="mini"><span>Shopify App</span><span id="rightAppLinked">Linked</span></div>
+    <div class="mini"><span>Store</span><span id="rightStore">your-store.myshopify.com</span></div>
+    <div class="mini"><span>Admin API</span><span id="rightAdminApi">Checking</span></div>
+    <div class="mini"><span>Errors</span><span id="rightErrors">0</span></div>
+  </div>
+</aside>
+</div>
+
+<footer class="commandbar">
+  <div class="command-label">AI COMMAND</div>
+  <div class="command-input"><input id="globalCommand" placeholder='Ask Store AI — "Run a viral drop simulation"'><button class="btn primary" id="globalRun">Review</button></div>
+  <div class="command-status"><span><span class="dot"></span>Agent ready</span><span>Approval required</span></div>
+</footer>
+</div>
+
+<div class="modal" id="productModal">
+  <div class="modal-panel">
+    <div class="modal-head"><div><div class="eyebrow">Product Editor</div><h3 id="modalTitle">Edit Product</h3></div><button class="btn" id="closeModal">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Product Name</label><input class="field" id="editName"></div>
+        <div class="form-group"><label>Price</label><input class="field" id="editPrice" type="number" step=".01"></div>
+        <div class="form-group"><label>Inventory</label><input class="field" id="editStock" type="number"></div>
+        <div class="form-group full"><label>Description</label><textarea class="field">Premium product description.</textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" id="cancelModal">Cancel</button><button class="btn primary" id="saveProduct">Save Changes</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+const pages={
+overview:['Store Command','Overview'],simulation:['Safe Sandbox','Simulation'],products:['Catalog Control','Products'],
+orders:['Operations','Orders'],inventory:['Stock System','Inventory'],customers:['CRM','Customers'],
+website:['Theme + Storefront','Website'],marketing:['Growth','Marketing'],analytics:['Store Intelligence','Analytics'],
+ai:['Agent Workspace','AI Agent'],activity:['System History','Activity'],settings:['Configuration','Settings']
+};
+const state={
+ mode:'simulation',
+ live:{revenue:4280,orders:84,visitors:2540,conversion:3.3,aov:50.95,products:[],ordersList:[],customersList:[],activityList:[]},
+ sim:{
+   running:false,paused:false,timer:null,speed:1,scenario:'normal',elapsedHours:0,durationDays:7,
+   visitorsPerDay:2500,conversionRate:3.3,aov:51,visitors:0,orders:0,revenue:0,stockouts:0,abandoned:0,snapshot:null,
+   products:[
+     {name:'Black Phantom Hoodie',price:68,stock:18,initial:18,weight:.44},
+     {name:'War Child Tee',price:38,stock:30,initial:30,weight:.34},
+     {name:'Serancia Cap',price:32,stock:23,initial:23,weight:.22}
+   ],
+   pending:[]
+ }
+};
+const $=id=>document.getElementById(id);
+let toastTimer;
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function money(n){return '$'+Math.round(n).toLocaleString()}
+function pct(n){return Number(n).toFixed(1)+'%'}
+async function fetchJsonOrThrow(url, options){
+  const res = await fetch(url, options);
+  let data = null;
+  try { data = await res.json(); } catch (_error) { data = null; }
+  if(!res.ok){
+    const message = data?.message || data?.error || `${res.status} ${res.statusText}`;
+    throw new Error(message);
+  }
+  return data;
+}
+function markLiveUnavailable(message){
+  $('sourceBadge').textContent = 'LIVE AUTH REQUIRED';
+  $('sourceBadge').className = 'badge red';
+  $('rightAdminApi').textContent = 'UNAUTHORIZED';
+  $('rightAdminApi').className = 'delta-negative';
+  $('sidebarDotApi').className = 'dot red';
+  $('sidebarDotData').className = 'dot red';
+  $('sidebarDotData').nextSibling.textContent = 'Live Shopify unavailable';
+  $('revVal').textContent = '—';
+  $('ordVal').textContent = '—';
+  $('visVal').textContent = '—';
+  $('convVal').textContent = '—';
+  toast(message || 'Live Shopify auth is required.');
+}
+
+function openView(id){
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+ const p=pages[id]||['Store',id];$('pageEyebrow').textContent=p[0];$('pageTitle').textContent=p[1];
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>openView(b.dataset.view)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>openView(b.dataset.go)));
+document.querySelectorAll('.action-toast').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.message)));
+document.querySelectorAll('.toggle').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('on')));
+
+async function syncStoreData() {
+  let cli = null;
+  try {
+    // 1. Get connection and CLI status
+    cli = await fetchJsonOrThrow(`/api/shopify/status?mode=${state.mode}`);
+
+    // Update system panel labels. adminApiConnected is backend-verified by a real shop GraphQL probe.
+    $('rightMode').textContent = state.mode === 'live' ? 'Live' : 'Simulation';
+    $('rightCliStatus').textContent = cli.cliInstalled ? 'CONNECTED' : 'NOT FOUND';
+    $('rightCliStatus').className = cli.cliInstalled ? 'delta-positive' : 'delta-negative';
+    $('rightCliVersion').textContent = cli.cliVersion ? cli.cliVersion.substring(0, 18) + '..' : 'None';
+    $('rightAppLinked').textContent = cli.appLinked ? 'Linked' : 'Not Linked';
+    $('rightStore').textContent = cli.store || 'UNCONFIGURED';
+    $('rightAdminApi').textContent = cli.adminApiConnected ? 'Authorized' : 'CONNECTION REQUIRED';
+    $('rightAdminApi').className = cli.adminApiConnected ? 'delta-positive' : 'delta-negative';
+    $('rightErrors').textContent = cli.errors.length;
+
+    // Update settings view
+    $('settingCliVersion').textContent = cli.cliVersion || 'None';
+    $('settingApiBadge').textContent = cli.adminApiConnected ? 'Authorized' : 'Unauthorized';
+    $('settingCliBadge').textContent = cli.cliInstalled ? 'Connected' : 'Not Found';
+
+    // Update sidebar status dots
+    $('sidebarDotApi').className = cli.adminApiConnected ? 'dot' : 'dot red';
+    $('sidebarDotCli').className = cli.cliInstalled ? 'dot' : 'dot red';
+    $('sidebarDotData').className = state.mode === 'live' && cli.adminApiConnected ? 'dot' : (state.mode === 'live' ? 'dot red' : 'dot warn');
+    $('sidebarDotData').nextSibling.textContent = state.mode === 'live' && cli.adminApiConnected ? 'Live Shopify data' : (state.mode === 'live' ? 'Live auth required' : 'Simulation data');
+
+    // Update website preview url
+    $('previewUrlText').textContent = cli.store ? `https://${cli.store}` : 'https://your-store.myshopify.com';
+
+    if (state.mode === 'live') {
+      if (!cli.adminApiConnected) {
+        markLiveUnavailable(cli.lastError || 'Live Shopify mode needs a valid CLI app session before data can load.');
+        return;
+      }
+      $('sourceBadge').textContent = 'REAL SHOPIFY DATA';
+      $('sourceBadge').className = 'badge red';
+      
+      // 2. Fetch Overview data
+      const overview = await fetchJsonOrThrow('/api/shopify/overview?mode=live');
+      $('revVal').textContent = money(overview.revenue);
+      $('ordVal').textContent = overview.orders;
+      $('visVal').textContent = overview.visitors.toLocaleString();
+      $('convVal').textContent = pct(overview.conversion);
+
+      // Target progress bars
+      $('targetRev').textContent = `${money(overview.revenue)} / $5,000`;
+      $('targetRevBar').style.width = `${Math.min(100, (overview.revenue / 5000) * 100)}%`;
+      $('targetOrd').textContent = `${overview.orders} orders`;
+      $('targetOrdBar').style.width = '100%';
+      $('targetInv').textContent = `${100 - overview.lowStockCount}%`;
+      $('targetInvBar').style.width = `${100 - overview.lowStockCount}%`;
+
+      // Store health panel
+      $('healthLowStock').innerHTML = `<span class="dot warn"></span>${overview.lowStockCount} products low stock`;
+      $('healthMissingImages').innerHTML = `<span class="dot warn"></span>${overview.missingImagesCount} products missing image`;
+      $('healthUnfulfilled').innerHTML = `<span class="dot warn"></span>${overview.unfulfilledOrdersCount} unfulfilled orders`;
+
+      // 3. Fetch Products data
+      const products = await fetchJsonOrThrow('/api/shopify/products?mode=live');
+      state.live.products = products;
+
+      $('productCountBadge').textContent = products.length;
+      const productsTbody = document.querySelector('#productsTable tbody');
+      productsTbody.innerHTML = '';
+
+      products.forEach(p => {
+        const row = document.createElement('tr');
+        row.dataset.name = `${String(p.title || '').toLowerCase()} ${String(p.sku || '').toLowerCase()}`;
+        row.dataset.stock = p.stock;
+        row.dataset.status = String(p.status || '').toLowerCase();
+
+        row.innerHTML = `
+          <td>
+            <span class="product-name">${p.title}</span>
+            <span class="sub">${p.sku}</span>
+          </td>
+          <td>$${p.price}</td>
+          <td>${p.stock}</td>
+          <td>${p.collection}</td>
+          <td><span class="badge ${p.status === 'ACTIVE' ? '' : 'warn'}">${p.status}</span></td>
+          <td><button class="btn edit-product" data-product="${p.title}" data-price="${p.price}" data-stock="${p.stock}">Edit</button></td>
+        `;
+        productsTbody.appendChild(row);
+      });
+
+      // Re-attach edit event listeners to newly created buttons
+      productsTbody.querySelectorAll('.edit-product').forEach(b => {
+        b.addEventListener('click', () => openProduct(b.dataset.product, b.dataset.price, b.dataset.stock));
+      });
+
+      // 4. Fetch Orders data
+      const orders = await fetchJsonOrThrow('/api/shopify/orders?mode=live');
+      $('orderCountBadge').textContent = orders.length;
+
+      const ordersTbody = document.querySelector('#ordersTable tbody');
+      ordersTbody.innerHTML = '';
+      orders.forEach(o => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${o.name}</td>
+          <td>${o.customerName}</td>
+          <td>$${o.total}</td>
+          <td><span class="badge">${o.paymentStatus}</span></td>
+          <td><span class="badge ${String(o.fulfillmentStatus || '').toLowerCase() === 'fulfilled' ? '' : 'warn'}">${o.fulfillmentStatus}</span></td>
+          <td><button class="btn action-toast" data-message="Fulfillment of ${o.name} initiated.">Fulfill</button></td>
+        `;
+        ordersTbody.appendChild(row);
+      });
+      ordersTbody.querySelectorAll('.action-toast').forEach(b => {
+        b.addEventListener('click', () => toast(b.dataset.message));
+      });
+
+      // 5. Fetch Customers data
+      const customers = await fetchJsonOrThrow('/api/shopify/customers?mode=live');
+      $('custTotal').textContent = customers.length.toLocaleString();
+
+      // Return VIP count
+      const vipCount = customers.filter(c => c.totalSpent > 100).length;
+      $('custVip').textContent = vipCount;
+
+      // 6. Fetch Activity logs
+      const logs = await fetchJsonOrThrow('/api/shopify/activity');
+      const list = $('activityList');
+      list.innerHTML = '';
+      logs.forEach(log => {
+        const item = document.createElement('div');
+        item.className = 'activity';
+        item.innerHTML = `
+          <time>${new Date(log.timestamp).toLocaleTimeString()}</time>
+          <div><strong>${log.message}</strong></div>
+          <span class="badge">${log.type}</span>
+        `;
+        list.appendChild(item);
+      });
+    } else {
+      // Simulation UI Mode defaults
+      $('sourceBadge').textContent = 'SANDBOX MOCK DATA';
+      $('sourceBadge').className = 'badge';
+      $('revVal').textContent = '$4,280';
+      $('ordVal').textContent = '84';
+      $('visVal').textContent = '2,540';
+      $('convVal').textContent = '3.3%';
+    }
+  } catch (err) {
+    console.error('Error syncing Shopify control center data:', err);
+    if(state.mode === 'live'){
+      markLiveUnavailable(err.message || 'Live Shopify sync failed.');
+    }
+  }
+}
+
+function setMode(mode){
+ state.mode=mode;document.body.dataset.storeMode=mode;
+ $('modeSim').classList.toggle('active',mode==='simulation');$('modeLive').classList.toggle('active',mode==='live');
+ $('modeSim').textContent=mode==='simulation'?'● SIMULATION':'○ SIMULATION';
+ $('modeLive').textContent=mode==='live'?'● LIVE STORE':'○ LIVE STORE';
+ $('modeBadge').textContent=mode==='simulation'?'SAFE MODE':'LIVE MODE';
+ $('modeBadge').className=mode==='simulation'?'badge':'badge red';
+ $('rightMode').textContent=mode==='simulation'?'Simulation':'Live';
+ if(mode==='live'&&state.sim.running){pauseSimulation(true)}
+ syncStoreData();
+ toast(mode==='simulation' ? 'Simulation Sandbox active. Live writes are blocked.' : 'Live Store mode selected.');
+}
+
+$('modeSim').addEventListener('click',()=>setMode('simulation'));
+$('modeLive').addEventListener('click',()=>setMode('live'));
+
+// Wire the Sync Store Button
+$('syncStore').addEventListener('click', async () => {
+  toast('CHECKING CLI...');
+  await new Promise(r => setTimeout(r, 600));
+  toast('CHECKING APP...');
+  await new Promise(r => setTimeout(r, 600));
+  toast('CHECKING STORE...');
+  await new Promise(r => setTimeout(r, 600));
+  toast('TESTING ADMIN API...');
+  await new Promise(r => setTimeout(r, 600));
+  toast('SYNCING PRODUCTS...');
+  
+  try {
+    const res = await fetch('/api/shopify/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: state.mode })
+    });
+    const data = await res.json();
+    if (data.success) {
+      toast('SYNC COMPLETE');
+      syncStoreData();
+    } else {
+      toast('Sync failed: ' + (data.error || 'Connection required.'));
+    }
+  } catch (err) {
+    toast('Sync failed: Network connection error.');
+  }
+});
+
+$('previewSite').addEventListener('click',()=>openView('website'));
+
+/* product editor */
+const modal=$('productModal');
+function openProduct(name='New Product',price='',stock=''){
+ $('modalTitle').textContent=name==='New Product'?'Create Product':'Edit '+name;
+ $('editName').value=name==='New Product'?'':name;$('editPrice').value=price;$('editStock').value=stock;modal.classList.add('open');
+}
+function closeProduct(){modal.classList.remove('open')}
+$('addProduct').addEventListener('click',()=>openProduct());$('addProduct2').addEventListener('click',()=>openProduct());
+document.querySelectorAll('.edit-product').forEach(b=>b.addEventListener('click',()=>openProduct(b.dataset.product,b.dataset.price,b.dataset.stock)));
+$('closeModal').addEventListener('click',closeProduct);$('cancelModal').addEventListener('click',closeProduct);modal.addEventListener('click',e=>{if(e.target===modal)closeProduct()});
+
+$('saveProduct').addEventListener('click', async ()=>{
+ const name=$('editName').value||'Unnamed Product',price=Number($('editPrice').value||0),stock=Number($('editStock').value||0);
+ closeProduct();
+ if(state.mode==='simulation'){
+   const p=state.sim.products.find(x=>x.name===name);
+   if(p){
+     if(p.price!==price){state.sim.pending.push({name,type:'price',from:'$'+p.price,to:'$'+price});p.price=price}
+     if(p.stock!==stock){state.sim.pending.push({name,type:'inventory',from:p.stock,to:stock});p.stock=stock}
+     renderReview();
+   }
+   toast('Saved to Simulation Mode only.');
+ }else {
+   // Live Store product save! Respect Safe Mode
+   const safeMode = $('safeModeToggle').classList.contains('on');
+   if(safeMode) {
+     toast('Mutation blocked: Safe Mode is active.');
+     return;
+   }
+
+   // Trigger live store creation
+   try {
+    const res = await fetch('/api/shopify/products?mode=live', {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({
+         mode: 'live',
+         title: name,
+         product: { title: name, price, stock, status: 'DRAFT' },
+         safeMode: false
+       })
+     });
+     const data = await res.json();
+     if(data.success) {
+       toast(`Staged product '${name}' successfully!`);
+       syncStoreData();
+     } else {
+       toast(`Error: ${data.error || 'Live write failed.'}`);
+     }
+   } catch (err) {
+     toast('Connection failed. Shopify Admin API offline.');
+   }
+ }
+});
+
+/* product filtering */
+function filterProducts(){
+ const q=$('productSearch').value.toLowerCase().trim(),f=$('productFilter').value;
+ document.querySelectorAll('#productsTable tbody tr').forEach(r=>{
+   const low=Number(r.dataset.stock)<8,okText=r.dataset.name.includes(q),okFilter=f==='all'||r.dataset.status===f||(f==='low'&&low);
+   r.style.display=okText&&okFilter?'':'none';
+ });
+}
+$('productSearch').addEventListener('input',filterProducts);$('productFilter').addEventListener('change',filterProducts);
+
+/* website preview */
+document.querySelectorAll('.device-btn').forEach(b=>b.addEventListener('click',()=> {
+ document.querySelectorAll('.device-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ $('storePreview').classList.remove('tablet','mobile');if(b.dataset.device!=='desktop')$('storePreview').classList.add(b.dataset.device);
+}));
+document.querySelectorAll('.section-item').forEach(i=>i.addEventListener('click',()=>{document.querySelectorAll('.section-item').forEach(x=>x.classList.remove('active'));i.classList.add('active')}));
+$('applyPreviewText').addEventListener('click',()=>{
+ $('previewHeroHeading').textContent=$('heroHeadingInput').value||'UNTITLED';$('previewHeroSub').textContent=$('heroSubInput').value||'';
+ if(state.mode==='simulation'){state.sim.pending.push({name:'Homepage Hero',type:'theme',from:'Current hero copy',to:$('heroHeadingInput').value||'UNTITLED'});renderReview();toast('Simulation preview updated. Live theme unchanged.')}
+ else toast('Live theme publish is not connected in this demo.');
+});
+
+/* AI */
+function addChat(text,who){
+ const d=document.createElement('div');d.className='message '+who;d.textContent=text;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight;
+}
+function runAI(text){
+ if(!text.trim())return;addChat(text,'user');
+ addChat(state.mode==='simulation'?'Simulation Mode: I would test this request inside the sandbox, measure the result, and stage any useful changes for Live Review.':'Live Mode: I would prepare a reviewed Shopify action plan. Real writes are disabled in this standalone HTML.','ai');
+}
+$('aiSend').addEventListener('click',()=>{runAI($('aiChatInput').value);$('aiChatInput').value=''});
+$('aiChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('aiSend').click()});
+$('globalRun').addEventListener('click',()=>{if(!$('globalCommand').value.trim())return;openView('ai');runAI($('globalCommand').value);$('globalCommand').value=''});
+$('globalCommand').addEventListener('keydown',e=>{if(e.key==='Enter')$('globalRun').click()});
+
+/* simulation engine */
+const sim=state.sim;
+const presets={
+ normal:{visitors:2500,conversion:3.3,aov:51},viral:{visitors:16000,conversion:5.9,aov:58},
+ sale:{visitors:6200,conversion:6.8,aov:43},slow:{visitors:1100,conversion:2.2,aov:47},
+ holiday:{visitors:9000,conversion:5.2,aov:66},custom:null
+};
+function simClock(){
+ const mins=Math.floor((sim.elapsedHours%24)*60);return String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0')
+}
+function event(message,type='EVENT'){
+ const r=document.createElement('div');r.className='sim-event';
+ const t=document.createElement('time');t.textContent=simClock();
+ const m=document.createElement('div');m.textContent=message;
+ const k=document.createElement('span');k.className='event-type';k.textContent=type;
+ r.append(t,m,k);$('simEventFeed').prepend(r);while($('simEventFeed').children.length>80)$('simEventFeed').lastChild.remove();
+}
+function chooseProduct(){
+ const arr=sim.products.filter(p=>p.stock>0);if(!arr.length)return null;
+ let total=arr.reduce((a,p)=>a+p.weight,0),r=Math.random()*total;
+ for(const p of arr){r-=p.weight;if(r<=0)return p}return arr[arr.length-1];
+}
+function diff(id,val,suffix){
+ const e=$(id);if(!e)return;const sign=val>0?'+':'';e.className=val>0?'delta-positive':val<0?'delta-negative':'';e.textContent=sign+val.toFixed(1)+suffix;
+}
+function setText(id,val){const e=$(id);if(e)e.textContent=val}
+function updateSimUI(){
+ const day=Math.min(sim.durationDays,Math.floor(sim.elapsedHours/24)+(sim.elapsedHours>0?1:0)),conv=sim.visitors?sim.orders/sim.visitors*100:0,aov=sim.orders?sim.revenue/sim.orders:0;
+ setText('simDayMetric',day+' / '+sim.durationDays);setText('simClockMetric',simClock());setText('simVisitorsMetric',sim.visitors.toLocaleString());setText('simOrdersMetric',sim.orders.toLocaleString());
+ setText('simConversionMetric',pct(conv));setText('simRevenueMetric',money(sim.revenue));setText('simAovMetric',money(aov)+' AOV');setText('simStockoutMetric',sim.stockouts);
+ setText('cmpSimRevenue',money(sim.revenue));setText('cmpSimOrders',sim.orders.toLocaleString());setText('cmpSimConversion',pct(conv));setText('cmpSimAov',money(aov));
+ diff('cmpDiffRevenue',(sim.revenue-state.live.revenue)/state.live.revenue*100,'%');diff('cmpDiffOrders',(sim.orders-state.live.orders)/state.live.orders*100,'%');diff('cmpDiffConversion',conv-state.live.conversion,' pts');diff('cmpDiffAov',aov-state.live.aov,'');
+ setText('rightSimStatus',sim.running&&!sim.paused?'Running':sim.paused?'Paused':'Ready');setText('simRunState',sim.running&&!sim.paused?'RUNNING '+sim.speed+'x':sim.paused?'PAUSED':'READY');
+}
+function tick(){
+ if(!sim.running||sim.paused)return;
+ const step=Math.max(.25,sim.speed/10);sim.elapsedHours+=step;
+ const expected=sim.visitorsPerDay*(step/24),vis=Math.max(0,Math.round(expected*(.78+Math.random()*.44)));sim.visitors+=vis;
+ const expOrders=vis*(sim.conversionRate/100);let ord=Math.floor(expOrders);if(Math.random()<expOrders-ord)ord++;
+ for(let i=0;i<ord;i++){
+   const p=chooseProduct();if(!p)break;const before=p.stock,units=Math.min(Math.random()<.08?2:1,p.stock);p.stock-=units;
+   const value=Math.max(8,sim.aov*(.72+Math.random()*.56));sim.orders++;sim.revenue+=value;if(Math.random()<.26)sim.abandoned++;
+   if(Math.random()<.18||p.stock<=3)event(p.name+' sold · inventory '+before+' → '+p.stock,'ORDER');
+   if(p.stock===0&&before>0){sim.stockouts++;event(p.name+' SOLD OUT','STOCK')}
+ }
+ if(Math.random()<.16)event(vis.toLocaleString()+' visitors entered this interval','TRAFFIC');
+ if(Math.random()<.08&&sim.abandoned>0)event('Cart abandoned · recovery opportunity','CART');
+ if(sim.elapsedHours>=sim.durationDays*24){sim.elapsedHours=sim.durationDays*24;finishSimulation()}
+ updateSimUI();
+}
+function startSimulation(){
+ if(state.mode!=='simulation'){toast('Switch to Simulation Mode first.');return}
+ sim.durationDays=Math.max(1,Number($('simDuration').value)||7);sim.visitorsPerDay=Math.max(0,Number($('simVisitorsValue').value)||2500);sim.conversionRate=Math.max(0,Number($('simConversionValue').value)||3.3);sim.aov=Math.max(1,Number($('simAovValue').value)||51);
+ sim.running=true;sim.paused=false;if(sim.timer)clearInterval(sim.timer);sim.timer=setInterval(tick,400);event('Simulation started · '+sim.scenario+' · '+sim.speed+'x','SYSTEM');updateSimUI();
+}
+function pauseSimulation(force=false){
+ if(!sim.running)return;if(force)sim.paused=true;else sim.paused=!sim.paused;event(sim.paused?'Simulation paused':'Simulation resumed','SYSTEM');updateSimUI();
+}
+function finishSimulation(){sim.running=false;sim.paused=false;if(sim.timer){clearInterval(sim.timer);sim.timer=null}event('Simulation completed','SYSTEM');updateSimUI();toast('Simulation completed.')}
+function resetSimulation(){
+ if(sim.timer){clearInterval(sim.timer);sim.timer=null}sim.running=false;sim.paused=false;sim.elapsedHours=0;sim.visitors=0;sim.orders=0;sim.revenue=0;sim.stockouts=0;sim.abandoned=0;sim.pending=[];sim.products.forEach(p=>p.stock=p.initial);
+ $('simEventFeed').innerHTML='<div class="sim-event"><time>00:00</time><div>Simulation reset to baseline.</div><span class="event-type">SYSTEM</span></div>';renderReview();updateSimUI();toast('Simulation reset.');
+}
+function applyPreset(name){
+ sim.scenario=name;document.querySelectorAll('.scenario-btn').forEach(b=>b.classList.toggle('active',b.dataset.scenario===name));
+ const p=presets[name];if(p){sim.visitorsPerDay=p.visitors;sim.conversionRate=p.conversion;sim.aov=p.aov;syncControls()}event('Scenario selected: '+name,'SCENARIO');
+}
+function syncControls(){
+ $('simVisitors').value=sim.visitorsPerDay;$('simVisitorsValue').value=sim.visitorsPerDay;$('simVisitorsLabel').textContent=sim.visitorsPerDay.toLocaleString();
+ $('simConversion').value=sim.conversionRate;$('simConversionValue').value=sim.conversionRate;$('simConversionLabel').textContent=pct(sim.conversionRate);
+ $('simAovValue').value=sim.aov;$('simDuration').value=sim.durationDays;
+}
+function renderReview(){
+ const list=$('liveReviewList');if(!list)return;list.innerHTML='';
+ if(!sim.pending.length){list.innerHTML='<div class="review-item">No simulated store changes are pending.</div>';return}
+ sim.pending.slice(-8).forEach(c=>{const d=document.createElement('div');d.className='review-item';d.textContent=c.name+' · '+c.from+' → '+c.to;list.appendChild(d)});
+}
+$('simRun').addEventListener('click',startSimulation);$('simPause').addEventListener('click',()=>pauseSimulation(false));$('simReset').addEventListener('click',resetSimulation);$('clearSimFeed').addEventListener('click',()=>$('simEventFeed').innerHTML='');
+document.querySelectorAll('.scenario-btn').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.scenario)));
+document.querySelectorAll('.speed-btn').forEach(b=>b.addEventListener('click',()=>{sim.speed=Number(b.dataset.speed);document.querySelectorAll('.speed-btn').forEach(x=>x.classList.toggle('active',x===b));event('Speed set to '+sim.speed+'x','SYSTEM');updateSimUI()}));
+$('simVisitors').addEventListener('input',e=>{sim.visitorsPerDay=Number(e.target.value);$('simVisitorsValue').value=sim.visitorsPerDay;$('simVisitorsLabel').textContent=sim.visitorsPerDay.toLocaleString();applyPreset('custom')});
+$('simVisitorsValue').addEventListener('input',e=>{sim.visitorsPerDay=Math.max(0,Number(e.target.value)||0);$('simVisitors').value=Math.min(25000,sim.visitorsPerDay);$('simVisitorsLabel').textContent=sim.visitorsPerDay.toLocaleString();applyPreset('custom')});
+$('simConversion').addEventListener('input',e=>{sim.conversionRate=Number(e.target.value);$('simConversionValue').value=sim.conversionRate;$('simConversionLabel').textContent=pct(sim.conversionRate);applyPreset('custom')});
+$('simConversionValue').addEventListener('input',e=>{sim.conversionRate=Math.max(0,Number(e.target.value)||0);$('simConversion').value=Math.min(15,sim.conversionRate);$('simConversionLabel').textContent=pct(sim.conversionRate);applyPreset('custom')});
+$('simAovValue').addEventListener('input',e=>{sim.aov=Math.max(1,Number(e.target.value)||1);applyPreset('custom')});$('simDuration').addEventListener('input',e=>{sim.durationDays=Math.max(1,Number(e.target.value)||1);updateSimUI()});
+$('snapshotSimulation')?.addEventListener('click',()=>{sim.snapshot=JSON.parse(JSON.stringify({visitors:sim.visitors,orders:sim.orders,revenue:sim.revenue,products:sim.products}));event('Snapshot saved','SYSTEM');toast('Snapshot saved in memory.')});
+$('compareSnapshot')?.addEventListener('click',()=>{if(!sim.snapshot){toast('Save a snapshot first.');return}toast('Since snapshot: '+money(sim.revenue-sim.snapshot.revenue)+' revenue, '+(sim.orders-sim.snapshot.orders)+' orders.')});
+$('prepareLive')?.addEventListener('click',()=>{
+ if(!sim.pending.length){toast('No simulated changes to prepare.');return}
+ const a=document.createElement('div');a.className='activity';a.innerHTML='<time>NOW</time><div><strong>Simulation → Live review prepared</strong><span class="sub">'+sim.pending.length+' staged changes</span></div><span class="badge warn">Review</span>';$('activityList').prepend(a);openView('activity');toast('Changes prepared for review. Nothing was published.');
+});
+
+// Run Initial setup and check status
+setMode('simulation');syncControls();updateSimUI();renderReview();
+})();
+</script>
+</body>
+</html>

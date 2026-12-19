@@ -199,6 +199,21 @@
       "composition": "isolated-iframe",
       "framePath": "/frames/universal-preview/index.html",
       "uiValidation": "pass"
+    },
+    {
+      "id": "shopify-control",
+      "name": "Shopify Control",
+      "directory": "apps/shopify-control",
+      "sourceStatus": "copied-single-file-html",
+      "integrationStatus": "ui-frame-composed",
+      "enabled": true,
+      "adapterStatus": "not-implemented",
+      "bridgeStatus": "not-implemented",
+      "notes": "Hosts inside the existing Career Engine 'Shopify' tab (no new tab button). Single-file simulation/safe-mode app; /api/shopify/* calls are blocked by local-only.js. Adapter and bridge remain not implemented; backend connections are disabled.",
+      "composition": "isolated-iframe",
+      "framePath": "/frames/shopify-control/index.html",
+      "hostedIn": "career-engine-native-tab:Shopify",
+      "uiValidation": "pass"
     }
   ],
   "integrationScope": "ui-only-local-composition"

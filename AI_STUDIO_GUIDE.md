@@ -18,8 +18,9 @@ E:\slate-workspace-pro\
 │   │   ├── server.ts             # Express server (serves UI + optional API stubs)
 │   │   └── public/
 │   │       ├── apps/career-engine/   # The verified V2.3 compiled runtime (served at /apps/career-engine/)
-│   │       └── frames/<app>/         # One directory per additional app tab (served at /frames/<app>/)
-│   ├── <12 other apps>/          # Editable source for each framed application
+│   │       └── frames/<app>/         # One directory per framed application (served at /frames/<app>/)
+│   ├── <13 other apps>/          # Editable source for each framed application
+│   └── shopify-control/          # Single-file Shopify Control app (see §3a)
 ├── shared/
 │   ├── contracts/application-tabs.json   # Machine-readable tab registry (schema 1.1)
 │   ├── adapters/  bridges/  tab-host/    # Reserved integration points (not implemented)
@@ -90,6 +91,41 @@ To add, remove, rename, or reorder a tab, edit this array. The machine-readable
 mirror lives in `shared/contracts/application-tabs.json` (schema 1.1) — keep
 the two in sync.
 
+### 3a. Hosted CE tabs (Shopify Control)
+
+The Career Engine shell already contains a native **"Shopify"** tab whose
+workspace was an empty placeholder (`section.ce-empty-workspace`). Rather than
+adding a duplicate tab, `workspace-pro-tabs.js` hosts the Shopify Control app
+inside that existing tab via the `hostedCeTabs` array:
+
+```js
+const hostedCeTabs = [
+  { id: 'shopify-control', label: 'Shopify Control', ceTabLabel: 'Shopify', src: '/frames/shopify-control/index.html' },
+];
+```
+
+When the native `Shopify` `.ce-tab-item` is clicked, the shell activates its own
+tab as usual and the overlay host covers the empty workspace with the app
+iframe. Clicking any other tab hides the overlay; the iframe stays mounted so
+simulation state is preserved. To host another app inside an existing CE tab,
+add an entry with the exact `ceTabLabel` shown on that tab's button.
+
+**Shopify Control app** (`apps/shopify-control/index.html` →
+`public/frames/shopify-control/index.html`): a single self-contained HTML file
+copied from `E:\slate\slate\apps\shopify-control\index.html`. It defaults to
+SIMULATION mode with SAFE MODE enabled; all `/api/shopify/*` calls are blocked
+by `local-only.js` (they resolve to a 503 JSON error, which the app handles by
+marking live data unavailable). All 12 internal sections (Overview, Simulation,
+Products, Orders, Inventory, Customers, Website, Marketing, Analytics, AI
+Agent, Activity, Settings), the store-health panel, system status, quick
+controls, simulation controls and AI command bar are preserved.
+
+Integration note: the upstream file referenced several DOM ids
+(`simDayMetric`, `cmpSim*`, `liveReviewList`, etc.) that do not exist in its
+own markup — a pre-existing bug that threw `TypeError` on every simulation
+tick. The workspace copy adds null guards (`setText`, guarded `diff` and
+`renderReview`) so the simulation engine runs; no visual redesign was made.
+
 **Center workspace implementation**
 
 `workspace-pro-tabs.js` locates the shell's center pane with
@@ -139,7 +175,7 @@ six-module app), `data-steward.js` (`src/steward/`), `career-plan.js`
 (`src/career-plan/`), `interview-workspace.js` (`src/interview/`). Their
 compiled output lives under `public/apps/career-engine/`.
 
-### The 13 framed applications
+### The framed applications (13 tab apps + Shopify Control)
 
 Two tiers:
 
@@ -149,6 +185,7 @@ Two tiers:
 |---|---|
 | ArduPlan | `apps/arduplan/arduplan.html` (frame serves this file directly) |
 | Slate Asset & Project Library | `apps/slate-asset-project-library/` — `index.html`, `src/*.js`, `styles/*.css` are served raw |
+| Shopify Control | `apps/shopify-control/index.html` — single self-contained file; the frame copy at `public/frames/shopify-control/index.html` differs only by the injected `/frames/local-only.js` tag. After editing the source, re-copy it and re-add that tag (see §3a). |
 
 **Tier B — editable source, compiled frame (edits need a rebuild, §6):**
 
