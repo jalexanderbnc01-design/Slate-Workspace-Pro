@@ -349,6 +349,10 @@
     dsHost: null,
     dsSubviewBar: null,
     dsWasActive: null,
+    joSubview: 'business-opportunities',
+    joHost: null,
+    joSubviewBar: null,
+    joWasActive: null,
     activityLog: [],
     healthPromise: null,
   };
@@ -889,7 +893,9 @@
                   ? `Opportunity Analysis · ${state.oaSubview === 'employment-matrix' ? 'Employment Match Matrix' : 'Business Opportunity Analysis'}`
                   : (app.id === 'resume'
                       ? `Document Studio · ${state.dsSubview === 'career-documents' ? 'Original Career Documents' : (state.dsSubview === 'opportunity-packets' ? 'Opportunity Packets' : 'Document Studio')}`
-                      : app.label))));
+                      : (app.id === 'jobs'
+                          ? `Contracts & Opportunities · ${state.joSubview === 'employment-opportunities' ? 'Employment Opportunities' : 'Business Opportunities'}`
+                          : app.label)))));
     const healthLabel = state.healthStatus ? `${state.healthStatus.ok}|${state.healthStatus.label}` : '';
     const footerKey = `${dept.id}|${activeAppLabel}|${healthLabel}`;
     if (statusEl.dataset.wpRenderKey === footerKey && statusEl.children.length > 0) {
@@ -1091,6 +1097,8 @@
         child.id === 'workspace-pro-opportunity-subview-bar' ||
         child.id === 'workspace-pro-packet-host' ||
         child.id === 'workspace-pro-packet-subview-bar' ||
+        child.id === 'workspace-pro-opportunities-host' ||
+        child.id === 'workspace-pro-opportunities-subview-bar' ||
         child.id === 'workspace-pro-application-host' ||
         child.id === 'workspace-pro-notion-return-bar'
       ) {
@@ -1249,6 +1257,8 @@
         child.id === 'workspace-pro-opportunity-subview-bar' ||
         child.id === 'workspace-pro-packet-host' ||
         child.id === 'workspace-pro-packet-subview-bar' ||
+        child.id === 'workspace-pro-opportunities-host' ||
+        child.id === 'workspace-pro-opportunities-subview-bar' ||
         child.id === 'workspace-pro-application-host' ||
         child.id === 'workspace-pro-notion-return-bar'
       ) {
@@ -1605,6 +1615,168 @@
       recordActivity('subview', `Opened ${label}`, 'resume');
     }
     syncDocumentStudioSubview(true);
+    applyPanelLayout({ notifyResize: true });
+    renderFooterStatus();
+  };
+
+  // ── Contracts & Opportunities subviews (Phase UI-11) ─────────────────────
+  // business-opportunities → local opportunity management workspace
+  // employment-opportunities → preserved native Columbus Jobs app
+  const ensureOpportunitiesHost = () => {
+    const { center } = findShell();
+    if (!center) return null;
+    if (state.joHost && state.joHost.isConnected && state.joHost.parentNode === center) {
+      return state.joHost;
+    }
+    const existing = document.getElementById('workspace-pro-opportunities-host');
+    if (existing) {
+      state.joHost = existing;
+      return existing;
+    }
+    const host = document.createElement('div');
+    host.id = 'workspace-pro-opportunities-host';
+    host.setAttribute('role', 'region');
+    host.setAttribute('aria-label', 'Slate Workspace Pro Business Opportunities');
+    host.hidden = true;
+    const subBar = state.joSubviewBar && state.joSubviewBar.parentNode === center
+      ? state.joSubviewBar
+      : document.getElementById('workspace-pro-opportunities-subview-bar');
+    if (subBar && subBar.parentNode === center) {
+      subBar.insertAdjacentElement('afterend', host);
+    } else {
+      center.insertBefore(host, center.firstChild);
+    }
+    state.joHost = host;
+    return host;
+  };
+
+  const ensureOpportunitiesSubviewBar = () => {
+    const { center } = findShell();
+    if (!center) return null;
+    if (state.joSubviewBar && state.joSubviewBar.isConnected && state.joSubviewBar.parentNode === center) {
+      return state.joSubviewBar;
+    }
+    const existing = document.getElementById('workspace-pro-opportunities-subview-bar');
+    if (existing) {
+      state.joSubviewBar = existing;
+      return existing;
+    }
+    const bar = document.createElement('div');
+    bar.id = 'workspace-pro-opportunities-subview-bar';
+    bar.hidden = true;
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Contracts and Opportunities workspace views');
+
+    const left = document.createElement('div');
+    left.className = 'swp-pm-subbar-left';
+    const title = document.createElement('h1');
+    title.className = 'swp-pm-subbar-title';
+    title.textContent = 'Contracts & Opportunities';
+
+    const seg = document.createElement('div');
+    seg.className = 'swp-pm-segmented';
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', 'Contracts and Opportunities subview mode');
+
+    const mkBtn = (subview, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swp-pm-seg-btn';
+      b.dataset.swpJoSubview = subview;
+      b.textContent = label;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => setOpportunitiesSubview(subview));
+      return b;
+    };
+
+    seg.appendChild(mkBtn('business-opportunities', 'Business Opportunities'));
+    seg.appendChild(mkBtn('employment-opportunities', 'Employment Opportunities'));
+    left.appendChild(title);
+    left.appendChild(seg);
+
+    const meta = document.createElement('span');
+    meta.className = 'swp-pm-subbar-meta';
+    meta.dataset.swpJoSubbarMeta = 'true';
+    meta.textContent = 'Local opportunity manager · Columbus Jobs preserved';
+
+    bar.appendChild(left);
+    bar.appendChild(meta);
+    center.insertBefore(bar, center.firstChild);
+    state.joSubviewBar = bar;
+    return bar;
+  };
+
+  const syncOpportunitiesSubview = (forceRender = false) => {
+    const { center } = findShell();
+    if (!center) return;
+    const isJobsTab = state.activeAppId === 'jobs' && !state.activeFrameId && !state.viewingNotionFromNotes;
+    const showBusiness = isJobsTab && state.joSubview === 'business-opportunities';
+    const showNative = isJobsTab && state.joSubview === 'employment-opportunities';
+    const showHost = showBusiness;
+
+    const subBar = ensureOpportunitiesSubviewBar();
+    const joHost = ensureOpportunitiesHost();
+    if (subBar) {
+      subBar.hidden = !isJobsTab;
+      if (isJobsTab) {
+        ['business-opportunities', 'employment-opportunities'].forEach((sv) => {
+          const b = subBar.querySelector(`[data-swp-jo-subview="${sv}"]`);
+          if (b) b.setAttribute('aria-pressed', String(state.joSubview === sv));
+        });
+        const meta = subBar.querySelector('[data-swp-jo-subbar-meta="true"]');
+        if (meta) {
+          meta.textContent = showNative
+            ? 'Employment Opportunities · Original Columbus Jobs interface preserved'
+            : 'Business Opportunities · Local opportunity management';
+        }
+      }
+    }
+    if (joHost) joHost.hidden = !showHost;
+
+    Array.from(center.children).forEach((child) => {
+      if (
+        child === subBar ||
+        child === joHost ||
+        child.id === 'workspace-pro-profiles-host' ||
+        child.id === 'workspace-pro-profile-subview-bar' ||
+        child.id === 'workspace-pro-overview-host' ||
+        child.id === 'workspace-pro-career-overview-bar' ||
+        child.id === 'workspace-pro-opportunity-host' ||
+        child.id === 'workspace-pro-opportunity-subview-bar' ||
+        child.id === 'workspace-pro-packet-host' ||
+        child.id === 'workspace-pro-packet-subview-bar' ||
+        child.id === 'workspace-pro-opportunities-host' ||
+        child.id === 'workspace-pro-opportunities-subview-bar' ||
+        child.id === 'workspace-pro-application-host' ||
+        child.id === 'workspace-pro-notion-return-bar'
+      ) {
+        return;
+      }
+      if (child.classList.contains('wp-jo-native-hidden') !== showHost) {
+        child.classList.toggle('wp-jo-native-hidden', showHost);
+      }
+    });
+
+    const opp = window.__SWP_OPPORTUNITIES__;
+    if (opp && showBusiness && (forceRender || state.joWasActive !== 'business-opportunities' || (joHost && joHost.children.length === 0)) && typeof opp.renderWorkspace === 'function') {
+      opp.renderWorkspace();
+    }
+    state.joWasActive = showBusiness ? 'business-opportunities' : (showNative ? 'employment-opportunities' : 'other');
+  };
+
+  const setOpportunitiesSubview = (subview) => {
+    const next = subview === 'employment-opportunities' ? 'employment-opportunities' : 'business-opportunities';
+    if (state.activeAppId !== 'jobs') {
+      state.joSubview = next;
+      activateApp('jobs', { scrollIntoView: true });
+      return;
+    }
+    const changed = state.joSubview !== next;
+    state.joSubview = next;
+    if (changed) {
+      recordActivity('subview', next === 'employment-opportunities' ? 'Opened Employment Opportunities' : 'Opened Business Opportunities', 'jobs');
+    }
+    syncOpportunitiesSubview(true);
     applyPanelLayout({ notifyResize: true });
     renderFooterStatus();
   };
@@ -2057,6 +2229,7 @@
     syncProfileSubview(app.id === 'profile');
     syncOpportunitySubview(app.id === 'matchScore');
     syncDocumentStudioSubview(app.id === 'resume');
+    syncOpportunitiesSubview(app.id === 'jobs');
     applyPanelLayout({ notifyResize: true });
     renderFooterStatus();
     syncTitlesInRoot(findShell().center);
@@ -2338,6 +2511,7 @@
     syncProfileSubview(app.id === 'profile');
     syncOpportunitySubview(app.id === 'matchScore');
     syncDocumentStudioSubview(app.id === 'resume');
+    syncOpportunitiesSubview(app.id === 'jobs');
     applyPanelLayout({ notifyResize: true });
     renderFooterStatus();
   };
@@ -2382,6 +2556,8 @@
       if (el.closest('#workspace-pro-opportunity-subview-bar')) return;
       if (el.closest('#workspace-pro-packet-host')) return;
       if (el.closest('#workspace-pro-packet-subview-bar')) return;
+      if (el.closest('#workspace-pro-opportunities-host')) return;
+      if (el.closest('#workspace-pro-opportunities-subview-bar')) return;
       if (el.closest('#workspace-pro-notion-return-bar')) return;
       if (el.closest('#workspace-pro-nav')) return;
       if (el.closest('#wp-left-context-panel')) return;
@@ -2478,6 +2654,7 @@
       syncProfileSubview(false);
       syncOpportunitySubview(false);
       syncDocumentStudioSubview(false);
+      syncOpportunitiesSubview(false);
       applyPanelLayout({ notifyResize: false });
       renderFooterStatus();
       probeLocalHealth();
@@ -2561,6 +2738,8 @@
     setOpportunitySubview,
     getDocumentStudioSubview: () => state.dsSubview,
     setDocumentStudioSubview,
+    getOpportunitiesSubview: () => state.joSubview,
+    setOpportunitiesSubview,
     setPanelOpen,
     getEffectivePanels,
   };

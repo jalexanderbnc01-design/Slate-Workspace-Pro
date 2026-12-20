@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "contract": "slate-workspace-pro.business-opportunities",
+  "version": "1.0.0",
+  "phase": "UI-11",
+  "description": "Versioned local store for general-purpose business opportunity management inside the Contracts & Opportunities tab (Business Opportunities subview). Manual records only — no scraping, live APIs, or AI generation.",
+  "storage": {
+    "key": "workspace_pro_business_opportunities_v1",
+    "scope": "browser localStorage",
+    "shape": {
+      "version": "number (currently 1)",
+      "opportunities": "array of opportunity records",
+      "organizations": "array of organization directory records",
+      "sources": "array of opportunity source directory records",
+      "savedSearches": "array of saved filter sets",
+      "activeId": "string|null — selected opportunity id"
+    }
+  },
+  "opportunityRecord": {
+    "id": "string — stable uid('opp-…')",
+    "title": "string",
+    "type": "enum: employment | business-contract | freelance | architecture-design | business-development | partnership | government-contract | internal-project",
+    "profileId": "string — references workspace_pro_business_profiles_v1 (not duplicated)",
+    "organizationId": "string — references organizations[].id in this store",
+    "clientOrg": "string — free-text client/org when no organization record is linked",
+    "industry": "string",
+    "serviceCategory": "string",
+    "location": "string",
+    "workMode": "enum: '' | remote | hybrid | onsite",
+    "estimatedValue": "string — user-entered estimate text; parsed numerically for metrics only",
+    "currency": "string — ISO-ish code, default USD",
+    "publishedAt": "string — date",
+    "deadline": "string — date",
+    "description": "string",
+    "scopeOfWork": "string",
+    "deliverables": "string",
+    "requirements": "string",
+    "contactName": "string",
+    "contactEmail": "string",
+    "contactPhone": "string",
+    "sourceId": "string — references sources[].id",
+    "sourceName": "string",
+    "sourceUrl": "string",
+    "priority": "enum: low | medium | high | critical",
+    "tags": "string[]",
+    "notes": "string",
+    "stage": "enum pipeline stage: discovered | researching | evaluating | qualified | preparing-proposal | submitted | negotiating | awarded | declined | lost",
+    "assessmentRef": "object|null — { assessmentId, linkedAt, snapshot:{title,decision,completeness,weightedScore,updatedAt} } referencing workspace_pro_opportunity_assessments_v1",
+    "packetRefs": "array of { packetId, name, linkedAt } referencing workspace_pro_opportunity_packets_v1",
+    "projectRefs": "string[] — manual project/document references",
+    "documentRefs": "string[] — manual document references",
+    "reviewNotes": "string[]",
+    "history": "array of { at, action, note } — capped at 100",
+    "archived": "boolean",
+    "archivedAt": "string|null",
+    "createdAt": "ISO string",
+    "updatedAt": "ISO string",
+    "version": "number (currently 1)"
+  },
+  "organizationRecord": {
+    "id": "string — stable uid('org-…')",
+    "name": "string",
+    "kind": "enum: company | client | government-agency | partner | vendor",
+    "industry": "string",
+    "website": "string",
+    "contactName": "string",
+    "contactEmail": "string",
+    "contactPhone": "string",
+    "notes": "string",
+    "history": "array of { at, action, note }",
+    "createdAt": "ISO string",
+    "updatedAt": "ISO string"
+  },
+  "sourceRecord": {
+    "id": "string — stable uid('src-…')",
+    "name": "string",
+    "category": "enum: job-boards | government-procurement | freelance-marketplaces | architecture-design | business-directories | company-websites | partnerships | manual",
+    "url": "string",
+    "notes": "string",
+    "status": "enum: manual-entry | link-only | unverified — reflects actual connection state only",
+    "createdAt": "ISO string"
+  },
+  "savedSearchRecord": {
+    "id": "string — stable uid('ss-…')",
+    "name": "string",
+    "filters": "object — subset of { type, stage, priority, profile, org, source }",
+    "createdAt": "ISO string"
+  },
+  "pipelineStages": [
+    "discovered", "researching", "evaluating", "qualified",
+    "preparing-proposal", "submitted", "negotiating",
+    "awarded", "declined", "lost"
+  ],
+  "operations": {
+    "create": "createOpportunity() — derives type/profile from Target Context snapshot",
+    "edit": "inline inspector fields persist on input",
+    "duplicate": "duplicateOpportunity(id) — resets stage to discovered, clears archive",
+    "search": "client-side query + filters (type/stage/priority/profile/org/source)",
+    "filter": "savedSearches store reusable filter sets",
+    "archive": "setArchived(id, true) — preserves record and history",
+    "restore": "setArchived(id, false)",
+    "delete": "deleteOpportunity(id) — permanent, confirmation required in UI",
+    "import": "importOpportunitiesJson(file) — validated, re-ids records",
+    "export": "exportOpportunitiesJson() / exportOpportunitiesCsv() / per-record JSON",
+    "history": "recordHistory() on create/update/stage/archive/restore/link/unlink/handoff"
+  },
+  "integrations": {
+    "targetContext": "loadIntoTargetContext(opp) — confirmed; writes only field ids defined by the active Target Context mode via __SWP_TARGET_CONTEXT__.setModeFieldValues; preserves other modes and profiles",
+    "opportunityAnalysis": "linkAssessment(opp, id) stores a snapshot; createAssessment flow loads opportunity into Target Context first (confirmed)",
+    "documentStudio": "linkPacket(opp, packet) references workspace_pro_opportunity_packets_v1; packet creation goes through the confirmed Target Context handoff",
+    "navigation": "openApp(appId) — Business Plan, Strategy Builder, Slate Calendar, Slate Regimen, LEXSTRATUM, Slate Notes, Data Steward, Smart Sheets (navigation only; no sync claimed)"
+  },
+  "constraints": [
+    "No scraping, automatic discovery, live API calls, or external authentication",
+    "No fabricated qualifications, financial estimates, legal conclusions, or client data",
+    "Stage changes are manual only — never derived from assessment scores",
+    "Does not duplicate Business Profiles, Target Context, Opportunity Analysis, or Document Studio stores",
+    "Employment subview preserves the original Columbus Jobs interface untouched"
+  ]
+}

@@ -1121,6 +1121,52 @@
         pktControls.appendChild(openPktBtn);
         pktControls.appendChild(createPktBtn);
         body.appendChild(pktControls);
+
+        // Opportunity management local actions (Phase UI-11)
+        const oppNote = el('p', 'swp-ad-note', 'Opportunity records live in Contracts & Opportunities → Business Opportunities. These are local navigation/creation actions only.');
+        body.appendChild(oppNote);
+        const oppControls = el('div', 'swp-ad-action-controls');
+        const mkOppBtn = (label, fn, title, primary = false) => {
+          const b = el('button', `swp-ad-btn${primary ? ' swp-ad-btn-nav' : ''}`, label);
+          b.type = 'button';
+          b.title = title || label;
+          b.addEventListener('click', fn);
+          return b;
+        };
+        const openOpps = () => {
+          const shell = getShellApi();
+          if (shell && typeof shell.setOpportunitiesSubview === 'function') {
+            shell.setOpportunitiesSubview('business-opportunities');
+          } else if (shell && typeof shell.activateApp === 'function') {
+            shell.activateApp('jobs', { scrollIntoView: true });
+          }
+        };
+        oppControls.appendChild(mkOppBtn('Open Opportunities', openOpps, 'Open Contracts & Opportunities → Business Opportunities', true));
+        oppControls.appendChild(mkOppBtn('Create Opportunity', () => {
+          const opp = window.__SWP_OPPORTUNITIES__;
+          if (opp && typeof opp.createOpportunity === 'function') {
+            const o = opp.createOpportunity();
+            openOpps();
+            if (opp.setSection) opp.setSection('all');
+          } else openOpps();
+        }, 'Create a local opportunity record and open Business Opportunities'));
+        oppControls.appendChild(mkOppBtn('Load into Target Context', openOpps, 'Open Business Opportunities — per-opportunity confirmed Target Context load lives in the details inspector'));
+        oppControls.appendChild(mkOppBtn('Open Opportunity Analysis', () => {
+          const shell = getShellApi();
+          if (shell && typeof shell.activateApp === 'function') shell.activateApp('matchScore', { scrollIntoView: true });
+        }, 'Open Opportunity Analysis workspace'));
+        oppControls.appendChild(mkOppBtn('Create Assessment', () => {
+          const oa = window.__SWP_OPPORTUNITY_ANALYSIS__;
+          const shell = getShellApi();
+          if (oa && typeof oa.createAssessment === 'function') oa.createAssessment();
+          if (shell && typeof shell.activateApp === 'function') shell.activateApp('matchScore', { scrollIntoView: true });
+        }, 'Create a manual assessment from current Target Context and open Opportunity Analysis'));
+        oppControls.appendChild(mkOppBtn('Open Document Studio', () => {
+          const shell = getShellApi();
+          if (shell && typeof shell.setDocumentStudioSubview === 'function') shell.setDocumentStudioSubview('document-studio');
+          else if (shell && typeof shell.activateApp === 'function') shell.activateApp('resume', { scrollIntoView: true });
+        }, 'Open Document Studio packet builder'));
+        body.appendChild(oppControls);
       }
     ));
 

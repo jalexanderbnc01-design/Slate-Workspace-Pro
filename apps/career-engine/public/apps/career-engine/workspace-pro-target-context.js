@@ -648,6 +648,31 @@
     notifyContextChange('mode');
   };
 
+  // Phase UI-11: write a partial set of field values into a mode's store.
+  // Only field ids defined for that mode are accepted; callers are responsible
+  // for user confirmation before replacing existing context fields.
+  const setModeFieldValues = (modeId, values) => {
+    if (!MODE_BY_ID.has(modeId) || modeId === 'employment') return 0;
+    if (!values || typeof values !== 'object') return 0;
+    const modeDef = MODE_BY_ID.get(modeId);
+    const known = new Set((modeDef.fields || []).map((f) => f.id));
+    if (!state.modes[modeId]) state.modes[modeId] = {};
+    let written = 0;
+    Object.keys(values).forEach((k) => {
+      if (known.has(k) && typeof values[k] === 'string') {
+        state.modes[modeId][k] = values[k];
+        written++;
+      }
+    });
+    state.activeMode = modeId;
+    state.updatedAt = new Date().toISOString();
+    saveState();
+    const aside = document.querySelector('aside.ce-panel-left');
+    if (aside) sync(aside);
+    notifyContextChange('mode-values');
+    return written;
+  };
+
   if (window.__SWP_PROFILES__ && typeof window.__SWP_PROFILES__.onChange === 'function') {
     window.__SWP_PROFILES__.onChange(() => {
       const controls = document.getElementById(CONTROLS_ID);
@@ -676,6 +701,7 @@
     },
     getActiveMode: () => state.activeMode,
     setActiveMode,
+    setModeFieldValues,
     saveActiveMode,
     getStateSnapshot: () => JSON.parse(JSON.stringify(state)),
     getStorageKey: () => STORAGE_KEY,
