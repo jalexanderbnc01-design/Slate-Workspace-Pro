@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1.0",
+  "phase": "UI-10",
+  "description": "Versioned local Opportunity Packet store for Slate Workspace Pro Document Studio. Supports 8 opportunity modes, editable document checklists from 16 local document types, context/evidence insertion with provenance, linked UI-09 assessment snapshots, manual Markdown/JSON/HTML exports, and full lifecycle management while preserving the original Career Doc application.",
+  "storageKey": "workspace_pro_opportunity_packets_v1",
+  "hostTab": {
+    "nativeTabId": "resume",
+    "renamedLabel": "Document Studio",
+    "defaultSubviewId": "document-studio",
+    "librarySubviewId": "opportunity-packets",
+    "preservedSubviewId": "career-documents",
+    "preservedSubviewLabel": "Original Career Documents"
+  },
+  "documentTypes": [
+    "opportunity-summary",
+    "project-brief",
+    "business-proposal",
+    "scope-of-work",
+    "capability-statement",
+    "design-brief",
+    "requirements-analysis",
+    "deliverables-schedule",
+    "cost-estimate",
+    "resource-plan",
+    "risk-assessment",
+    "client-correspondence",
+    "business-development-plan",
+    "collaboration-proposal",
+    "project-charter",
+    "bid-checklist"
+  ],
+  "documentStatuses": ["draft", "review", "ready"],
+  "modeTemplates": {
+    "employment": ["opportunity-summary", "requirements-analysis", "capability-statement", "client-correspondence", "deliverables-schedule"],
+    "business-contract": ["opportunity-summary", "requirements-analysis", "capability-statement", "business-proposal", "scope-of-work", "cost-estimate", "deliverables-schedule", "risk-assessment"],
+    "freelance": ["project-brief", "scope-of-work", "cost-estimate", "deliverables-schedule", "client-correspondence", "project-charter"],
+    "architecture-design": ["design-brief", "requirements-analysis", "scope-of-work", "deliverables-schedule", "resource-plan", "project-charter"],
+    "business-development": ["business-development-plan", "project-brief", "capability-statement", "business-proposal", "cost-estimate"],
+    "partnership": ["collaboration-proposal", "project-charter", "scope-of-work", "risk-assessment", "client-correspondence"],
+    "government-contract": ["bid-checklist", "requirements-analysis", "scope-of-work", "cost-estimate", "capability-statement", "deliverables-schedule", "risk-assessment"],
+    "internal-project": ["project-charter", "project-brief", "requirements-analysis", "deliverables-schedule", "resource-plan", "risk-assessment"]
+  },
+  "packetRecord": {
+    "id": "string",
+    "name": "string",
+    "profileId": "string (workspace_pro_business_profiles_v1 reference)",
+    "opportunityMode": "one of 8 mode ids",
+    "contextSnapshot": "object | null (workspace_pro_target_context_v1 snapshot at sync time)",
+    "assessmentRef": "{ assessmentId, linkedAt, snapshot } | null (workspace_pro_opportunity_assessments_v1 reference; snapshot is point-in-time, never auto-overwritten)",
+    "documents": [{
+      "id": "string",
+      "type": "one of 16 documentTypes",
+      "title": "string (user-renameable)",
+      "required": "boolean",
+      "status": "draft | review | ready",
+      "content": "string (Markdown; {{placeholders}} and <!-- swp:src=... --> provenance markers)",
+      "userEdited": "boolean",
+      "order": "number"
+    }],
+    "reviewNotes": ["string"],
+    "archived": "boolean",
+    "archivedAt": "string | null",
+    "revisions": [{ "at": "ISO", "action": "string", "note": "string" }],
+    "createdAt": "ISO",
+    "updatedAt": "ISO",
+    "version": 1
+  },
+  "contentProvenance": ["empty", "template", "context", "user"],
+  "exports": {
+    "markdownPerDocument": "text/markdown download per document",
+    "jsonPacket": "slate-workspace-pro.opportunity-packet.v1 schema export",
+    "combinedHtml": "standalone branded HTML preview export",
+    "printPdf": "browser print dialog → Save as PDF (no native PDF claim)",
+    "notSupported": ["docx", "native-pdf-generation", "ai-generation"]
+  },
+  "integrations": {
+    "actionDesk": "Opportunity Packet Preview section → Open Packet Builder / Create Local Packet Draft; Target Context 'Create Opportunity Packet' opens builder with explicit confirm",
+    "opportunityAnalysis": "Optional linked assessment via assessmentRef snapshot (decision, completeness, score, strengths, risks, questions, next steps)",
+    "aiGeneration": "unavailable until services configured — manual template content only"
+  },
+  "futureIntegrationsRequired": [
+    { "id": "packetBuilder.aiDrafting", "description": "AI-assisted document drafting when AI services are configured." },
+    { "id": "packetBuilder.docxExport", "description": "DOCX export parity with Career Doc once a local renderer is verified." }
+  ]
+}

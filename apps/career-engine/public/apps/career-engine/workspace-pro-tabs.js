@@ -104,7 +104,7 @@
     { id: 'profile', label: 'Profile', kind: 'native', ceTabLabel: 'Profile', contextCategory: 'career' },
     { id: 'skills', label: 'Skills', kind: 'native', ceTabLabel: 'Skills', contextCategory: 'career' },
     { id: 'interview', label: 'Interview Workspace', kind: 'native', ceTabLabel: 'Interview Workspace', contextCategory: 'career' },
-    { id: 'resume', label: 'Career Doc', kind: 'native', ceTabLabel: 'Career Doc', contextCategory: 'career' },
+    { id: 'resume', label: 'Document Studio', kind: 'native', ceTabLabel: 'Career Doc', contextCategory: 'career' },
     { id: 'coverLetter', label: 'Cover Letter', kind: 'native', ceTabLabel: 'Cover Letter', contextCategory: 'career' },
 
     // COMMERCE & COMMUNICATIONS (3)
@@ -345,6 +345,10 @@
     oaHost: null,
     oaSubviewBar: null,
     oaWasActive: null,
+    dsSubview: 'document-studio',
+    dsHost: null,
+    dsSubviewBar: null,
+    dsWasActive: null,
     activityLog: [],
     healthPromise: null,
   };
@@ -883,7 +887,9 @@
               ? `Profile · ${state.profileSubview === 'professional-profile' ? 'Professional Profile' : 'Business Profiles'}`
               : (app.id === 'matchScore'
                   ? `Opportunity Analysis · ${state.oaSubview === 'employment-matrix' ? 'Employment Match Matrix' : 'Business Opportunity Analysis'}`
-                  : app.label)));
+                  : (app.id === 'resume'
+                      ? `Document Studio · ${state.dsSubview === 'career-documents' ? 'Original Career Documents' : (state.dsSubview === 'opportunity-packets' ? 'Opportunity Packets' : 'Document Studio')}`
+                      : app.label))));
     const healthLabel = state.healthStatus ? `${state.healthStatus.ok}|${state.healthStatus.label}` : '';
     const footerKey = `${dept.id}|${activeAppLabel}|${healthLabel}`;
     if (statusEl.dataset.wpRenderKey === footerKey && statusEl.children.length > 0) {
@@ -1083,6 +1089,8 @@
         child.id === 'workspace-pro-profile-subview-bar' ||
         child.id === 'workspace-pro-opportunity-host' ||
         child.id === 'workspace-pro-opportunity-subview-bar' ||
+        child.id === 'workspace-pro-packet-host' ||
+        child.id === 'workspace-pro-packet-subview-bar' ||
         child.id === 'workspace-pro-application-host' ||
         child.id === 'workspace-pro-notion-return-bar'
       ) {
@@ -1239,6 +1247,8 @@
         child.id === 'workspace-pro-career-overview-bar' ||
         child.id === 'workspace-pro-opportunity-host' ||
         child.id === 'workspace-pro-opportunity-subview-bar' ||
+        child.id === 'workspace-pro-packet-host' ||
+        child.id === 'workspace-pro-packet-subview-bar' ||
         child.id === 'workspace-pro-application-host' ||
         child.id === 'workspace-pro-notion-return-bar'
       ) {
@@ -1434,6 +1444,167 @@
       recordActivity('subview', next === 'employment-matrix' ? 'Opened Employment Match Matrix' : 'Opened Business Opportunity Analysis', 'matchScore');
     }
     syncOpportunitySubview(true);
+    applyPanelLayout({ notifyResize: true });
+    renderFooterStatus();
+  };
+
+  const ensureDocumentStudioHost = () => {
+    const { center } = findShell();
+    if (!center) return null;
+    if (state.dsHost && state.dsHost.isConnected && state.dsHost.parentNode === center) {
+      return state.dsHost;
+    }
+    const existing = document.getElementById('workspace-pro-packet-host');
+    if (existing) {
+      state.dsHost = existing;
+      return existing;
+    }
+    const host = document.createElement('div');
+    host.id = 'workspace-pro-packet-host';
+    host.setAttribute('role', 'region');
+    host.setAttribute('aria-label', 'Slate Workspace Pro Opportunity Packet Builder');
+    host.hidden = true;
+    const subBar = state.dsSubviewBar && state.dsSubviewBar.parentNode === center
+      ? state.dsSubviewBar
+      : document.getElementById('workspace-pro-packet-subview-bar');
+    if (subBar && subBar.parentNode === center) {
+      subBar.insertAdjacentElement('afterend', host);
+    } else {
+      center.insertBefore(host, center.firstChild);
+    }
+    state.dsHost = host;
+    return host;
+  };
+
+  const ensureDocumentStudioSubviewBar = () => {
+    const { center } = findShell();
+    if (!center) return null;
+    if (state.dsSubviewBar && state.dsSubviewBar.isConnected && state.dsSubviewBar.parentNode === center) {
+      return state.dsSubviewBar;
+    }
+    const existing = document.getElementById('workspace-pro-packet-subview-bar');
+    if (existing) {
+      state.dsSubviewBar = existing;
+      return existing;
+    }
+    const bar = document.createElement('div');
+    bar.id = 'workspace-pro-packet-subview-bar';
+    bar.hidden = true;
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Document Studio workspace views');
+
+    const left = document.createElement('div');
+    left.className = 'swp-pm-subbar-left';
+    const title = document.createElement('h1');
+    title.className = 'swp-pm-subbar-title';
+    title.textContent = 'Document Studio';
+
+    const seg = document.createElement('div');
+    seg.className = 'swp-pm-segmented';
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', 'Document Studio subview mode');
+
+    const mkBtn = (subview, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swp-pm-seg-btn';
+      b.dataset.swpDsSubview = subview;
+      b.textContent = label;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => setDocumentStudioSubview(subview));
+      return b;
+    };
+
+    seg.appendChild(mkBtn('document-studio', 'Document Studio'));
+    seg.appendChild(mkBtn('opportunity-packets', 'Opportunity Packets'));
+    seg.appendChild(mkBtn('career-documents', 'Original Career Documents'));
+    left.appendChild(title);
+    left.appendChild(seg);
+
+    const meta = document.createElement('span');
+    meta.className = 'swp-pm-subbar-meta';
+    meta.dataset.swpDsSubbarMeta = 'true';
+    meta.textContent = 'Local packet builder · Original Career Doc preserved';
+
+    bar.appendChild(left);
+    bar.appendChild(meta);
+    center.insertBefore(bar, center.firstChild);
+    state.dsSubviewBar = bar;
+    return bar;
+  };
+
+  const syncDocumentStudioSubview = (forceRender = false) => {
+    const { center } = findShell();
+    if (!center) return;
+    const isResumeTab = state.activeAppId === 'resume' && !state.activeFrameId && !state.viewingNotionFromNotes;
+    const showStudio = isResumeTab && state.dsSubview === 'document-studio';
+    const showLibrary = isResumeTab && state.dsSubview === 'opportunity-packets';
+    const showNative = isResumeTab && state.dsSubview === 'career-documents';
+    const showHost = showStudio || showLibrary;
+
+    const subBar = ensureDocumentStudioSubviewBar();
+    const dsHost = ensureDocumentStudioHost();
+    if (subBar) {
+      subBar.hidden = !isResumeTab;
+      if (isResumeTab) {
+        ['document-studio', 'opportunity-packets', 'career-documents'].forEach((sv) => {
+          const b = subBar.querySelector(`[data-swp-ds-subview="${sv}"]`);
+          if (b) b.setAttribute('aria-pressed', String(state.dsSubview === sv));
+        });
+        const meta = subBar.querySelector('[data-swp-ds-subbar-meta="true"]');
+        if (meta) {
+          meta.textContent = showNative
+            ? 'Original Career Documents · Preserved Career Engine resume & cover letter studio'
+            : showLibrary
+              ? 'Opportunity Packets · Local packet library'
+              : 'Document Studio · Local manual packet builder';
+        }
+      }
+    }
+    if (dsHost) dsHost.hidden = !showHost;
+
+    Array.from(center.children).forEach((child) => {
+      if (
+        child === subBar ||
+        child === dsHost ||
+        child.id === 'workspace-pro-profiles-host' ||
+        child.id === 'workspace-pro-profile-subview-bar' ||
+        child.id === 'workspace-pro-overview-host' ||
+        child.id === 'workspace-pro-career-overview-bar' ||
+        child.id === 'workspace-pro-opportunity-host' ||
+        child.id === 'workspace-pro-opportunity-subview-bar' ||
+        child.id === 'workspace-pro-application-host' ||
+        child.id === 'workspace-pro-notion-return-bar'
+      ) {
+        return;
+      }
+      if (child.classList.contains('wp-ds-native-hidden') !== showHost) {
+        child.classList.toggle('wp-ds-native-hidden', showHost);
+      }
+    });
+
+    const pb = window.__SWP_PACKET_BUILDER__;
+    if (pb && (forceRender || state.dsWasActive !== state.dsSubview || (dsHost && dsHost.children.length === 0))) {
+      if (showStudio && typeof pb.renderWorkspace === 'function') pb.renderWorkspace();
+      else if (showLibrary && typeof pb.renderLibrary === 'function') pb.renderLibrary(dsHost);
+    }
+    state.dsWasActive = isResumeTab ? state.dsSubview : 'other';
+  };
+
+  const setDocumentStudioSubview = (subview) => {
+    const next = ['document-studio', 'opportunity-packets', 'career-documents'].includes(subview) ? subview : 'document-studio';
+    if (state.activeAppId !== 'resume') {
+      state.dsSubview = next;
+      activateApp('resume', { scrollIntoView: true });
+      return;
+    }
+    const changed = state.dsSubview !== next;
+    state.dsSubview = next;
+    if (changed) {
+      const label = next === 'career-documents' ? 'Original Career Documents' : (next === 'opportunity-packets' ? 'Opportunity Packets' : 'Document Studio');
+      recordActivity('subview', `Opened ${label}`, 'resume');
+    }
+    syncDocumentStudioSubview(true);
     applyPanelLayout({ notifyResize: true });
     renderFooterStatus();
   };
@@ -1885,6 +2056,7 @@
     syncOverviewSubview(app.id === 'mainUi');
     syncProfileSubview(app.id === 'profile');
     syncOpportunitySubview(app.id === 'matchScore');
+    syncDocumentStudioSubview(app.id === 'resume');
     applyPanelLayout({ notifyResize: true });
     renderFooterStatus();
     syncTitlesInRoot(findShell().center);
@@ -2165,6 +2337,7 @@
     syncOverviewSubview(app.id === 'mainUi');
     syncProfileSubview(app.id === 'profile');
     syncOpportunitySubview(app.id === 'matchScore');
+    syncDocumentStudioSubview(app.id === 'resume');
     applyPanelLayout({ notifyResize: true });
     renderFooterStatus();
   };
@@ -2207,6 +2380,8 @@
       if (el.closest('#workspace-pro-profile-subview-bar')) return;
       if (el.closest('#workspace-pro-opportunity-host')) return;
       if (el.closest('#workspace-pro-opportunity-subview-bar')) return;
+      if (el.closest('#workspace-pro-packet-host')) return;
+      if (el.closest('#workspace-pro-packet-subview-bar')) return;
       if (el.closest('#workspace-pro-notion-return-bar')) return;
       if (el.closest('#workspace-pro-nav')) return;
       if (el.closest('#wp-left-context-panel')) return;
@@ -2302,6 +2477,7 @@
       syncOverviewSubview(false);
       syncProfileSubview(false);
       syncOpportunitySubview(false);
+      syncDocumentStudioSubview(false);
       applyPanelLayout({ notifyResize: false });
       renderFooterStatus();
       probeLocalHealth();
@@ -2383,6 +2559,8 @@
     setProfileSubview,
     getOpportunitySubview: () => state.oaSubview,
     setOpportunitySubview,
+    getDocumentStudioSubview: () => state.dsSubview,
+    setDocumentStudioSubview,
     setPanelOpen,
     getEffectivePanels,
   };

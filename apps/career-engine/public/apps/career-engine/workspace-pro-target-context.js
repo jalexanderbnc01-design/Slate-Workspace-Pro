@@ -485,21 +485,35 @@
     actions.appendChild(primaryRow);
     actions.appendChild(saveStatus);
 
-    // Disabled future business actions with explicit "Not configured" text
+    // Future business actions — packet creation opens the local manual builder;
+    // AI analysis/strategy remain disabled until services are configured.
     const disabledGroup = el('div', 'swp-tc-disabled-group');
     [
-      { id: 'analyze-opportunity', label: 'Analyze Opportunity' },
-      { id: 'prepare-strategy', label: 'Prepare Strategy' },
-      { id: 'create-opportunity-packet', label: 'Create Opportunity Packet' },
+      { id: 'analyze-opportunity', label: 'Analyze Opportunity', enabled: false },
+      { id: 'prepare-strategy', label: 'Prepare Strategy', enabled: false },
+      { id: 'create-opportunity-packet', label: 'Create Opportunity Packet', enabled: true },
     ].forEach((act) => {
       const row = el('div', 'swp-tc-disabled-item');
       const btn = el('button', 'swp-tc-btn', act.label);
       btn.type = 'button';
-      btn.disabled = true;
       btn.dataset.tcFutureAction = act.id;
-      btn.title = `${act.label} is not configured in local-only mode.`;
+      if (act.enabled) {
+        btn.title = `${act.label} — opens the local Opportunity Packet Builder (Document Studio)`;
+        btn.addEventListener('click', () => {
+          if (window.__SWP_PACKET_BUILDER__ && typeof window.__SWP_PACKET_BUILDER__.requestCreateFromContext === 'function') {
+            window.__SWP_PACKET_BUILDER__.requestCreateFromContext();
+          } else {
+            const shell = window.__SWP_SHELL__;
+            if (shell && typeof shell.setDocumentStudioSubview === 'function') shell.setDocumentStudioSubview('document-studio');
+            else if (shell && typeof shell.activateApp === 'function') shell.activateApp('resume', { scrollIntoView: true });
+          }
+        });
+      } else {
+        btn.disabled = true;
+        btn.title = `${act.label} is not configured in local-only mode.`;
+      }
       row.appendChild(btn);
-      row.appendChild(el('span', 'swp-tc-not-configured', 'Not configured'));
+      if (!act.enabled) row.appendChild(el('span', 'swp-tc-not-configured', 'Not configured'));
       disabledGroup.appendChild(row);
     });
     actions.appendChild(disabledGroup);

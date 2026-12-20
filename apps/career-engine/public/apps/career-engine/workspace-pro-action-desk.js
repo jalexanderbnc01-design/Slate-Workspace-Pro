@@ -1092,7 +1092,35 @@
           list.appendChild(li);
         });
         body.appendChild(list);
-        body.appendChild(el('p', 'swp-ad-note', `Packet blueprint for ${modeDef.label}. Generation is not configured in Phase UI-07.`));
+        body.appendChild(el('p', 'swp-ad-note', `Packet blueprint for ${modeDef.label}. AI packet generation is not configured — use the local manual builder.`));
+
+        const pktControls = el('div', 'swp-ad-action-controls');
+        const openPktBtn = el('button', 'swp-ad-btn swp-ad-btn-nav', 'Open Packet Builder');
+        openPktBtn.type = 'button';
+        openPktBtn.dataset.swpAdNavTarget = 'resume';
+        openPktBtn.title = 'Open Document Studio → Document Studio (local manual packet builder)';
+        openPktBtn.addEventListener('click', () => {
+          const shell = getShellApi();
+          if (shell && typeof shell.setDocumentStudioSubview === 'function') {
+            shell.setDocumentStudioSubview('document-studio');
+          } else if (shell && typeof shell.activateApp === 'function') {
+            shell.activateApp('resume', { scrollIntoView: true });
+          }
+        });
+        const createPktBtn = el('button', 'swp-ad-btn', 'Create Local Packet Draft');
+        createPktBtn.type = 'button';
+        createPktBtn.dataset.swpAdLocalAction = 'create-packet-draft';
+        createPktBtn.title = 'Create a local packet draft from the active Target Context mode (explicit confirmation in builder)';
+        createPktBtn.addEventListener('click', () => {
+          if (window.__SWP_PACKET_BUILDER__ && typeof window.__SWP_PACKET_BUILDER__.requestCreateFromContext === 'function') {
+            window.__SWP_PACKET_BUILDER__.requestCreateFromContext();
+          } else {
+            navigateToApp('resume', 'Document Studio');
+          }
+        });
+        pktControls.appendChild(openPktBtn);
+        pktControls.appendChild(createPktBtn);
+        body.appendChild(pktControls);
       }
     ));
 
