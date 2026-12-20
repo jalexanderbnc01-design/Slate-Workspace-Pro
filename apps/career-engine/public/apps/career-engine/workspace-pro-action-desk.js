@@ -76,8 +76,8 @@
       label: 'Analyze Contract Opportunity',
       supportedModes: ['business-contract'],
       requiredFields: ['customerOrOrganization', 'contractTitle', 'scopeOfWork'],
-      owningAppId: 'jobs',
-      owningAppLabel: 'Contracts & Opportunities',
+      owningAppId: 'matchScore',
+      owningAppLabel: 'Opportunity Analysis',
       category: 'opportunity-intelligence',
       requiredCapability: 'ai.contractAnalysis',
       baseStatus: 'service-not-configured',
@@ -169,8 +169,8 @@
       label: 'Analyze Client Brief',
       supportedModes: ['freelance'],
       requiredFields: ['client', 'projectTitle', 'projectRequirements'],
-      owningAppId: 'jobs',
-      owningAppLabel: 'Contracts & Opportunities',
+      owningAppId: 'matchScore',
+      owningAppLabel: 'Opportunity Analysis',
       category: 'opportunity-intelligence',
       requiredCapability: 'ai.briefAnalysis',
       baseStatus: 'service-not-configured',
@@ -316,8 +316,8 @@
       label: 'Analyze Market Opportunity',
       supportedModes: ['business-development'],
       requiredFields: ['businessOrBrand', 'opportunityName', 'targetMarket'],
-      owningAppId: 'jobs',
-      owningAppLabel: 'Contracts & Opportunities',
+      owningAppId: 'matchScore',
+      owningAppLabel: 'Opportunity Analysis',
       category: 'opportunity-intelligence',
       requiredCapability: 'ai.marketIntelligence',
       baseStatus: 'service-not-configured',
@@ -504,8 +504,8 @@
       label: 'Analyze Project Objective',
       supportedModes: ['internal-project'],
       requiredFields: ['initiativeName', 'objective'],
-      owningAppId: 'arduplan',
-      owningAppLabel: 'Strategy Builder',
+      owningAppId: 'matchScore',
+      owningAppLabel: 'Opportunity Analysis',
       category: 'opportunity-intelligence',
       requiredCapability: 'ai.objectiveAnalysis',
       baseStatus: 'service-not-configured',
@@ -1050,6 +1050,31 @@
           const list = el('div', 'swp-ad-action-list');
           secActions.forEach((a) => list.appendChild(renderActionItem(a)));
           body.appendChild(list);
+
+          if (secDef.id === 'opportunity-intelligence') {
+            const links = el('div', 'swp-ad-manual-links');
+            links.appendChild(el('p', 'swp-ad-note', 'Manual analysis workspace & related apps (navigation only):'));
+            const linkRow = el('div', 'swp-ad-action-controls');
+            const OA_LINKS = [
+              ['matchScore', 'Opportunity Analysis'],
+              ['careerPlan', 'Business Plan'],
+              ['arduplan', 'Strategy Builder'],
+              ['jobs', 'Contracts & Opportunities'],
+              ['slate-notes', 'Slate Notes'],
+              ['lexstratum', 'LEXSTRATUM'],
+              ['smart-sheets', 'Smart Sheets'],
+            ];
+            OA_LINKS.forEach(([appId, label]) => {
+              const b = el('button', 'swp-ad-btn swp-ad-btn-nav', `Open ${label}`);
+              b.type = 'button';
+              b.dataset.swpAdNavTarget = appId;
+              b.title = `Open ${label} (navigation only; no context transferred)`;
+              b.addEventListener('click', () => navigateToApp(appId, label));
+              linkRow.appendChild(b);
+            });
+            links.appendChild(linkRow);
+            body.appendChild(links);
+          }
         }
       ));
     });

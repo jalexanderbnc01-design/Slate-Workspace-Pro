@@ -6,8 +6,8 @@
   "nativeMatchScorePreservation": {
     "nativeTabId": "matchScore",
     "renamedLabel": "Opportunity Analysis",
-    "defaultSubviewId": "opportunity-analysis",
-    "preservedSubviewId": "employment-match-matrix",
+    "defaultSubviewId": "business-analysis",
+    "preservedSubviewId": "employment-matrix",
     "preservedSubviewLabel": "Employment Match Matrix"
   },
   "defaultCriteria": [

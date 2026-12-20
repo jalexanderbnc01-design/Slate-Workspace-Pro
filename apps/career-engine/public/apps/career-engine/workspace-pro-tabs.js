@@ -91,7 +91,7 @@
     { id: 'arduplan', label: 'Strategy Builder', kind: 'framed', src: '/frames/arduplan/arduplan.html', contextCategory: 'general' },
     { id: 'jobs', label: 'Contracts & Opportunities', kind: 'native', ceTabLabel: 'Columbus Jobs', contextCategory: 'career' },
     { id: 'clay', label: 'Clay Pipeline', kind: 'native', ceTabLabel: 'Clay Pipeline', contextCategory: 'general' },
-    { id: 'matchScore', label: 'Match Score Matrix', kind: 'native', ceTabLabel: 'Match Score Matrix', contextCategory: 'career' },
+    { id: 'matchScore', label: 'Opportunity Analysis', kind: 'native', ceTabLabel: 'Match Score Matrix', contextCategory: 'career' },
     { id: 'xcms', label: 'XELIME System', kind: 'native', ceTabLabel: 'XELIME System', contextCategory: 'general' },
 
     // PROJECT MANAGEMENT (3)
@@ -341,6 +341,10 @@
     profileSubviewBar: null,
     profileWasActive: null,
     boundProfilesListener: false,
+    oaSubview: 'business-analysis',
+    oaHost: null,
+    oaSubviewBar: null,
+    oaWasActive: null,
     activityLog: [],
     healthPromise: null,
   };
@@ -877,7 +881,9 @@
           ? 'Overview · Career Overview'
           : (app.id === 'profile'
               ? `Profile · ${state.profileSubview === 'professional-profile' ? 'Professional Profile' : 'Business Profiles'}`
-              : app.label));
+              : (app.id === 'matchScore'
+                  ? `Opportunity Analysis · ${state.oaSubview === 'employment-matrix' ? 'Employment Match Matrix' : 'Business Opportunity Analysis'}`
+                  : app.label)));
     const healthLabel = state.healthStatus ? `${state.healthStatus.ok}|${state.healthStatus.label}` : '';
     const footerKey = `${dept.id}|${activeAppLabel}|${healthLabel}`;
     if (statusEl.dataset.wpRenderKey === footerKey && statusEl.children.length > 0) {
@@ -1075,6 +1081,8 @@
         child === careerBar ||
         child.id === 'workspace-pro-profiles-host' ||
         child.id === 'workspace-pro-profile-subview-bar' ||
+        child.id === 'workspace-pro-opportunity-host' ||
+        child.id === 'workspace-pro-opportunity-subview-bar' ||
         child.id === 'workspace-pro-application-host' ||
         child.id === 'workspace-pro-notion-return-bar'
       ) {
@@ -1229,6 +1237,8 @@
         child === profHost ||
         child.id === 'workspace-pro-overview-host' ||
         child.id === 'workspace-pro-career-overview-bar' ||
+        child.id === 'workspace-pro-opportunity-host' ||
+        child.id === 'workspace-pro-opportunity-subview-bar' ||
         child.id === 'workspace-pro-application-host' ||
         child.id === 'workspace-pro-notion-return-bar'
       ) {
@@ -1263,6 +1273,167 @@
       recordActivity('subview', next === 'professional-profile' ? 'Opened Professional Profile (Career Engine)' : 'Opened Business Profiles manager', 'profile');
     }
     syncProfileSubview(true);
+    applyPanelLayout({ notifyResize: true });
+    renderFooterStatus();
+  };
+
+  const ensureOpportunityHost = () => {
+    const { center } = findShell();
+    if (!center) return null;
+    if (state.oaHost && state.oaHost.isConnected && state.oaHost.parentNode === center) {
+      return state.oaHost;
+    }
+    const existing = document.getElementById('workspace-pro-opportunity-host');
+    if (existing) {
+      state.oaHost = existing;
+      return existing;
+    }
+    const host = document.createElement('div');
+    host.id = 'workspace-pro-opportunity-host';
+    host.setAttribute('role', 'region');
+    host.setAttribute('aria-label', 'Slate Workspace Pro Opportunity Analysis');
+    host.hidden = true;
+    const subBar = state.oaSubviewBar && state.oaSubviewBar.parentNode === center
+      ? state.oaSubviewBar
+      : document.getElementById('workspace-pro-opportunity-subview-bar');
+    if (subBar && subBar.parentNode === center) {
+      subBar.insertAdjacentElement('afterend', host);
+    } else {
+      center.insertBefore(host, center.firstChild);
+    }
+    state.oaHost = host;
+    return host;
+  };
+
+  const ensureOpportunitySubviewBar = () => {
+    const { center } = findShell();
+    if (!center) return null;
+    if (state.oaSubviewBar && state.oaSubviewBar.isConnected && state.oaSubviewBar.parentNode === center) {
+      return state.oaSubviewBar;
+    }
+    const existing = document.getElementById('workspace-pro-opportunity-subview-bar');
+    if (existing) {
+      state.oaSubviewBar = existing;
+      return existing;
+    }
+    const bar = document.createElement('div');
+    bar.id = 'workspace-pro-opportunity-subview-bar';
+    bar.hidden = true;
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Opportunity Analysis workspace views');
+
+    const left = document.createElement('div');
+    left.className = 'swp-pm-subbar-left';
+    const title = document.createElement('h1');
+    title.className = 'swp-pm-subbar-title';
+    title.textContent = 'Opportunity Analysis';
+
+    const seg = document.createElement('div');
+    seg.className = 'swp-pm-segmented';
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', 'Opportunity Analysis subview mode');
+
+    const bizBtn = document.createElement('button');
+    bizBtn.type = 'button';
+    bizBtn.className = 'swp-pm-seg-btn';
+    bizBtn.dataset.swpOaSubview = 'business-analysis';
+    bizBtn.textContent = 'Business Opportunity Analysis';
+    bizBtn.setAttribute('aria-pressed', 'true');
+    bizBtn.addEventListener('click', () => setOpportunitySubview('business-analysis'));
+
+    const empBtn = document.createElement('button');
+    empBtn.type = 'button';
+    empBtn.className = 'swp-pm-seg-btn';
+    empBtn.dataset.swpOaSubview = 'employment-matrix';
+    empBtn.textContent = 'Employment Match Matrix';
+    empBtn.setAttribute('aria-pressed', 'false');
+    empBtn.addEventListener('click', () => setOpportunitySubview('employment-matrix'));
+
+    seg.appendChild(bizBtn);
+    seg.appendChild(empBtn);
+    left.appendChild(title);
+    left.appendChild(seg);
+
+    const meta = document.createElement('span');
+    meta.className = 'swp-pm-subbar-meta';
+    meta.dataset.swpOaSubbarMeta = 'true';
+    meta.textContent = 'Manual opportunity assessments · Original Career Engine match matrix preserved';
+
+    bar.appendChild(left);
+    bar.appendChild(meta);
+    center.insertBefore(bar, center.firstChild);
+    state.oaSubviewBar = bar;
+    return bar;
+  };
+
+  const syncOpportunitySubview = (forceRender = false) => {
+    const { center } = findShell();
+    if (!center) return;
+    const isMatchScoreTab = state.activeAppId === 'matchScore' && !state.activeFrameId && !state.viewingNotionFromNotes;
+    const showBusiness = isMatchScoreTab && state.oaSubview === 'business-analysis';
+    const showEmployment = isMatchScoreTab && state.oaSubview === 'employment-matrix';
+
+    const subBar = ensureOpportunitySubviewBar();
+    const oaHost = ensureOpportunityHost();
+    if (subBar) {
+      subBar.hidden = !isMatchScoreTab;
+      if (isMatchScoreTab) {
+        const bBtn = subBar.querySelector('[data-swp-oa-subview="business-analysis"]');
+        const eBtn = subBar.querySelector('[data-swp-oa-subview="employment-matrix"]');
+        const meta = subBar.querySelector('[data-swp-oa-subbar-meta="true"]');
+        if (bBtn) bBtn.setAttribute('aria-pressed', String(showBusiness));
+        if (eBtn) eBtn.setAttribute('aria-pressed', String(showEmployment));
+        if (meta) {
+          meta.textContent = showEmployment
+            ? 'Employment Match Matrix · Preserved Career Engine scoring view'
+            : 'Business Opportunity Analysis · Local manual assessments';
+        }
+      }
+    }
+    if (oaHost) oaHost.hidden = !showBusiness;
+
+    Array.from(center.children).forEach((child) => {
+      if (
+        child === subBar ||
+        child === oaHost ||
+        child.id === 'workspace-pro-profiles-host' ||
+        child.id === 'workspace-pro-profile-subview-bar' ||
+        child.id === 'workspace-pro-overview-host' ||
+        child.id === 'workspace-pro-career-overview-bar' ||
+        child.id === 'workspace-pro-application-host' ||
+        child.id === 'workspace-pro-notion-return-bar'
+      ) {
+        return;
+      }
+      if (child.classList.contains('wp-oa-native-hidden') !== showBusiness) {
+        child.classList.toggle('wp-oa-native-hidden', showBusiness);
+      }
+    });
+
+    if (
+      showBusiness &&
+      (forceRender || state.oaWasActive !== 'business-analysis' || (oaHost && oaHost.children.length === 0)) &&
+      window.__SWP_OPPORTUNITY_ANALYSIS__ &&
+      typeof window.__SWP_OPPORTUNITY_ANALYSIS__.renderWorkspace === 'function'
+    ) {
+      window.__SWP_OPPORTUNITY_ANALYSIS__.renderWorkspace();
+    }
+    state.oaWasActive = showBusiness ? 'business-analysis' : (showEmployment ? 'employment-matrix' : 'other');
+  };
+
+  const setOpportunitySubview = (subview) => {
+    const next = subview === 'employment-matrix' ? 'employment-matrix' : 'business-analysis';
+    if (state.activeAppId !== 'matchScore') {
+      state.oaSubview = next;
+      activateApp('matchScore', { scrollIntoView: true });
+      return;
+    }
+    const changed = state.oaSubview !== next;
+    state.oaSubview = next;
+    if (changed) {
+      recordActivity('subview', next === 'employment-matrix' ? 'Opened Employment Match Matrix' : 'Opened Business Opportunity Analysis', 'matchScore');
+    }
+    syncOpportunitySubview(true);
     applyPanelLayout({ notifyResize: true });
     renderFooterStatus();
   };
@@ -1713,6 +1884,7 @@
     renderAppBar({ focusAppId: focusTab ? app.id : null, scrollAppId: scrollIntoView ? app.id : null });
     syncOverviewSubview(app.id === 'mainUi');
     syncProfileSubview(app.id === 'profile');
+    syncOpportunitySubview(app.id === 'matchScore');
     applyPanelLayout({ notifyResize: true });
     renderFooterStatus();
     syncTitlesInRoot(findShell().center);
@@ -1992,6 +2164,7 @@
     renderAppBar({ scrollAppId: app.id });
     syncOverviewSubview(app.id === 'mainUi');
     syncProfileSubview(app.id === 'profile');
+    syncOpportunitySubview(app.id === 'matchScore');
     applyPanelLayout({ notifyResize: true });
     renderFooterStatus();
   };
@@ -2032,6 +2205,8 @@
       if (el.closest('#workspace-pro-career-overview-bar')) return;
       if (el.closest('#workspace-pro-profiles-host')) return;
       if (el.closest('#workspace-pro-profile-subview-bar')) return;
+      if (el.closest('#workspace-pro-opportunity-host')) return;
+      if (el.closest('#workspace-pro-opportunity-subview-bar')) return;
       if (el.closest('#workspace-pro-notion-return-bar')) return;
       if (el.closest('#workspace-pro-nav')) return;
       if (el.closest('#wp-left-context-panel')) return;
@@ -2126,6 +2301,7 @@
 
       syncOverviewSubview(false);
       syncProfileSubview(false);
+      syncOpportunitySubview(false);
       applyPanelLayout({ notifyResize: false });
       renderFooterStatus();
       probeLocalHealth();
@@ -2205,6 +2381,8 @@
     setOverviewSubview,
     getProfileSubview: () => state.profileSubview,
     setProfileSubview,
+    getOpportunitySubview: () => state.oaSubview,
+    setOpportunitySubview,
     setPanelOpen,
     getEffectivePanels,
   };
