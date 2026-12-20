@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArduBlock Plan_Engine.abp *</title>
+  <title>Strategy Builder — Plan_Engine.abp *</title>
   <style>
     /* ==========================================================================
        1. RETRO DESKTOP CHROME & ARDUBLOCK PALETTE
@@ -1173,7 +1173,7 @@
         <div class="traffic-dot dot-min" title="Minimize"></div>
         <div class="traffic-dot dot-max" title="Zoom" onclick="toggleMaximize()"></div>
       </div>
-      <div class="window-title" id="windowTitle">ArduBlock Plan_Engine.abp *</div>
+      <div class="window-title" id="windowTitle">Strategy Builder — Plan_Engine.abp *</div>
     </div>
 
     <!-- Top Beveled Java Swing Toolbar -->
@@ -2202,12 +2202,12 @@
           tasks: Array.isArray(s.tasks) ? JSON.parse(JSON.stringify(s.tasks)) : [],
           enabledRuleIds: Array.isArray(s.enabledRuleIds) ? [...s.enabledRuleIds] : []
         };
-        document.getElementById("windowTitle").textContent = `ArduBlock ${found.title.replace(/\s+/g, "_")}.abp *`;
+        document.getElementById("windowTitle").textContent = `Strategy Builder — ${found.title.replace(/\s+/g, "_")}.abp *`;
       } else {
         const tpl = PLAN_LIBRARY.find((t) => t.id === templateId);
         if (!tpl) return;
         appState = tpl.buildState();
-        document.getElementById("windowTitle").textContent = `ArduBlock ${tpl.id}.abp *`;
+        document.getElementById("windowTitle").textContent = `Strategy Builder — ${tpl.id}.abp *`;
       }
       runFullEngineCycle(true);
     }
@@ -3101,7 +3101,7 @@
         tasks: [],
         enabledRuleIds: ["rule_escalate", "rule_buffer", "rule_ontrack", "rule_budget"]
       };
-      document.getElementById("windowTitle").textContent = "ArduBlock Untitled_Plan.abp *";
+      document.getElementById("windowTitle").textContent = "Strategy Builder — Untitled_Plan.abp *";
       runFullEngineCycle(true);
     });
 
@@ -3144,7 +3144,7 @@
               tasks: Array.isArray(parsed.tasks) ? parsed.tasks : getDefaultTasks(),
               enabledRuleIds: Array.isArray(parsed.enabledRuleIds) ? parsed.enabledRuleIds : getDefaultState().enabledRuleIds
             };
-            document.getElementById("windowTitle").textContent = `ArduBlock ${file.name} *`;
+            document.getElementById("windowTitle").textContent = `Strategy Builder — ${file.name} *`;
             runFullEngineCycle(true);
           }
         } catch (err) {
@@ -3168,7 +3168,7 @@
 
     document.getElementById("btnResetDemo").addEventListener("click", () => {
       appState = getDefaultState();
-      document.getElementById("windowTitle").textContent = "ArduBlock Plan_Engine.abp *";
+      document.getElementById("windowTitle").textContent = "Strategy Builder — Plan_Engine.abp *";
       runFullEngineCycle(true);
     });
 

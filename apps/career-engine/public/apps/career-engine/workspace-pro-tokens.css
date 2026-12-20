@@ -1,0 +1,660 @@
+/* Slate Workspace Pro — Shared Design Tokens & Component Standards (Phase UI-04)
+ *
+ * Modular, editable source of truth for the dark graphite & restrained orange
+ * administration design system. Loaded exclusively by the shell and intended
+ * for controlled opt-in adoption by individual applications—never injected
+ * broadly across iframe boundaries.
+ */
+
+:root {
+  /* Palette — Core Neutral Surfaces */
+  --swp-bg: #101113;
+  --swp-surface-app: #17191c;
+  --swp-surface-panel: #222427;
+  --swp-surface-elevated: #292c30;
+  --swp-surface-overlay: #2e3136;
+  --swp-backdrop: rgba(16, 17, 19, 0.72);
+
+  /* Palette — Borders */
+  --swp-border-subtle: #2b2e32;
+  --swp-border: #35383c;
+  --swp-border-strong: #4b4f55;
+  --swp-border-focus: #e58a45;
+
+  /* Palette — Typography & Contrast */
+  --swp-text: #e5e7eb;
+  --swp-text-secondary: #9ca3af;
+  --swp-text-muted: #848b96;
+  --swp-text-on-accent: #101113;
+
+  /* Palette — Primary Accent (Restrained Orange) */
+  --swp-accent: #e58a45;
+  --swp-accent-hover: #ee9a59;
+  --swp-accent-active: #d97932;
+  --swp-accent-soft: rgba(229, 138, 69, 0.14);
+  --swp-accent-border: rgba(229, 138, 69, 0.45);
+
+  /* Palette — Semantic Operational Status (Always pair with text label) */
+  --swp-status-success: #22c55e;
+  --swp-status-success-soft: rgba(34, 197, 94, 0.14);
+  --swp-status-success-border: rgba(34, 197, 94, 0.42);
+  --swp-status-warning: #f59e0b;
+  --swp-status-warning-soft: rgba(245, 158, 11, 0.14);
+  --swp-status-warning-border: rgba(245, 158, 11, 0.42);
+  --swp-status-danger: #ef4444;
+  --swp-status-danger-soft: rgba(239, 68, 68, 0.14);
+  --swp-status-danger-border: rgba(239, 68, 68, 0.42);
+
+  /* Typography */
+  --swp-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --swp-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --swp-text-xs: 11px;
+  --swp-text-sm: 12px;
+  --swp-text-base: 13px;
+  --swp-text-md: 14px;
+  --swp-text-lg: 16px;
+  --swp-text-xl: 20px;
+
+  --swp-leading-tight: 1.25;
+  --swp-leading-normal: 1.45;
+  --swp-leading-relaxed: 1.6;
+
+  --swp-weight-regular: 400;
+  --swp-weight-medium: 500;
+  --swp-weight-semibold: 600;
+  --swp-weight-bold: 700;
+
+  /* Spacing Scale (4px increments) */
+  --swp-space-0: 0;
+  --swp-space-1: 4px;
+  --swp-space-2: 8px;
+  --swp-space-3: 12px;
+  --swp-space-4: 16px;
+  --swp-space-5: 20px;
+  --swp-space-6: 24px;
+  --swp-space-8: 32px;
+
+  /* Corner Radii */
+  --swp-radius-sm: 4px;
+  --swp-radius-md: 6px;
+  --swp-radius-lg: 8px;
+  --swp-radius-full: 9999px;
+
+  /* Elevation & Shadows (flat by default; shadows reserved for overlays/dialogs) */
+  --swp-shadow-none: none;
+  --swp-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --swp-shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.56);
+
+  /* Focus States */
+  --swp-focus-outline: 2px solid var(--swp-accent);
+  --swp-focus-ring: 0 0 0 2px var(--swp-bg), 0 0 0 4px var(--swp-accent);
+
+  /* Control Heights */
+  --swp-control-sm: 28px;
+  --swp-control-md: 32px;
+  --swp-control-lg: 36px;
+
+  /* Shell & Panel Dimensions */
+  --swp-topbar-height: 48px;
+  --swp-nav-row-height: 32px;
+  --swp-footer-height: 34px;
+  --swp-panel-left-width: 288px;
+  --swp-panel-right-width: 300px;
+
+  /* Motion */
+  --swp-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --swp-duration-fast: 140ms;
+  --swp-duration-normal: 180ms;
+
+  /* Legacy Shell Variable Bridge (--ce-* mapped cleanly to --swp-*) */
+  --ce-bg: var(--swp-bg);
+  --ce-surface-1: var(--swp-surface-app);
+  --ce-surface-2: var(--swp-surface-panel);
+  --ce-surface-3: var(--swp-surface-elevated);
+  --ce-ink: var(--swp-text);
+  --ce-ink-muted: var(--swp-text-secondary);
+  --ce-ink-faint: var(--swp-text-muted);
+  --ce-border: var(--swp-border);
+  --ce-border-focus: var(--swp-border-strong);
+  --ce-accent: var(--swp-accent);
+  --ce-accent-soft: var(--swp-accent-soft);
+  --ce-emerald: var(--swp-status-success);
+  --ce-amber: var(--swp-status-warning);
+  --ce-rose: var(--swp-status-danger);
+  --font-sans: var(--swp-font-sans);
+  --font-mono: var(--swp-font-mono);
+}
+
+/* ==========================================================================
+ * Opt-In Reusable Component Standards (.swp-*)
+ * Intended for future application-specific redesigns. Do not apply broadly
+ * to embedded iframes without per-application review.
+ * ========================================================================== */
+
+/* Buttons */
+.swp-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--swp-space-2);
+  height: var(--swp-control-md);
+  padding: 0 var(--swp-space-3);
+  border-radius: var(--swp-radius-sm);
+  border: 1px solid var(--swp-border);
+  background-color: var(--swp-surface-panel);
+  color: var(--swp-text);
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-sm);
+  font-weight: var(--swp-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--swp-duration-fast) var(--swp-ease),
+    border-color var(--swp-duration-fast) var(--swp-ease),
+    color var(--swp-duration-fast) var(--swp-ease);
+}
+
+.swp-btn:hover:not(:disabled) {
+  background-color: var(--swp-surface-elevated);
+  border-color: var(--swp-border-strong);
+}
+
+.swp-btn:focus-visible {
+  outline: var(--swp-focus-outline);
+  outline-offset: 1px;
+}
+
+.swp-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.swp-btn-sm {
+  height: var(--swp-control-sm);
+  padding: 0 var(--swp-space-2);
+  font-size: var(--swp-text-xs);
+}
+
+.swp-btn-lg {
+  height: var(--swp-control-lg);
+  padding: 0 var(--swp-space-4);
+  font-size: var(--swp-text-base);
+}
+
+.swp-btn-primary {
+  background-color: var(--swp-accent);
+  border-color: var(--swp-accent);
+  color: var(--swp-text-on-accent);
+  font-weight: var(--swp-weight-semibold);
+}
+
+.swp-btn-primary:hover:not(:disabled) {
+  background-color: var(--swp-accent-hover);
+  border-color: var(--swp-accent-hover);
+}
+
+.swp-btn-primary:active:not(:disabled) {
+  background-color: var(--swp-accent-active);
+  border-color: var(--swp-accent-active);
+}
+
+.swp-btn-secondary {
+  background-color: var(--swp-surface-panel);
+  border-color: var(--swp-border);
+  color: var(--swp-text);
+}
+
+.swp-btn-ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--swp-text-secondary);
+}
+
+.swp-btn-ghost:hover:not(:disabled) {
+  background-color: var(--swp-surface-elevated);
+  border-color: transparent;
+  color: var(--swp-text);
+}
+
+.swp-btn-danger {
+  background-color: var(--swp-status-danger-soft);
+  border-color: var(--swp-status-danger-border);
+  color: #fca5a5;
+}
+
+/* Text Inputs, Selectors & Search Bars */
+.swp-input,
+.swp-select,
+.swp-textarea {
+  width: 100%;
+  background-color: var(--swp-bg);
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-md);
+  color: var(--swp-text);
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-sm);
+  line-height: var(--swp-leading-normal);
+  outline: none;
+  transition: border-color var(--swp-duration-fast) var(--swp-ease),
+    box-shadow var(--swp-duration-fast) var(--swp-ease);
+}
+
+.swp-input,
+.swp-select {
+  height: var(--swp-control-md);
+  padding: 0 var(--swp-space-3);
+}
+
+.swp-textarea {
+  min-height: 80px;
+  padding: var(--swp-space-2) var(--swp-space-3);
+  resize: vertical;
+}
+
+.swp-input::placeholder,
+.swp-textarea::placeholder {
+  color: var(--swp-text-muted);
+}
+
+.swp-input:hover:not(:disabled),
+.swp-select:hover:not(:disabled),
+.swp-textarea:hover:not(:disabled) {
+  border-color: var(--swp-border-strong);
+}
+
+.swp-input:focus-visible,
+.swp-select:focus-visible,
+.swp-textarea:focus-visible {
+  border-color: var(--swp-accent);
+  box-shadow: 0 0 0 2px var(--swp-accent-soft);
+}
+
+.swp-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.swp-search-icon {
+  position: absolute;
+  left: var(--swp-space-3);
+  width: 14px;
+  height: 14px;
+  color: var(--swp-text-secondary);
+  pointer-events: none;
+}
+
+.swp-search .swp-input {
+  padding-left: var(--swp-space-8);
+}
+
+/* Checkboxes & Switches */
+.swp-checkbox {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--swp-radius-sm);
+  border: 1px solid var(--swp-border-strong);
+  background-color: var(--swp-bg);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--swp-duration-fast) var(--swp-ease),
+    border-color var(--swp-duration-fast) var(--swp-ease);
+}
+
+.swp-checkbox:checked {
+  background-color: var(--swp-accent);
+  border-color: var(--swp-accent);
+  background-image: linear-gradient(45deg, transparent 48%, #101113 48%, #101113 60%, transparent 60%);
+}
+
+.swp-checkbox:focus-visible {
+  outline: var(--swp-focus-outline);
+  outline-offset: 2px;
+}
+
+.swp-switch {
+  appearance: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: var(--swp-radius-full);
+  border: 1px solid var(--swp-border-strong);
+  background-color: var(--swp-bg);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--swp-duration-fast) var(--swp-ease),
+    border-color var(--swp-duration-fast) var(--swp-ease);
+}
+
+.swp-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--swp-radius-full);
+  background-color: var(--swp-text-secondary);
+  transition: transform var(--swp-duration-fast) var(--swp-ease),
+    background-color var(--swp-duration-fast) var(--swp-ease);
+}
+
+.swp-switch:checked {
+  background-color: var(--swp-accent);
+  border-color: var(--swp-accent);
+}
+
+.swp-switch:checked::before {
+  transform: translateX(14px);
+  background-color: var(--swp-text-on-accent);
+}
+
+.swp-switch:focus-visible {
+  outline: var(--swp-focus-outline);
+  outline-offset: 2px;
+}
+
+/* Data Tables */
+.swp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-md);
+  background-color: var(--swp-surface-app);
+}
+
+.swp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-sm);
+  color: var(--swp-text);
+}
+
+.swp-table th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  height: 36px;
+  padding: 0 var(--swp-space-3);
+  background-color: var(--swp-surface-panel);
+  border-bottom: 1px solid var(--swp-border);
+  color: var(--swp-text-secondary);
+  font-size: var(--swp-text-xs);
+  font-weight: var(--swp-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.swp-table td {
+  height: 40px;
+  padding: var(--swp-space-2) var(--swp-space-3);
+  border-bottom: 1px solid var(--swp-border-subtle);
+  vertical-align: middle;
+}
+
+.swp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.swp-table tbody tr:hover {
+  background-color: var(--swp-surface-elevated);
+}
+
+.swp-table .swp-num {
+  text-align: right;
+  font-family: var(--swp-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cards (single-elevation, hairline border, no nested card sandwiches) */
+.swp-card {
+  background-color: var(--swp-surface-app);
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-md);
+  padding: var(--swp-space-4);
+}
+
+.swp-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swp-space-3);
+  margin-bottom: var(--swp-space-3);
+}
+
+.swp-card-title {
+  margin: 0;
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-md);
+  font-weight: var(--swp-weight-semibold);
+  color: var(--swp-text);
+  line-height: var(--swp-leading-tight);
+}
+
+.swp-card-body {
+  font-size: var(--swp-text-base);
+  color: var(--swp-text-secondary);
+  line-height: var(--swp-leading-normal);
+}
+
+/* Collapsible Panels & Inspectors */
+.swp-panel,
+.swp-inspector {
+  background-color: var(--swp-surface-panel);
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-md);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.swp-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swp-space-2);
+  min-height: var(--swp-control-lg);
+  padding: var(--swp-space-2) var(--swp-space-3);
+  border-bottom: 1px solid var(--swp-border);
+  background-color: var(--swp-surface-app);
+}
+
+.swp-panel-body {
+  padding: var(--swp-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--swp-space-3);
+}
+
+/* Internal Application Tabs */
+.swp-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--swp-space-1);
+  border-bottom: 1px solid var(--swp-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.swp-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.swp-tab {
+  appearance: none;
+  height: var(--swp-control-md);
+  padding: 0 var(--swp-space-3);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--swp-text-secondary);
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-sm);
+  font-weight: var(--swp-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--swp-duration-fast) var(--swp-ease),
+    border-color var(--swp-duration-fast) var(--swp-ease);
+}
+
+.swp-tab:hover {
+  color: var(--swp-text);
+}
+
+.swp-tab[aria-selected="true"],
+.swp-tab.active {
+  color: var(--swp-text);
+  border-bottom-color: var(--swp-accent);
+  font-weight: var(--swp-weight-semibold);
+}
+
+.swp-tab:focus-visible {
+  outline: var(--swp-focus-outline);
+  outline-offset: -2px;
+}
+
+/* Semantic Status Indicators (Always text-labeled; never decorative dots) */
+.swp-status {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--swp-space-2);
+  border-radius: var(--swp-radius-sm);
+  border: 1px solid var(--swp-border);
+  background-color: var(--swp-surface-panel);
+  color: var(--swp-text-secondary);
+  font-family: var(--swp-font-mono);
+  font-size: var(--swp-text-xs);
+  font-weight: var(--swp-weight-medium);
+  white-space: nowrap;
+}
+
+.swp-status-success {
+  color: #86efac;
+  background-color: var(--swp-status-success-soft);
+  border-color: var(--swp-status-success-border);
+}
+
+.swp-status-warning {
+  color: #fcd34d;
+  background-color: var(--swp-status-warning-soft);
+  border-color: var(--swp-status-warning-border);
+}
+
+.swp-status-danger {
+  color: #fca5a5;
+  background-color: var(--swp-status-danger-soft);
+  border-color: var(--swp-status-danger-border);
+}
+
+/* Dialogs & Overlays */
+.swp-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--swp-space-4);
+  background-color: var(--swp-backdrop);
+}
+
+.swp-dialog {
+  width: 100%;
+  max-width: 520px;
+  background-color: var(--swp-surface-panel);
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-lg);
+  box-shadow: var(--swp-shadow-dialog);
+  overflow: hidden;
+}
+
+.swp-dialog-header,
+.swp-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swp-space-3);
+  padding: var(--swp-space-3) var(--swp-space-4);
+  background-color: var(--swp-surface-app);
+}
+
+.swp-dialog-header {
+  border-bottom: 1px solid var(--swp-border);
+}
+
+.swp-dialog-footer {
+  border-top: 1px solid var(--swp-border);
+  justify-content: flex-end;
+}
+
+.swp-dialog-body {
+  padding: var(--swp-space-4);
+}
+
+/* Toolbars & Tooltips */
+.swp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swp-space-2);
+  min-height: 44px;
+  padding: var(--swp-space-2) var(--swp-space-3);
+  background-color: var(--swp-surface-app);
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-md);
+}
+
+.swp-tooltip {
+  background-color: var(--swp-surface-overlay);
+  border: 1px solid var(--swp-border-strong);
+  border-radius: var(--swp-radius-sm);
+  color: var(--swp-text);
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-xs);
+  line-height: var(--swp-leading-tight);
+  padding: var(--swp-space-1) var(--swp-space-2);
+  box-shadow: var(--swp-shadow-popover);
+}
+
+/* Loading, Empty & Unavailable States */
+.swp-skeleton {
+  background-color: var(--swp-surface-elevated);
+  border-radius: var(--swp-radius-sm);
+  opacity: 0.72;
+}
+
+.swp-empty,
+.swp-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--swp-space-2);
+  padding: var(--swp-space-8) var(--swp-space-4);
+  text-align: center;
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-md);
+  background-color: var(--swp-surface-app);
+  color: var(--swp-text-secondary);
+  font-size: var(--swp-text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swp-btn,
+  .swp-input,
+  .swp-select,
+  .swp-textarea,
+  .swp-checkbox,
+  .swp-switch,
+  .swp-switch::before,
+  .swp-tab {
+    transition: none !important;
+  }
+}

@@ -13,11 +13,48 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
-    <script src="/frames/local-only.js"></script><script type="module" crossorigin src="./assets/index-LjCAvAYB.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D1dlApyc.css">
+    <script src="/frames/local-only.js"></script><script type="module" src="./assets/index-LjCAvAYB.js"></script>
+    <link rel="stylesheet" href="./assets/index-D1dlApyc.css">
   </head>
-  <body class="bg-slate-950 text-slate-100 antialiased overflow-hidden select-none">
-    <div id="root"></div>
+  <body class="bg-[#111214] text-slate-100 antialiased overflow-hidden select-none" style="background-color:#111214;color:#e2e2e6;margin:0;height:100vh;width:100vw;">
+    <div id="root" style="width:100%;height:100%;"></div>
+    <script>
+      (function () {
+        function showFallback(reason) {
+          var root = document.getElementById('root');
+          if (!root || root.childElementCount > 0) return;
+          root.innerHTML =
+            '<div style="height:100%;width:100%;display:flex;align-items:center;justify-content:center;background:#111214;color:#e2e2e6;font-family:system-ui,-apple-system,sans-serif;padding:24px;box-sizing:border-box;">' +
+              '<div style="max-width:440px;width:100%;background:#1a1c1e;border:1px solid #444746;border-radius:16px;padding:20px;">' +
+                '<div style="font-size:14px;font-weight:600;color:#ffffff;margin-bottom:6px;">Slate Workspace failed to initialize</div>' +
+                '<div id="sw-boot-reason" style="font-size:12px;color:#c4c7c5;line-height:1.5;margin-bottom:14px;"></div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                  '<button type="button" id="sw-boot-reload" style="padding:7px 14px;border-radius:999px;border:1px solid #00609b;background:#004a77;color:#c2e7ff;font-size:12px;font-weight:600;cursor:pointer;">Reload Workspace</button>' +
+                  '<button type="button" id="sw-boot-reset" style="padding:7px 14px;border-radius:999px;border:1px solid #444746;background:#282a2d;color:#e2e2e6;font-size:12px;font-weight:600;cursor:pointer;">Reset Local Cache</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          var reasonEl = document.getElementById('sw-boot-reason');
+          if (reasonEl) reasonEl.textContent = reason || 'A startup error prevented Slate Workspace from mounting.';
+          var reloadBtn = document.getElementById('sw-boot-reload');
+          if (reloadBtn) reloadBtn.onclick = function () { window.location.reload(); };
+          var resetBtn = document.getElementById('sw-boot-reset');
+          if (resetBtn) resetBtn.onclick = function () {
+            try {
+              Object.keys(localStorage).forEach(function (k) { if (k.indexOf('slate_google_') === 0 || k.indexOf('slate_apis_') === 0) localStorage.removeItem(k); });
+              sessionStorage.removeItem('slate_google_oauth');
+            } catch (e) {}
+            window.location.reload();
+          };
+        }
+        window.addEventListener('error', function (e) {
+          setTimeout(function () { showFallback(e && e.message ? e.message : 'Script initialization error.'); }, 150);
+        });
+        window.addEventListener('load', function () {
+          setTimeout(function () { showFallback('Slate Workspace did not finish mounting.'); }, 1500);
+        });
+      })();
+    </script>
   </body>
 </html>
 

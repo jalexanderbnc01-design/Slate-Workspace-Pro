@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "1.0",
+  "phase": "UI-09",
+  "description": "Versioned local Opportunity Analysis data contract for Slate Workspace Pro. Supports 8 opportunity modes, manual weighted scoring (0-100), categorical risk register, evidence references, multi-opportunity comparison, and decision tracking while preserving the original Employment Match Matrix.",
+  "storageKey": "workspace_pro_opportunity_assessments_v1",
+  "nativeMatchScorePreservation": {
+    "nativeTabId": "matchScore",
+    "renamedLabel": "Opportunity Analysis",
+    "defaultSubviewId": "opportunity-analysis",
+    "preservedSubviewId": "employment-match-matrix",
+    "preservedSubviewLabel": "Employment Match Matrix"
+  },
+  "defaultCriteria": [
+    { "id": "capabilityMatch", "label": "Capability Match", "defaultWeight": 20 },
+    { "id": "strategicAlignment", "label": "Strategic Alignment", "defaultWeight": 15 },
+    { "id": "financialPotential", "label": "Financial Potential", "defaultWeight": 15 },
+    { "id": "resourceReadiness", "label": "Resource Readiness", "defaultWeight": 10 },
+    { "id": "timelineFit", "label": "Timeline Fit", "defaultWeight": 10 },
+    { "id": "riskManageability", "label": "Risk Manageability", "defaultWeight": 15 },
+    { "id": "portfolioValue", "label": "Portfolio Value", "defaultWeight": 10 },
+    { "id": "marketPotential", "label": "Market Potential", "defaultWeight": 5 }
+  ],
+  "modePresets": {
+    "business-contract": {
+      "focus": "Contract requirements, delivery capability, resources, financial potential, and risks."
+    },
+    "freelance": {
+      "focus": "Client fit, scope clarity, schedule, fees, and deliverables."
+    },
+    "architecture-design": {
+      "focus": "Design capability, technical requirements, software, project phase, schedule, and portfolio value."
+    },
+    "business-development": {
+      "focus": "Market potential, strategic alignment, resources, and growth potential."
+    },
+    "partnership": {
+      "focus": "Strategic compatibility, responsibilities, resources, and governance."
+    },
+    "government-contract": {
+      "focus": "Solicitation requirements, documented eligibility, delivery readiness, and compliance review status."
+    },
+    "internal-project": {
+      "focus": "Priority, dependencies, resources, timeline, and organizational objectives."
+    },
+    "employment": {
+      "focus": "Career Engine employment matching (preserved separately)."
+    }
+  },
+  "riskCategories": [
+    "Financial",
+    "Technical",
+    "Schedule",
+    "Legal",
+    "Resource",
+    "Operational",
+    "Market",
+    "Strategic"
+  ],
+  "decisionOptions": [
+    "Pursue",
+    "Needs Research",
+    "Defer",
+    "Declined"
+  ],
+  "futureIntegrationsRequired": [
+    { "id": "opportunityAnalysis.aiScoring", "description": "Automated AI-powered RFP/brief analysis pipeline when AI services are configured." },
+    { "id": "opportunityAnalysis.syncStrategy", "description": "Bi-directional export of risk registers and scoring matrix into Strategy Builder and Business Plan." }
+  ]
+}

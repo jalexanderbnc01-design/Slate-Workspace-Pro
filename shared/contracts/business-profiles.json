@@ -1,0 +1,216 @@
+{
+  "schemaVersion": "1.0",
+  "phase": "UI-08",
+  "description": "Versioned local Business Profile Management data contract for Slate Workspace Pro. Stores multi-identity metadata locally using reference-only relationships to other workspace applications while keeping Career Engine's original personal profile data separate.",
+  "storageKey": "workspace_pro_business_profiles_v1",
+  "selectedProfileOwner": {
+    "storageKey": "workspace_pro_target_context_v1",
+    "field": "selectedProfileId",
+    "fallbackProfileId": "personal-professional",
+    "note": "Target Context retains ownership of the active selectedProfileId; Business Profiles owns profile metadata records without duplicating opportunity state."
+  },
+  "careerEnginePreservation": {
+    "nativeProfileTabId": "profile",
+    "preservedSubviewId": "professional-profile",
+    "preservedSubviewLabel": "Professional Profile",
+    "defaultSubviewId": "business-profiles",
+    "defaultSubviewLabel": "Business Profiles",
+    "autoMigrateNativeData": false,
+    "allowOverwriteNativePersonalProfile": false
+  },
+  "initialProfiles": [
+    {
+      "id": "personal-professional",
+      "isSeeded": true,
+      "protected": true,
+      "status": "active",
+      "identity": {
+        "displayName": "Personal Professional Profile",
+        "profileType": "Individual Professional",
+        "brandName": "",
+        "industry": "",
+        "description": "",
+        "localIcon": "user",
+        "primaryColor": "#e58a45",
+        "secondaryColor": "#292c30"
+      }
+    },
+    {
+      "id": "xelime",
+      "isSeeded": true,
+      "protected": false,
+      "status": "active",
+      "identity": {
+        "displayName": "XELIME",
+        "profileType": "Brand",
+        "brandName": "",
+        "industry": "",
+        "description": "",
+        "localIcon": "spark",
+        "primaryColor": "#e58a45",
+        "secondaryColor": "#222427"
+      }
+    },
+    {
+      "id": "ominex",
+      "isSeeded": true,
+      "protected": false,
+      "status": "active",
+      "identity": {
+        "displayName": "Ominex",
+        "profileType": "Business",
+        "brandName": "",
+        "industry": "",
+        "description": "",
+        "localIcon": "building",
+        "primaryColor": "#e58a45",
+        "secondaryColor": "#222427"
+      }
+    },
+    {
+      "id": "slate",
+      "isSeeded": true,
+      "protected": false,
+      "status": "active",
+      "identity": {
+        "displayName": "Slate",
+        "profileType": "Software / Technology",
+        "brandName": "",
+        "industry": "",
+        "description": "",
+        "localIcon": "layers",
+        "primaryColor": "#e58a45",
+        "secondaryColor": "#17191c"
+      }
+    }
+  ],
+  "profileTypes": [
+    {
+      "id": "Individual Professional",
+      "label": "Individual Professional",
+      "specificFields": [
+        { "id": "primaryTitle", "label": "Primary Role / Title", "type": "text" },
+        { "id": "credentials", "label": "Professional Credentials", "type": "text" },
+        { "id": "availabilityStatus", "label": "Engagement Availability", "type": "text" }
+      ]
+    },
+    {
+      "id": "Business",
+      "label": "Business",
+      "specificFields": [
+        { "id": "registrationJurisdiction", "label": "Registration Jurisdiction", "type": "text" },
+        { "id": "entityIdentifier", "label": "Public Registration / Entity Code", "type": "text" },
+        { "id": "operatingModel", "label": "Operating Model", "type": "text" }
+      ]
+    },
+    {
+      "id": "Brand",
+      "label": "Brand",
+      "specificFields": [
+        { "id": "brandTagline", "label": "Brand Positioning / Tagline", "type": "text" },
+        { "id": "brandVoice", "label": "Brand Voice", "type": "text" },
+        { "id": "targetAudience", "label": "Core Audience", "type": "text" }
+      ]
+    },
+    {
+      "id": "Creative Studio",
+      "label": "Creative Studio",
+      "specificFields": [
+        { "id": "creativeDisciplines", "label": "Studio Disciplines", "type": "text" },
+        { "id": "studioFacility", "label": "Studio / Production Setup", "type": "text" },
+        { "id": "productionPipeline", "label": "Delivery Formats & Pipeline", "type": "textarea" }
+      ]
+    },
+    {
+      "id": "Software / Technology",
+      "label": "Software / Technology",
+      "specificFields": [
+        { "id": "techStack", "label": "Core Technical Stack", "type": "text" },
+        { "id": "deploymentModel", "label": "Deployment & Architecture Model", "type": "text" },
+        { "id": "repositoryRef", "label": "Repository / Workspace Reference ID", "type": "text" }
+      ]
+    },
+    {
+      "id": "E-Commerce",
+      "label": "E-Commerce",
+      "specificFields": [
+        { "id": "storefrontPlatform", "label": "Storefront Platform", "type": "text" },
+        { "id": "salesChannels", "label": "Sales Channels", "type": "text" },
+        { "id": "fulfillmentModel", "label": "Catalog & Fulfillment Model", "type": "textarea" }
+      ]
+    },
+    {
+      "id": "Organization",
+      "label": "Organization",
+      "specificFields": [
+        { "id": "organizationType", "label": "Organization Classification", "type": "text" },
+        { "id": "governanceModel", "label": "Governance Structure", "type": "text" },
+        { "id": "membershipScope", "label": "Charter / Membership Scope", "type": "textarea" }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "identity",
+      "label": "Identity",
+      "fields": ["displayName", "profileType", "brandName", "industry", "description", "localIcon", "primaryColor", "secondaryColor"]
+    },
+    {
+      "id": "businessInfo",
+      "label": "Business Information",
+      "fields": ["businessStructure", "location", "website", "publicContactDetails", "businessStage", "targetMarkets"]
+    },
+    {
+      "id": "servicesCapabilities",
+      "label": "Services & Capabilities",
+      "fields": ["services", "technicalCapabilities", "specializations", "equipmentAndSoftware", "certifications", "supportingEvidenceRefs"]
+    },
+    {
+      "id": "objectives",
+      "label": "Objectives",
+      "fields": ["mission", "vision", "strategicObjectives", "shortTermGoals", "longTermGoals"]
+    },
+    {
+      "id": "teamPersonnel",
+      "label": "Team & Personnel",
+      "ownership": "reference-only",
+      "sourceAppId": "human-core",
+      "fields": ["teamMemberRefs", "roles", "responsibilities", "humanCoreRelationship"]
+    },
+    {
+      "id": "portfolioAssets",
+      "label": "Portfolio & Assets",
+      "ownership": "reference-only",
+      "sourceAppIds": ["portfolio", "slate-asset-project-library", "smart-sheets"],
+      "fields": ["portfolioRefs", "projectRefs", "assetRefs", "associatedApplications"]
+    },
+    {
+      "id": "documentsBranding",
+      "label": "Documents & Branding",
+      "ownership": "reference-only",
+      "sourceAppIds": ["slate-notes", "fileBrowser"],
+      "fields": ["documentRefs", "brandInformation", "communicationStyle", "proposalPreferences"]
+    },
+    {
+      "id": "integrations",
+      "label": "Integrations",
+      "credentialsStored": false,
+      "fields": ["availableProviders", "connectionStatus", "requiredServices", "permissionsReadiness"]
+    }
+  ],
+  "privacyAndPortability": {
+    "localOnly": true,
+    "cloudSyncEnabled": false,
+    "disallowSecretKeys": ["apiKey", "apikey", "token", "secret", "password", "credential", "privateKey"],
+    "exportSchema": "slate-workspace-pro.business-profile-export.v1",
+    "confirmPermanentDelete": true,
+    "confirmImportConflictOverwrite": true
+  },
+  "futureIntegrationsRequired": [
+    { "id": "profiles.sync", "description": "Bi-directional cloud synchronization for workspace business profiles across devices." },
+    { "id": "humanCore.members.ref", "description": "Read-only lookup resolver turning Human Core personnel IDs into live member labels." },
+    { "id": "assets.projects.ref", "description": "Read-only resolver linking Asset & Project Library and Smart Sheets project IDs." },
+    { "id": "documents.branding.ref", "description": "Read-only resolver linking Slate Notes and File Browser branding templates." },
+    { "id": "integrations.providerStatus", "description": "Live connection readiness check per business profile without exposing raw API credentials." }
+  ]
+}

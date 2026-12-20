@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "1.0",
+  "phase": "UI-06",
+  "description": "Versioned local Target Context data contract for Slate Workspace Pro. Preserves Career Engine's native Employment state separately while storing local business profile and non-employment opportunity mode inputs.",
+  "storageKey": "workspace_pro_target_context_v1",
+  "employmentStorageNote": "Employment mode reads and writes directly through the preserved Career Engine React state inside aside.ce-panel-left without altering or overwriting its existing storage or document-generation contracts.",
+  "profiles": [
+    {
+      "id": "personal-professional",
+      "label": "Personal Professional Profile",
+      "syncStatus": "local-only",
+      "backendConnected": false
+    },
+    {
+      "id": "xelime",
+      "label": "XELIME",
+      "syncStatus": "local-only",
+      "backendConnected": false
+    },
+    {
+      "id": "ominex",
+      "label": "Ominex",
+      "syncStatus": "local-only",
+      "backendConnected": false
+    },
+    {
+      "id": "slate",
+      "label": "Slate",
+      "syncStatus": "local-only",
+      "backendConnected": false
+    }
+  ],
+  "defaultProfileId": "personal-professional",
+  "defaultMode": "employment",
+  "opportunityModes": [
+    {
+      "id": "employment",
+      "label": "Employment",
+      "storage": "career-engine-native",
+      "fields": [
+        { "id": "companyName", "label": "Company Name", "type": "text" },
+        { "id": "jobTitle", "label": "Target Job Title", "type": "text" },
+        { "id": "location", "label": "Coordinates / Location", "type": "text" },
+        { "id": "resumeFocusStyle", "label": "Resume Focus Style", "type": "select" },
+        { "id": "coverLetterTone", "label": "Cover Letter Tone", "type": "segmented" },
+        { "id": "jobSpecifications", "label": "Job Specifications Criteria", "type": "textarea" }
+      ],
+      "actions": [
+        { "id": "load-sample", "label": "Load Sample", "enabled": true },
+        { "id": "analyze-job", "label": "Analyze", "enabled": true },
+        { "id": "build-steps", "label": "Build Steps", "enabled": true },
+        { "id": "build-cv", "label": "Build CV", "enabled": true },
+        { "id": "build-letter", "label": "Build Letter", "enabled": true },
+        { "id": "create-packet", "label": "Create Full Custom Packet", "enabled": true }
+      ]
+    },
+    {
+      "id": "business-contract",
+      "label": "Business Contract",
+      "storage": "workspace_pro_target_context_v1.modes.business-contract",
+      "fields": [
+        { "id": "customerOrOrganization", "label": "Customer or Organization", "type": "text" },
+        { "id": "contractTitle", "label": "Contract Title", "type": "text" },
+        { "id": "serviceCategory", "label": "Service Category", "type": "text" },
+        { "id": "projectLocation", "label": "Project Location", "type": "text" },
+        { "id": "estimatedValue", "label": "Estimated Contract Value", "type": "text" },
+        { "id": "deadline", "label": "Deadline", "type": "date" },
+        { "id": "scopeOfWork", "label": "Scope of Work", "type": "textarea" },
+        { "id": "deliverables", "label": "Deliverables", "type": "textarea" },
+        { "id": "contractRequirements", "label": "Contract Requirements", "type": "textarea" }
+      ]
+    },
+    {
+      "id": "freelance",
+      "label": "Freelance",
+      "storage": "workspace_pro_target_context_v1.modes.freelance",
+      "fields": [
+        { "id": "client", "label": "Client", "type": "text" },
+        { "id": "projectTitle", "label": "Project Title", "type": "text" },
+        { "id": "service", "label": "Service", "type": "text" },
+        { "id": "estimatedBudget", "label": "Estimated Budget", "type": "text" },
+        { "id": "deadline", "label": "Deadline", "type": "date" },
+        { "id": "deliverables", "label": "Deliverables", "type": "textarea" },
+        { "id": "projectRequirements", "label": "Project Requirements", "type": "textarea" }
+      ]
+    },
+    {
+      "id": "architecture-design",
+      "label": "Architecture & Design",
+      "storage": "workspace_pro_target_context_v1.modes.architecture-design",
+      "fields": [
+        { "id": "clientOrOwner", "label": "Client / Project Owner", "type": "text" },
+        { "id": "projectName", "label": "Project Name", "type": "text" },
+        { "id": "projectType", "label": "Project Type", "type": "text" },
+        { "id": "location", "label": "Location", "type": "text" },
+        { "id": "designDiscipline", "label": "Design Discipline", "type": "text" },
+        { "id": "projectPhase", "label": "Project Phase", "type": "text" },
+        { "id": "requiredSoftware", "label": "Required Software or Capabilities", "type": "textarea" },
+        { "id": "deliverables", "label": "Deliverables", "type": "textarea" },
+        { "id": "projectRequirements", "label": "Project Requirements", "type": "textarea" }
+      ]
+    },
+    {
+      "id": "business-development",
+      "label": "Business Development",
+      "storage": "workspace_pro_target_context_v1.modes.business-development",
+      "fields": [
+        { "id": "businessOrBrand", "label": "Business or Brand", "type": "text" },
+        { "id": "opportunityName", "label": "Opportunity Name", "type": "text" },
+        { "id": "industry", "label": "Industry", "type": "text" },
+        { "id": "targetMarket", "label": "Target Market", "type": "text" },
+        { "id": "objective", "label": "Objective", "type": "textarea" },
+        { "id": "estimatedBudget", "label": "Estimated Budget", "type": "text" },
+        { "id": "targetMilestone", "label": "Target Milestone", "type": "text" },
+        { "id": "requirementsAndConstraints", "label": "Requirements and Constraints", "type": "textarea" }
+      ]
+    },
+    {
+      "id": "partnership",
+      "label": "Partnership",
+      "storage": "workspace_pro_target_context_v1.modes.partnership",
+      "conciseExpandable": true,
+      "fields": [
+        { "id": "partnerOrganization", "label": "Partner Organization", "type": "text" },
+        { "id": "partnershipTitle", "label": "Partnership Title", "type": "text" },
+        { "id": "collaborationScope", "label": "Collaboration Scope", "type": "textarea" },
+        { "id": "targetLaunchDate", "label": "Target Launch Date", "type": "date" },
+        { "id": "commercialTerms", "label": "Commercial & Governance Notes", "type": "textarea", "expandable": true },
+        { "id": "requirements", "label": "Partner Requirements", "type": "textarea", "expandable": true }
+      ]
+    },
+    {
+      "id": "government-contract",
+      "label": "Government Contract",
+      "storage": "workspace_pro_target_context_v1.modes.government-contract",
+      "conciseExpandable": true,
+      "fields": [
+        { "id": "agencyName", "label": "Agency / Issuing Entity", "type": "text" },
+        { "id": "solicitationTitle", "label": "Solicitation or Contract Title", "type": "text" },
+        { "id": "naicsCode", "label": "Service / NAICS Code", "type": "text" },
+        { "id": "bidDeadline", "label": "Bid Deadline", "type": "date" },
+        { "id": "estimatedAwardValue", "label": "Estimated Award Value", "type": "text", "expandable": true },
+        { "id": "complianceRequirements", "label": "Compliance & Clearance Notes", "type": "textarea", "expandable": true }
+      ]
+    },
+    {
+      "id": "internal-project",
+      "label": "Internal Project",
+      "storage": "workspace_pro_target_context_v1.modes.internal-project",
+      "conciseExpandable": true,
+      "fields": [
+        { "id": "initiativeName", "label": "Initiative Name", "type": "text" },
+        { "id": "owningDepartment", "label": "Owning Department", "type": "text" },
+        { "id": "objective", "label": "Objective", "type": "textarea" },
+        { "id": "targetMilestone", "label": "Target Milestone", "type": "text" },
+        { "id": "priority", "label": "Priority", "type": "select", "options": ["High", "Medium", "Low"], "expandable": true },
+        { "id": "dependenciesAndNotes", "label": "Dependencies & Resource Notes", "type": "textarea", "expandable": true }
+      ]
+    }
+  ],
+  "businessModeActions": [
+    { "id": "save-context", "label": "Save Context", "enabled": true, "scope": "local-storage" },
+    { "id": "reset-context", "label": "Reset", "enabled": true, "scope": "active-business-mode" },
+    { "id": "analyze-opportunity", "label": "Analyze Opportunity", "enabled": false, "reason": "Not configured" },
+    { "id": "prepare-strategy", "label": "Prepare Strategy", "enabled": false, "reason": "Not configured" },
+    { "id": "create-opportunity-packet", "label": "Create Opportunity Packet", "enabled": false, "reason": "Not configured" }
+  ],
+  "futureIntegrationsRequired": [
+    { "id": "profiles.sync", "description": "Synchronized business profile metadata & branding settings for Personal, XELIME, Ominex, and Slate." },
+    { "id": "targetContext.analyzeOpportunity", "description": "AI opportunity analysis pipeline for non-employment modes." },
+    { "id": "targetContext.prepareStrategy", "description": "Strategy Builder & Business Plan context handoff." },
+    { "id": "targetContext.createPacket", "description": "Multi-mode proposal, SOW, and opportunity packet generator (Phase UI-07+ Action Desk alignment)." }
+  ]
+}

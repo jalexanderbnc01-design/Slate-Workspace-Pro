@@ -19,12 +19,17 @@
     return nativeFetch(input, init);
   };
   try {
-    Object.defineProperty(window, 'fetch', {
-      value: customFetch,
-      writable: true,
-      configurable: true
-    });
+    const desc = Object.getOwnPropertyDescriptor(window, 'fetch');
+    if (desc && desc.writable) {
+      window.fetch = customFetch;
+    } else if (desc && desc.configurable) {
+      Object.defineProperty(window, 'fetch', {
+        value: customFetch,
+        writable: true,
+        configurable: true
+      });
+    }
   } catch (e) {
-    try { window.fetch = customFetch; } catch (_) {}
+    // Ignore read-only window.fetch
   }
 })();

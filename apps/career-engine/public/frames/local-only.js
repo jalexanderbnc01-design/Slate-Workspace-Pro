@@ -11,9 +11,25 @@
     }
   };
 
+  const assignSafe = (obj, prop, value) => {
+    try {
+      Object.defineProperty(obj, prop, {
+        configurable: true,
+        writable: true,
+        value,
+      });
+    } catch {
+      try {
+        obj[prop] = value;
+      } catch {
+        // read-only host global
+      }
+    }
+  };
+
   if (typeof window.fetch === 'function') {
     const originalFetch = window.fetch.bind(window);
-    window.fetch = (input, init) => {
+    assignSafe(window, 'fetch', (input, init) => {
       if (blocked(input)) {
         return Promise.resolve(new Response(JSON.stringify({ error: message }), {
           status: 503,
@@ -22,7 +38,7 @@
         }));
       }
       return originalFetch(input, init);
-    };
+    });
   }
 
   const originalOpen = XMLHttpRequest.prototype.open;
@@ -35,25 +51,25 @@
 
   if (typeof window.WebSocket === 'function') {
     const OriginalWebSocket = window.WebSocket;
-    window.WebSocket = class extends OriginalWebSocket {
+    assignSafe(window, 'WebSocket', class extends OriginalWebSocket {
       constructor(url, protocols) {
         if (blocked(url)) throw new Error(message);
         super(url, protocols);
       }
-    };
+    });
   }
 
   if (typeof window.EventSource === 'function') {
     const OriginalEventSource = window.EventSource;
-    window.EventSource = class extends OriginalEventSource {
+    assignSafe(window, 'EventSource', class extends OriginalEventSource {
       constructor(url, config) {
         if (blocked(url)) throw new Error(message);
         super(url, config);
       }
-    };
+    });
   }
 
   if (navigator.sendBeacon) {
-    navigator.sendBeacon = () => false;
+    assignSafe(navigator, 'sendBeacon', () => false);
   }
 })();

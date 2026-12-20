@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "1.0",
+  "phase": "UI-05",
+  "description": "Read-only adapter contracts for the Slate Workspace Pro Administration Dashboard. No duplicate databases or external backend connections are introduced in Phase UI-05; panels report disconnected/local-only states until owning applications implement these read-only interfaces.",
+  "layoutStorageKey": "workspace_pro_dashboard_layout_v1",
+  "summaryMetrics": [
+    { "id": "pending-tasks", "label": "Pending Tasks", "adapterId": "regimen.tasks", "ownerAppId": "slate-regimen", "status": "disconnected" },
+    { "id": "pending-approvals", "label": "Pending Approvals", "adapterId": "steward.approvals", "ownerAppId": "dataSteward", "status": "disconnected" },
+    { "id": "active-projects", "label": "Active Projects", "adapterId": "pm.projects", "ownerAppId": "smart-sheets", "status": "disconnected" },
+    { "id": "upcoming-events", "label": "Upcoming Events", "adapterId": "calendar.events", "ownerAppId": "slate-calendar", "status": "disconnected" },
+    { "id": "business-opportunities", "label": "Available Business Opportunities", "adapterId": "bd.opportunities", "ownerAppId": "jobs", "status": "disconnected" }
+  ],
+  "panels": [
+    {
+      "id": "daily-priorities",
+      "title": "Daily Priorities",
+      "defaultColSpan": 6,
+      "order": 1,
+      "collapsible": true,
+      "adapterId": "regimen.tasks",
+      "ownerAppId": "slate-regimen",
+      "status": "disconnected",
+      "requiredFields": ["title", "priority", "deadline", "sourceApp", "status"],
+      "notes": "Read-only view of prioritized tasks from Slate Regimen."
+    },
+    {
+      "id": "approval-queue",
+      "title": "Approval Queue",
+      "defaultColSpan": 6,
+      "order": 2,
+      "collapsible": true,
+      "adapterId": "steward.approvals",
+      "ownerAppId": "dataSteward",
+      "status": "disconnected",
+      "requiredFields": ["proposedAction", "source", "assignedAgent", "status", "reviewUrl"],
+      "notes": "No simulated approvals permitted. Review actions open Data Steward directly."
+    },
+    {
+      "id": "todays-schedule",
+      "title": "Today's Schedule",
+      "defaultColSpan": 4,
+      "order": 3,
+      "collapsible": true,
+      "adapterId": "calendar.events",
+      "ownerAppId": "slate-calendar",
+      "status": "partial-local",
+      "requiredFields": ["eventId", "title", "startAt", "endAt", "sourceApp"],
+      "notes": "Month calendar renders from real system clock; synced events require Slate Calendar adapter."
+    },
+    {
+      "id": "active-projects",
+      "title": "Active Projects",
+      "defaultColSpan": 8,
+      "order": 4,
+      "collapsible": true,
+      "adapterId": "pm.projects",
+      "ownerAppId": "smart-sheets",
+      "secondaryAppId": "slate-asset-project-library",
+      "status": "disconnected",
+      "requiredFields": ["projectName", "status", "progressPct", "nextMilestone", "ownerAppId"],
+      "notes": "Aggregates active project records from Smart Sheets and Slate Asset & Project Library."
+    },
+    {
+      "id": "business-opportunities",
+      "title": "Business Opportunities",
+      "defaultColSpan": 6,
+      "order": 5,
+      "collapsible": true,
+      "adapterId": "bd.opportunities",
+      "ownerAppId": "jobs",
+      "status": "disconnected",
+      "requiredFields": ["opportunity", "organization", "opportunityType", "status"],
+      "notes": "Read-only feed from Contracts & Opportunities."
+    },
+    {
+      "id": "knowledge-updates",
+      "title": "Knowledge Updates",
+      "defaultColSpan": 6,
+      "order": 6,
+      "collapsible": true,
+      "adapterId": "knowledge.recent",
+      "ownerAppId": "slate-notes",
+      "status": "disconnected",
+      "requiredFields": ["title", "updatedAt", "sourceApp", "kind"],
+      "notes": "Recently accessed documents from Slate Notes and internal Notes."
+    },
+    {
+      "id": "agents-automation",
+      "title": "Agents & Automation",
+      "defaultColSpan": 4,
+      "order": 7,
+      "collapsible": true,
+      "adapterId": "ai.agents",
+      "ownerAppId": "aichat",
+      "secondaryAppId": "settingsApis",
+      "status": "disconnected",
+      "requiredFields": ["agentName", "status", "executionReadiness", "pendingCount"],
+      "notes": "Reports honest AI configuration status; never executes autonomous tasks in UI-05."
+    },
+    {
+      "id": "business-performance",
+      "title": "Business Performance",
+      "defaultColSpan": 4,
+      "order": 8,
+      "collapsible": true,
+      "adapterId": "commerce.summary",
+      "ownerAppId": "shopify",
+      "status": "local-only",
+      "requiredFields": ["commerceStatus", "mode", "lastSyncedAt"],
+      "notes": "Commerce backend requests are blocked by /frames/local-only.js."
+    },
+    {
+      "id": "recent-activity",
+      "title": "Recent Activity",
+      "defaultColSpan": 4,
+      "order": 9,
+      "collapsible": true,
+      "adapterId": "shell.sessionActivity",
+      "ownerAppId": null,
+      "status": "live-local",
+      "requiredFields": ["timestamp", "type", "detail", "targetAppId"],
+      "notes": "Tracks genuine in-session navigation and refresh events in memory only."
+    },
+    {
+      "id": "system-status",
+      "title": "System Status",
+      "defaultColSpan": 12,
+      "order": 10,
+      "collapsible": true,
+      "adapterId": "shell.systemHealth",
+      "ownerAppId": "settingsApis",
+      "secondaryAppId": "vpn-client-dashboard",
+      "status": "live-local",
+      "requiredFields": ["localOnly", "apiHealth", "aiConfigured", "departments", "activeApps", "embeddedFrames"],
+      "notes": "Populated truthfully from /api/health probe, local-only guard, and shell registry."
+    }
+  ],
+  "quickActions": [
+    { "id": "create-task", "label": "Create Task", "targetAppId": "slate-regimen", "behavior": "navigate-only" },
+    { "id": "create-note", "label": "Create Note", "targetAppId": "slate-notes", "behavior": "navigate-only" },
+    { "id": "open-calendar", "label": "Open Calendar", "targetAppId": "slate-calendar", "behavior": "navigate-only" },
+    { "id": "review-approvals", "label": "Review Approvals", "targetAppId": "dataSteward", "behavior": "navigate-only" },
+    { "id": "create-project", "label": "Create Project", "targetAppId": "smart-sheets", "behavior": "navigate-only" },
+    { "id": "find-opportunities", "label": "Find Opportunities", "targetAppId": "jobs", "behavior": "navigate-only" },
+    { "id": "open-strategy-builder", "label": "Open Strategy Builder", "targetAppId": "arduplan", "behavior": "navigate-only" }
+  ]
+}

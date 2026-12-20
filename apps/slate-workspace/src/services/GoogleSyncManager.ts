@@ -153,7 +153,17 @@ class GoogleSyncManagerService {
     try {
       const saved = localStorage.getItem(CONFIG_STORAGE_KEY);
       if (saved) {
-        this.config = { ...this.config, ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          this.config = {
+            ...this.config,
+            ...parsed,
+            customPreferences:
+              parsed.customPreferences && typeof parsed.customPreferences === 'object'
+                ? { ...this.config.customPreferences, ...parsed.customPreferences }
+                : this.config.customPreferences,
+          };
+        }
       }
     } catch {
       // use defaults

@@ -101,9 +101,9 @@ function mapGoogleUrlToProxy(url: string): string {
   return url;
 }
 
-// Global fetch interceptor
-const originalFetch = window.fetch;
-window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+// Global fetch interceptor (safe against getter-only or non-configurable window.fetch)
+const originalFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : window.fetch;
+const slateWrappedFetch = function (input: RequestInfo | URL, init?: RequestInit) {
   let url = '';
   if (typeof input === 'string') {
     url = input;
@@ -136,6 +136,19 @@ window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
   
   return originalFetch(input, init);
 };
+try {
+  Object.defineProperty(window, 'fetch', {
+    configurable: true,
+    writable: true,
+    value: slateWrappedFetch,
+  });
+} catch {
+  try {
+    window.fetch = slateWrappedFetch;
+  } catch {
+    // window.fetch is read-only/non-configurable in this host
+  }
+}
 
 export class GoogleOAuthManagerService {
   private static instance: GoogleOAuthManagerService;
@@ -151,7 +164,13 @@ export class GoogleOAuthManagerService {
   private pkceSupported: boolean = false;
   private clientId: string =
     (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID ||
-    localStorage.getItem('slate_google_client_id') ||
+    (() => {
+      try {
+        return localStorage.getItem('slate_google_client_id');
+      } catch {
+        return null;
+      }
+    })() ||
     '1087377485225-ri4da2ud8d7s695garc7ihoc9147a2c0.apps.googleusercontent.com';
 
   public static readonly BASIC_SCOPES = [
@@ -310,6 +329,14 @@ export class GoogleOAuthManagerService {
           try { sessionStorage.removeItem('slate_google_oauth'); } catch {}
           this.notify();
         }
+      } else if (res.status === 503) {
+        this.pkceSupported = false;
+        this.serverConnected = false;
+        this.accessToken = null;
+        this.expiresAt = null;
+        this.grantedScopes = [];
+        try { sessionStorage.removeItem('slate_google_oauth'); } catch {}
+        this.notify();
       }
     } catch (err) {
       console.warn('Failed to sync OAuth with backend:', err);
@@ -504,10 +531,10 @@ export class GoogleOAuthManagerService {
       const raw = sessionStorage.getItem('slate_google_oauth');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed.token && parsed.expiresAt && Date.now() < parsed.expiresAt) {
+        if (parsed && typeof parsed === 'object' && parsed.token && parsed.expiresAt && Date.now() < parsed.expiresAt) {
           this.accessToken = parsed.token;
           this.expiresAt = parsed.expiresAt;
-          this.grantedScopes = parsed.scopes || [];
+          this.grantedScopes = Array.isArray(parsed.scopes) ? parsed.scopes : [];
         }
       }
     } catch {

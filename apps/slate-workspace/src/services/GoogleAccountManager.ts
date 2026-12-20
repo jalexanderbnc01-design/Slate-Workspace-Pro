@@ -52,7 +52,12 @@ class GoogleAccountManagerService {
     try {
       const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
       if (raw) {
-        this.accounts = JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        this.accounts = Array.isArray(parsed)
+          ? parsed.filter((a) => a && typeof a === 'object' && typeof a.id === 'string')
+          : [];
+      } else {
+        this.accounts = [];
       }
       const active = localStorage.getItem(ACTIVE_ACCOUNT_KEY);
       if (active && this.accounts.some((a) => a.id === active)) {
@@ -61,7 +66,8 @@ class GoogleAccountManagerService {
         this.activeAccountId = this.accounts[0].id;
       }
     } catch {
-      // storage unavailable
+      this.accounts = [];
+      this.activeAccountId = null;
     }
   }
 
@@ -106,10 +112,11 @@ class GoogleAccountManagerService {
   }
 
   public getState(): AccountState {
+    const safeAccounts = Array.isArray(this.accounts) ? [...this.accounts] : [];
     return {
       status: this.status,
       profile: this.profile,
-      accounts: [...this.accounts],
+      accounts: safeAccounts,
       activeAccountId: this.activeAccountId,
       lastSyncTime: this.lastSyncTime,
       errorMessage: this.errorMessage,
@@ -139,7 +146,7 @@ class GoogleAccountManagerService {
   }
 
   public getAccounts(): ConnectedGoogleAccount[] {
-    return [...this.accounts];
+    return Array.isArray(this.accounts) ? [...this.accounts] : [];
   }
 
   public getActiveAccount(): ConnectedGoogleAccount | null {
@@ -223,6 +230,14 @@ class GoogleAccountManagerService {
   ): Promise<GoogleUserProfile | null> {
     try {
       const res = await fetch('http://127.0.0.1:3002/api/google/openidconnect/v1/userinfo');
+
+      if (res.status === 503) {
+        this.status = 'NOT_CONNECTED';
+        this.profile = null;
+        this.errorMessage = null;
+        this.notify();
+        return null;
+      }
 
       if (!res.ok) {
         throw new Error(`UserInfo API returned ${res.status}: ${res.statusText}`);

@@ -1,0 +1,607 @@
+/* Slate Workspace Pro — Global Shell Composition Styles (Phases UI-02, UI-03 & UI-04)
+ * Consumes semantic design tokens from workspace-pro-tokens.css.
+ * Scoped strictly to the outer administration shell; never injected into iframes.
+ */
+
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--swp-bg);
+  color: var(--swp-text);
+  font-family: var(--swp-font-sans);
+}
+
+.ce-shell {
+  min-height: 100vh;
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  background-color: var(--swp-bg);
+  color: var(--swp-text);
+  font-family: var(--swp-font-sans);
+}
+
+/* Global Topbar Identity & Controls */
+.ce-topbar {
+  min-height: var(--swp-topbar-height);
+  padding: var(--swp-space-2) var(--swp-space-4);
+  gap: var(--swp-space-3);
+  background-color: var(--swp-surface-app);
+  border-bottom: 1px solid var(--swp-border);
+  flex-wrap: nowrap;
+}
+
+.ce-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--swp-control-sm);
+  height: var(--swp-control-sm);
+  border-radius: var(--swp-radius-md);
+  overflow: hidden;
+  background: var(--swp-accent);
+  color: var(--swp-text-on-accent);
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
+.ce-logo-badge svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.wp-brand-group {
+  display: flex;
+  align-items: center;
+  gap: var(--swp-space-2);
+  min-width: 0;
+}
+
+.wp-brand-title {
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-base);
+  font-weight: var(--swp-weight-bold);
+  letter-spacing: -0.01em;
+  color: var(--swp-text);
+  white-space: nowrap;
+}
+
+.wp-panel-toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swp-space-1);
+  flex-shrink: 0;
+}
+
+.wp-shell-btn,
+.ce-topbar button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--swp-control-md);
+  padding: 0 var(--swp-space-3);
+  border-radius: var(--swp-radius-sm);
+  border: 1px solid var(--swp-border);
+  background-color: var(--swp-surface-panel);
+  color: var(--swp-text);
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-xs);
+  font-weight: var(--swp-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color var(--swp-duration-fast) var(--swp-ease),
+    background-color var(--swp-duration-fast) var(--swp-ease),
+    border-color var(--swp-duration-fast) var(--swp-ease);
+}
+
+.wp-shell-btn:hover,
+.ce-topbar button:hover {
+  color: var(--swp-text);
+  background-color: var(--swp-surface-elevated);
+  border-color: var(--swp-border-strong);
+}
+
+.wp-shell-btn[aria-pressed="true"] {
+  color: var(--swp-text);
+  background-color: var(--swp-accent-soft);
+  border-color: var(--swp-accent-border);
+}
+
+.wp-shell-btn:focus-visible,
+.ce-topbar button:focus-visible {
+  outline: var(--swp-focus-outline);
+  outline-offset: -1px;
+}
+
+.wp-shell-btn svg,
+.ce-topbar button svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Global shell inputs, dropdowns, search & tooltips (never injected into iframes) */
+.ce-shell .ce-input,
+.ce-shell input[type="search"],
+.ce-shell select {
+  height: var(--swp-control-md);
+  background-color: var(--swp-bg);
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-md);
+  color: var(--swp-text);
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-sm);
+  transition: border-color var(--swp-duration-fast) var(--swp-ease),
+    box-shadow var(--swp-duration-fast) var(--swp-ease);
+}
+
+.ce-shell input[type="search"],
+.ce-shell select {
+  padding: 0 var(--swp-space-3);
+}
+
+.ce-shell .ce-input:hover,
+.ce-shell input[type="search"]:hover,
+.ce-shell select:hover {
+  border-color: var(--swp-border-strong);
+}
+
+.ce-shell .ce-input:focus,
+.ce-shell .ce-input:focus-visible,
+.ce-shell input[type="search"]:focus-visible,
+.ce-shell select:focus-visible {
+  outline: none;
+  border-color: var(--swp-accent);
+  box-shadow: 0 0 0 2px var(--swp-accent-soft);
+}
+
+.ce-shell [role="menu"],
+.ce-shell [role="listbox"] {
+  background-color: var(--swp-surface-overlay);
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-md);
+  box-shadow: var(--swp-shadow-popover);
+  color: var(--swp-text);
+}
+
+.ce-shell [role="tooltip"] {
+  background-color: var(--swp-surface-overlay);
+  border: 1px solid var(--swp-border-strong);
+  border-radius: var(--swp-radius-sm);
+  color: var(--swp-text);
+  font-size: var(--swp-text-xs);
+  padding: var(--swp-space-1) var(--swp-space-2);
+  box-shadow: var(--swp-shadow-popover);
+}
+
+@media (max-width: 720px) {
+  .ce-topbar {
+    flex-wrap: wrap;
+    padding: var(--swp-space-2) var(--swp-space-3);
+  }
+
+  .wp-shell-btn .wp-btn-label {
+    display: none;
+  }
+
+  .wp-brand-title {
+    font-size: var(--swp-text-sm);
+  }
+}
+
+/* Phase UI-02 Two-Level Navigation (Standardized with Phase UI-04 tokens) */
+#workspace-pro-nav {
+  position: sticky;
+  top: var(--swp-topbar-height);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  background-color: var(--swp-surface-app);
+  border-bottom: 1px solid var(--swp-border);
+  font-family: var(--swp-font-sans);
+}
+
+#workspace-pro-dept-bar {
+  display: flex;
+  align-items: stretch;
+  gap: var(--swp-space-1);
+  min-height: var(--swp-nav-row-height);
+  padding: 0 var(--swp-space-3);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  min-width: 0;
+  background-color: var(--swp-surface-app);
+  border-bottom: 1px solid var(--swp-border-subtle);
+}
+
+#workspace-pro-dept-bar::-webkit-scrollbar,
+#workspace-pro-app-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.wp-dept-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--swp-text-secondary);
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-xs);
+  font-weight: var(--swp-weight-semibold);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 0 var(--swp-space-3);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color var(--swp-duration-fast) var(--swp-ease),
+    background-color var(--swp-duration-fast) var(--swp-ease),
+    border-color var(--swp-duration-fast) var(--swp-ease);
+}
+
+.wp-dept-tab:hover {
+  color: var(--swp-text);
+  background-color: var(--swp-surface-panel);
+}
+
+.wp-dept-tab.active {
+  color: var(--swp-text);
+  background-color: var(--swp-accent-soft);
+  border-bottom-color: var(--swp-accent);
+}
+
+#workspace-pro-app-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--swp-space-1);
+  min-height: calc(var(--swp-nav-row-height) + 4px);
+  padding: var(--swp-space-1) var(--swp-space-3);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  min-width: 0;
+  background-color: var(--swp-bg);
+}
+
+.wp-app-tab {
+  appearance: none;
+  height: var(--swp-control-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--swp-radius-sm);
+  color: var(--swp-text-secondary);
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-sm);
+  font-weight: var(--swp-weight-medium);
+  line-height: 1;
+  padding: 0 var(--swp-space-3);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color var(--swp-duration-fast) var(--swp-ease),
+    background-color var(--swp-duration-fast) var(--swp-ease),
+    border-color var(--swp-duration-fast) var(--swp-ease);
+}
+
+.wp-app-tab:hover {
+  color: var(--swp-text);
+  background-color: var(--swp-surface-panel);
+}
+
+.wp-app-tab.active {
+  color: var(--swp-text);
+  background-color: var(--swp-surface-elevated);
+  border-color: var(--swp-accent-border);
+  font-weight: var(--swp-weight-semibold);
+}
+
+.wp-dept-tab:focus-visible,
+.wp-app-tab:focus-visible {
+  outline: var(--swp-focus-outline);
+  outline-offset: -2px;
+}
+
+/* Body, Side Panels & Automatic Center Workspace Expansion */
+main.ce-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  overflow-x: hidden;
+  background-color: var(--swp-bg);
+}
+
+@media (min-width: 1280px) {
+  main.ce-body {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
+
+main.ce-body > section.flex-1.min-w-0 {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: auto;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--swp-bg);
+}
+
+main.ce-body > section.flex-1.min-w-0[data-wp-framed-active="true"] {
+  min-height: calc(100vh - var(--wp-chrome-height, 152px));
+  height: calc(100vh - var(--wp-chrome-height, 152px));
+  overflow: hidden;
+}
+
+#workspace-pro-application-host {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--swp-bg);
+}
+
+#workspace-pro-application-host iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--swp-bg);
+}
+
+/* Side Panel Styling */
+aside.ce-panel-left,
+aside.ce-panel-right {
+  background-color: var(--swp-surface-panel);
+  border-color: var(--swp-border);
+}
+
+aside.ce-panel-left .ce-panel-header,
+aside.ce-panel-right .ce-panel-header {
+  min-height: var(--swp-control-lg);
+  padding: var(--swp-space-2) var(--swp-space-3);
+  background-color: var(--swp-surface-app);
+  border-bottom: 1px solid var(--swp-border);
+}
+
+aside.ce-panel-left .ce-shelf-card,
+aside.ce-panel-right .ce-shelf-card {
+  background-color: var(--swp-surface-app);
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-md);
+  padding: var(--swp-space-3);
+}
+
+/* True independent collapse for both left and right panels at ALL viewport sizes */
+aside.ce-panel-left.wp-panel-collapsed,
+aside.ce-panel-right.wp-panel-collapsed {
+  display: none !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+}
+
+@media (min-width: 1280px) {
+  aside.ce-panel-left:not(.wp-panel-collapsed) {
+    width: var(--swp-panel-left-width) !important;
+    min-width: var(--swp-panel-left-width) !important;
+  }
+
+  aside.ce-panel-right:not(.wp-panel-collapsed) {
+    width: var(--swp-panel-right-width) !important;
+    min-width: var(--swp-panel-right-width) !important;
+  }
+}
+
+@media (max-width: 1279px) {
+  aside.ce-panel-left:not(.wp-panel-collapsed),
+  aside.ce-panel-right:not(.wp-panel-collapsed) {
+    width: 100%;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+}
+
+.wp-native-panel-hidden {
+  display: none !important;
+}
+
+/* Context-sensitive panels for non-career applications */
+.wp-context-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--swp-surface-panel);
+  color: var(--swp-text);
+}
+
+.wp-context-header {
+  min-height: var(--swp-control-lg);
+  padding: var(--swp-space-2) var(--swp-space-3);
+  background-color: var(--swp-surface-app);
+  border-bottom: 1px solid var(--swp-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swp-space-2);
+}
+
+.wp-context-title {
+  font-family: var(--swp-font-mono);
+  font-weight: var(--swp-weight-semibold);
+  color: var(--swp-text-secondary);
+  font-size: var(--swp-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.wp-context-body {
+  padding: var(--swp-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--swp-space-3);
+  font-size: var(--swp-text-sm);
+}
+
+.wp-context-card {
+  background-color: var(--swp-surface-app);
+  border: 1px solid var(--swp-border);
+  border-radius: var(--swp-radius-md);
+  padding: var(--swp-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--swp-space-1);
+}
+
+.wp-context-label {
+  font-family: var(--swp-font-mono);
+  font-size: var(--swp-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--swp-text-secondary);
+}
+
+.wp-context-value {
+  font-size: var(--swp-text-sm);
+  font-weight: var(--swp-weight-semibold);
+  color: var(--swp-text);
+  word-break: break-word;
+}
+
+.wp-context-muted {
+  font-size: var(--swp-text-xs);
+  color: var(--swp-text-secondary);
+  line-height: var(--swp-leading-normal);
+  margin: 0;
+}
+
+.wp-context-action-btn {
+  appearance: none;
+  width: 100%;
+  height: var(--swp-control-md);
+  text-align: left;
+  padding: 0 var(--swp-space-3);
+  border-radius: var(--swp-radius-sm);
+  border: 1px solid var(--swp-border);
+  background-color: var(--swp-surface-panel);
+  color: var(--swp-text);
+  font-family: var(--swp-font-sans);
+  font-size: var(--swp-text-sm);
+  font-weight: var(--swp-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--swp-duration-fast) var(--swp-ease),
+    border-color var(--swp-duration-fast) var(--swp-ease);
+}
+
+.wp-context-action-btn:hover {
+  background-color: var(--swp-surface-elevated);
+  border-color: var(--swp-border-strong);
+}
+
+.wp-context-action-btn:focus-visible {
+  outline: var(--swp-focus-outline);
+  outline-offset: -1px;
+}
+
+/* Global Footer — Truthful Workspace Pro Status Area */
+footer.ce-footer {
+  background-color: var(--swp-surface-app);
+  border-top: 1px solid var(--swp-border);
+  padding: var(--swp-space-2) var(--swp-space-4);
+  min-height: var(--swp-footer-height);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swp-space-2) var(--swp-space-4);
+  font-family: var(--swp-font-mono);
+  font-size: var(--swp-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--swp-text-secondary);
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+footer.ce-footer > .wp-legacy-footer-hidden {
+  display: none !important;
+}
+
+#workspace-pro-footer-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swp-space-2) var(--swp-space-4);
+  width: 100%;
+  min-width: 0;
+}
+
+.wp-footer-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swp-space-2) var(--swp-space-3);
+  min-width: 0;
+}
+
+.wp-footer-brand {
+  color: var(--swp-text);
+  font-weight: var(--swp-weight-semibold);
+  white-space: nowrap;
+}
+
+.wp-footer-sep {
+  color: var(--swp-border-strong);
+  user-select: none;
+}
+
+.wp-footer-item {
+  color: var(--swp-text-secondary);
+  white-space: nowrap;
+}
+
+.wp-footer-item strong {
+  color: var(--swp-text);
+  font-weight: var(--swp-weight-semibold);
+}
+
+.wp-footer-item[data-wp-service-status="unavailable"] {
+  color: #fca5a5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-shell-btn,
+  .ce-topbar button,
+  .wp-dept-tab,
+  .wp-app-tab,
+  .wp-context-action-btn,
+  .ce-shell .ce-input,
+  .ce-shell input[type="search"],
+  .ce-shell select {
+    transition: none !important;
+  }
+}

@@ -53,8 +53,12 @@ export class SlateDesktopBridgeService implements SlateDesktopFileBridge {
    * Initializes the global window.slateFiles bridge interface.
    */
   private initializeBridge(): void {
-    if (typeof window !== 'undefined' && !window.slateFiles) {
-      window.slateFiles = this;
+    try {
+      if (typeof window !== 'undefined' && !window.slateFiles) {
+        window.slateFiles = this;
+      }
+    } catch {
+      // Ignore read-only global descriptor errors
     }
   }
 

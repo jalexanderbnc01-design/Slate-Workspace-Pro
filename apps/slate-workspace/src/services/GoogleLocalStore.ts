@@ -72,7 +72,7 @@ export class GoogleLocalStoreService {
   private dbPromise: Promise<IDBDatabase> | null = null;
 
   private constructor() {
-    this.initDB();
+    this.initDB().catch(() => {});
   }
 
   public static getInstance(): GoogleLocalStoreService {
