@@ -19,6 +19,16 @@
     "localOnly": true,
     "healthEndpoint": "/api/health"
   },
+  "home": {
+    "id": "workspace-pro-home",
+    "label": "Home",
+    "kind": "shell-route",
+    "src": "/apps/career-engine/home/ui_wireframe_dashboard_in_center.html",
+    "originalSource": "C:/Users/jaime hernandez/Downloads/ui_wireframe_dashboard_in_center.html",
+    "panelContract": "/docs/panel_areas.md",
+    "defaultPanels": { "left": false, "right": false },
+    "registeredApplicationCountExcluded": true
+  },
   "businessProfiles": {
     "contract": "/shared/contracts/business-profiles.json",
     "storageKey": "workspace_pro_business_profiles_v1",
@@ -83,6 +93,7 @@
     "switchBehavior": "activate-last-used-app",
     "stateStorageKey": "workspace_pro_nav_state_v1",
     "layoutStorageKey": "workspace_pro_layout_state_v1",
+    "defaultPage": "workspace-pro-home",
     "defaultDepartmentId": "command-center",
     "defaultAppId": "mainUi"
   },
@@ -100,7 +111,7 @@
     {
       "id": "business-development",
       "label": "BUSINESS DEVELOPMENT",
-      "appIds": ["careerPlan", "arduplan", "jobs", "clay", "matchScore", "xcms"]
+      "appIds": ["careerPlan", "arduplan", "jobs", "clay", "matchScore", "xcms", "accountBrief"]
     },
     {
       "id": "project-management",
@@ -146,9 +157,10 @@
     { "id": "careerPlan", "label": "Business Plan", "previousLabel": "Career Plan", "departmentId": "business-development", "kind": "native", "contextCategory": "career", "defaultPanels": { "left": true, "right": true } },
     { "id": "arduplan", "label": "Strategy Builder", "previousLabel": "ArduPlan / ArduBlock", "departmentId": "business-development", "kind": "framed", "src": "/frames/arduplan/arduplan.html", "contextCategory": "general", "defaultPanels": { "left": false, "right": false } },
     { "id": "jobs", "label": "Contracts & Opportunities", "previousLabel": "Columbus Jobs", "departmentId": "business-development", "kind": "native", "contextCategory": "career", "defaultPanels": { "left": true, "right": true } },
-    { "id": "clay", "label": "Clay Pipeline", "departmentId": "business-development", "kind": "native", "contextCategory": "general", "defaultPanels": { "left": false, "right": false } },
+    { "id": "clay", "label": "Relationship Management (RM)", "departmentId": "business-development", "kind": "framed", "contextCategory": "general", "defaultPanels": { "left": false, "right": false } },
     { "id": "matchScore", "label": "Match Score Matrix", "departmentId": "business-development", "kind": "native", "contextCategory": "career", "defaultPanels": { "left": true, "right": true } },
     { "id": "xcms", "label": "XELIME System", "departmentId": "business-development", "kind": "native", "contextCategory": "general", "defaultPanels": { "left": false, "right": false } },
+    { "id": "accountBrief", "label": "Account Brief", "departmentId": "business-development", "kind": "framed", "src": "/apps/career-engine/account-brief/account-brief.html", "contextCategory": "general", "defaultPanels": { "left": false, "right": false } },
     { "id": "smart-sheets", "label": "Smart Sheets", "departmentId": "project-management", "kind": "framed", "src": "/frames/smart-sheets/index.html", "contextCategory": "general", "defaultPanels": { "left": false, "right": false } },
     { "id": "steps", "label": "Checklist Steps", "departmentId": "project-management", "kind": "native", "contextCategory": "career", "defaultPanels": { "left": true, "right": true } },
     { "id": "slate-asset-project-library", "label": "Slate Asset & Project Library", "departmentId": "project-management", "kind": "framed", "src": "/frames/slate-asset-project-library/index.html", "contextCategory": "general", "defaultPanels": { "left": false, "right": false } },

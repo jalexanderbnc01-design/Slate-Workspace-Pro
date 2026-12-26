@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pipesale BI Studio — Revenue &amp; $9B Budget Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F4F5F7;
+      --bg-sidebar: #F8F9FB;
+      --bg-card: #FFFFFF;
+      --border: #E6E8EE;
+      --border-strong: #D1D5DB;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-faint: #94A3B8;
+
+      --emerald: #10B981;
+      --emerald-text: #0D9488;
+      --emerald-bg: #ECFDF5;
+      --rose: #F43F5E;
+      --rose-text: #E11D48;
+      --rose-bg: #FFF1F2;
+      --indigo: #6366F1;
+      --indigo-text: #4F46E5;
+      --indigo-bg: #EEF2FF;
+      --violet: #7C3AED;
+      --blue: #3B82F6;
+      --blue-soft: #60A5FA;
+      --blue-bg: #EFF6FF;
+
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-pill: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-float: 0 10px 28px rgba(15, 23, 42, 0.12);
+      --radius-card: 14px;
+      --sidebar-w: 232px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      height: 100%;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 10px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+      transition: transform 0.2s ease;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 14.5px;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: #0F172A;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--indigo-bg);
+      color: var(--indigo-text);
+    }
+
+    .nav-section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      color: var(--text-faint);
+      padding: 14px 10px 5px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7.5px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.75px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+      margin-bottom: 1px;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-primary);
+    }
+    .nav-btn.active {
+      background: #FFFFFF;
+      border-color: var(--border);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-pill);
+    }
+    .nav-btn .nav-ico {
+      width: 15px;
+      height: 15px;
+      color: #64748B;
+      flex-shrink: 0;
+    }
+    .nav-btn.active .nav-ico {
+      color: #635BFF;
+    }
+    .nav-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: #EEF2FF;
+      color: #4F46E5;
+    }
+
+    .sidebar-spacer { flex: 1; }
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 12px;
+    }
+
+    /* Main Container */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 18px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .mobile-menu-btn {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--text-primary);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .mission-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--text-secondary);
+    }
+    .mission-chip.m34 { background: #F5F3FF; border-color: #DDD6FE; color: #6D28D9; }
+    .mission-chip.m35 { background: #FFF1F2; border-color: #FECDD3; color: #BE123C; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .quick-switch {
+      display: inline-flex;
+      background: #ECEEF2;
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .quick-switch button {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .quick-switch button.active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-pill);
+    }
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-pill);
+      transition: all 0.12s;
+    }
+    .icon-btn:hover { background: #F8FAFC; color: var(--text-primary); }
+
+    /* Toolbar Pill Strip */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-pills {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-pill);
+      white-space: nowrap;
+    }
+    .pill select {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      outline: none;
+      padding-right: 2px;
+    }
+    .crumb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    .crumb-badge.m34 { background: #F3E8FF; color: #7C3AED; }
+    .crumb-badge.m35 { background: #FFE4E6; color: #E11D48; }
+
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-pill);
+      min-width: 210px;
+      max-width: 270px;
+      flex: 1;
+    }
+    .search-pill input {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-primary);
+      width: 100%;
+    }
+    .search-pill input::placeholder { color: var(--text-faint); }
+
+    /* Two-column Workspace Layout */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 348px;
+      gap: 14px;
+      align-items: start;
+    }
+    .workspace-grid.charts-focus {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .card-pad { padding: 16px 18px; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    /* Formula Bar */
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #FAFBFD;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .formula-search {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 160px;
+      flex: 1;
+    }
+    .formula-search input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-primary);
+      width: 100%;
+    }
+    .formula-inspector {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .formula-inspector code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--indigo-text);
+      font-weight: 600;
+    }
+
+    /* Spreadsheet Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.sheet {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.25px;
+    }
+    table.sheet thead th {
+      text-align: right;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      color: var(--text-muted);
+      padding: 9px 12px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.sheet thead th:first-child { text-align: left; padding-left: 16px; min-width: 215px; }
+    table.sheet thead th:nth-child(2) { text-align: left; min-width: 90px; }
+
+    table.sheet tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #F1F3F7;
+      text-align: right;
+      white-space: nowrap;
+      vertical-align: middle;
+      position: relative;
+      transition: background 0.08s;
+    }
+    .compact-mode table.sheet tbody td { padding: 5.5px 10px; font-size: 11.75px; }
+    table.sheet tbody td:first-child { text-align: left; padding-left: 16px; color: var(--text-secondary); font-weight: 500; }
+    table.sheet tbody td:nth-child(2) { text-align: left; color: var(--text-primary); font-weight: 500; }
+    table.sheet tbody tr.data-row:hover td { background: #F8FAFC; }
+
+    table.sheet tbody tr.group-row td {
+      text-align: left;
+      padding: 9px 16px 7px;
+      font-size: 11.75px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      border-bottom: 1px solid #F1F3F7;
+    }
+    .group-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 7px;
+      vertical-align: middle;
+      transform: translateY(-0.5px);
+    }
+    .var-prefix {
+      display: inline-block;
+      width: 14px;
+      color: var(--text-faint);
+      font-weight: 600;
+      font-size: 11px;
+      margin-right: 4px;
+    }
+    .var-custom-del {
+      opacity: 0;
+      border: none;
+      background: transparent;
+      color: var(--rose-text);
+      font-size: 11px;
+      cursor: pointer;
+      margin-left: 6px;
+      padding: 0 3px;
+    }
+    tr.data-row:hover .var-custom-del { opacity: 1; }
+
+    /* Cell color coding */
+    .val-emerald { color: var(--emerald-text); font-weight: 600; }
+    .val-rose { color: var(--rose-text); font-weight: 600; }
+    .val-indigo { color: var(--indigo-text); font-weight: 600; }
+    .val-blue { color: #2563EB; font-weight: 600; }
+    .val-computed { color: var(--text-primary); font-weight: 600; }
+
+    /* Focus ring & inline edit */
+    td.cell-clickable { cursor: pointer; }
+    td.cell-focused {
+      outline: 2px solid #6366F1;
+      outline-offset: -2px;
+      background: #F5F3FF !important;
+      z-index: 2;
+      border-radius: 3px;
+    }
+    .cell-inline-input {
+      width: 82px;
+      padding: 2px 5px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+      border: 1.5px solid #6366F1;
+      border-radius: 5px;
+      outline: none;
+      background: #FFFFFF;
+      color: var(--text-primary);
+    }
+
+    tr.total-row td {
+      background: #F8F9FB !important;
+      font-weight: 700 !important;
+      color: var(--text-primary) !important;
+      border-top: 1.5px solid var(--border-strong);
+      border-bottom: none;
+      padding-top: 11px;
+      padding-bottom: 11px;
+    }
+
+    .add-var-bar {
+      padding: 10px 16px;
+      border-top: 1px solid #F1F3F7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+    .btn-ghost-sm {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-ghost-sm:hover { background: #F1F5F9; color: var(--text-primary); }
+
+    .btn-primary {
+      border: none;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.12s;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-pill);
+    }
+    .btn-secondary:hover { background: #F8FAFC; }
+
+    /* Right Analytics Stack */
+    .analytics-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .kpi-card {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kpi-main-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+    .kpi-delta {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 99px;
+    }
+    .kpi-delta.good { background: var(--emerald-bg); color: var(--emerald-text); }
+    .kpi-delta.bad { background: var(--rose-bg); color: var(--rose-text); }
+    .kpi-delta.neutral { background: var(--indigo-bg); color: var(--indigo-text); }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .sparkline-box {
+      width: 96px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    /* Combo Chart */
+    .chart-card { padding: 14px 16px; }
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .chart-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11px;
+      box-shadow: var(--shadow-float);
+      z-index: 15;
+      min-width: 128px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .chart-tooltip.visible { opacity: 1; }
+
+    /* Funnel / Driver Bars */
+    .funnel-list { display: flex; flex-direction: column; gap: 11px; margin-top: 8px; }
+    .funnel-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.75px;
+      margin-bottom: 4px;
+    }
+    .funnel-label { color: var(--text-secondary); font-weight: 500; }
+    .funnel-pct { color: var(--text-primary); font-weight: 700; }
+    .funnel-track {
+      height: 16px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      position: relative;
+      overflow: hidden;
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(10% - 1px),
+        rgba(148, 163, 184, 0.22) calc(10% - 1px),
+        rgba(148, 163, 184, 0.22) 10%
+      );
+    }
+    .funnel-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.3s ease;
+    }
+
+    /* Grids for secondary views */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    /* Sliders */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 10px 0;
+      border-bottom: 1px solid #F1F3F7;
+    }
+    .slider-row:last-child { border-bottom: none; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #6366F1;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.32);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .field-label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      outline: none;
+      background: #FFFFFF;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: #6366F1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 9px;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile Drawer Overlay */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.28);
+      z-index: 35;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .main-area { padding: 14px 14px 24px; }
+    }
+    @media (max-width: 560px) {
+      .grid-4 { grid-template-columns: minmax(0, 1fr); }
+      .search-pill { min-width: 100%; max-width: 100%; }
+    }
+
+    @media print {
+      .sidebar, .toolbar-row, .header-right, .mobile-menu-btn, .add-var-bar { display: none !important; }
+      body, .main-area { background: #FFF !important; padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <span>Pipesale</span>
+          <span class="brand-pill">BI</span>
+        </div>
+      </div>
+
+      <button class="nav-btn" data-view="overview" onclick="setView('overview')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Overview</span>
+      </button>
+
+      <button class="nav-btn active" data-view="revenue" onclick="setView('revenue')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+        <span>Revenue Intelligence</span>
+        <span class="nav-badge">#34</span>
+      </button>
+
+      <button class="nav-btn" data-view="budget" onclick="setView('budget')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>$9B Budget Gaps</span>
+        <span class="nav-badge" style="background:#FFF1F2;color:#E11D48">#35</span>
+      </button>
+
+      <button class="nav-btn" data-view="compare" onclick="setView('compare')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span>Scenario Compare</span>
+      </button>
+
+      <button class="nav-btn" data-view="waterfall" onclick="setView('waterfall')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="10" width="4" height="10" rx="1"/><rect x="10" y="6" width="4" height="7" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+        <span>Waterfall Bridge</span>
+      </button>
+
+      <button class="nav-btn" data-view="sensitivity" onclick="setView('sensitivity')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="20" cy="14" r="2"/></svg>
+        <span>Driver Sensitivity</span>
+      </button>
+
+      <div class="nav-section-label">Analysis</div>
+
+      <button class="nav-btn" data-view="notes" onclick="setView('notes')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Diagnostic Notes</span>
+      </button>
+
+      <button class="nav-btn" data-view="goals" onclick="setView('goals')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>Goals &amp; Milestones</span>
+      </button>
+
+      <div class="nav-section-label">Data &amp; Reports</div>
+
+      <button class="nav-btn" data-view="export" onclick="setView('export')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export Center</span>
+      </button>
+
+      <button class="nav-btn" data-view="guide" onclick="setView('guide')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Mission Guide</span>
+      </button>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-footer">
+        <button class="nav-btn" onclick="openSettingsModal()">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Model Settings</span>
+        </button>
+        <button class="nav-btn" onclick="openResetModal()" style="color:#E11D48">
+          <svg class="nav-ico" style="color:#E11D48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN AREA ==================== -->
+    <main class="main-area">
+      <!-- Header -->
+      <div class="page-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Open Menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 id="pageTitle" class="page-title">Revenue Intelligence</h1>
+          <span id="missionBadge" class="mission-chip m34">Mission #34</span>
+        </div>
+
+        <div class="header-right">
+          <div class="quick-switch">
+            <button id="qsRev" class="active" onclick="switchActiveModel('revenue')">#34 Revenue</button>
+            <button id="qsBud" onclick="switchActiveModel('budget')">#35 Budget</button>
+          </div>
+          <button class="icon-btn" title="Diagnostic Notes & Brief" onclick="setView('notes')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Rounded Pill Toolbar -->
+      <div id="toolbarRow" class="toolbar-row">
+        <div class="toolbar-pills">
+          <div class="pill">
+            <span>Models /</span>
+            <button id="crumbBadge" class="crumb-badge m34" onclick="toggleModelQuick()">SaaS Revenue</button>
+          </div>
+
+          <div class="pill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <select id="periodSelect" onchange="state.period = this.value; saveState(); renderAll();">
+              <option value="Q1">Q1 2025</option>
+              <option value="H1">H1 2025</option>
+              <option value="FY">FY 2025</option>
+            </select>
+          </div>
+
+          <div class="pill">
+            <span>Model:</span>
+            <select id="modelSelect" onchange="switchActiveModel(this.value)">
+              <option value="revenue">SaaS Revenue (#34)</option>
+              <option value="budget">$9B Budget Gaps (#35)</option>
+            </select>
+          </div>
+
+          <div class="pill">
+            <span>Scenario:</span>
+            <select id="scenarioSelect" onchange="applyScenarioDropdown(this.value)"></select>
+          </div>
+
+          <div class="pill">
+            <span>Type:</span>
+            <select id="typeSelect" onchange="state.viewType = this.value; saveState(); renderAll();">
+              <option value="spreadsheet">Spreadsheet</option>
+              <option value="compact">Compact</option>
+              <option value="charts">Charts Focus</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="search-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="globalSearch" type="text" placeholder="Search variables, drivers, departments..." oninput="state.search = this.value; renderView();" />
+        </div>
+      </div>
+
+      <!-- Dynamic View Root -->
+      <div id="viewRoot"></div>
+    </main>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="modalTitle">Modal</span>
+        <button class="btn-ghost-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'pipesale_bi_studio_v1';
+
+    function createDefaultState() {
+      return {
+        view: 'revenue', // overview | revenue | budget | compare | waterfall | sensitivity | notes | goals | export | guide
+        activeModel: 'revenue', // revenue | budget
+        period: 'Q1', // Q1 | H1 | FY
+        revScenario: 'base', // base | bull | bear
+        budScenario: 'actuals', // actuals | containment | severe
+        viewType: 'spreadsheet', // spreadsheet | compact | charts
+        search: '',
+        settings: {
+          currency: '$',
+          decimals: 1,
+          showSparklines: true
+        },
+        selectedCell: null, // { model, key, col, formula, desc }
+        hoveredMonthIdx: 1, // default crosshair on Month 2 (Feb)
+        waterfallMode: 'budget', // budget | revenue
+
+        // #34 SaaS Revenue base inputs
+        revInputs: {
+          inboundLeads: 500,
+          inboundGrowth: 3,
+          inboundBookedPct: 5,
+          outboundMessages: 1000,
+          outboundBookedPct: 2,
+          existingCustomers: 5,
+          meetingDemoPct: 50,
+          demoClosePct: 50,
+          salesCycleMonths: 2,
+          acv: 15000,
+          contractLength: 12,
+          churnPct: 10
+        },
+        customRevVars: [], // { id, group, prefix, label, value }
+
+        // #35 $9B Budget EXACT baseline (Planned = $9,000M, Actual = $9,440M, Net = +$440M)
+        budgetLines: [
+          { id: 'b-cloud', group: 'core', name: 'Cloud & Data Centers', planned: 1250, actual: 1490, cause: 'GPU spot-price surge & multi-region failover duplication' },
+          { id: 'b-grid', group: 'core', name: 'Grid & Facility Maintenance', planned: 950, actual: 1060, cause: 'Higher utility tariffs and deferred substation upgrades' },
+          { id: 'b-ai', group: 'growth', name: 'AI Compute & R&D Cluster', planned: 1100, actual: 1315, cause: 'Accelerated model training runs above Q1 quota' },
+          { id: 'b-field', group: 'growth', name: 'Enterprise Field Expansion', planned: 700, actual: 750, cause: 'Expanded regional sales summits & partner enablement' },
+          { id: 'b-payroll', group: 'workforce', name: 'Engineering & Delivery Payroll', planned: 2400, actual: 2330, cause: 'Hiring freeze Q2–Q3 created favorable run-rate offset' },
+          { id: 'b-vendor', group: 'workforce', name: 'Vendor & Procurement Contracts', planned: 1100, actual: 1035, cause: 'Multi-year SaaS consolidation & volume rebates' },
+          { id: 'b-capex', group: 'reserves', name: 'Capital Projects & Equipment', planned: 1000, actual: 980, cause: 'Hardware delivery phased into Q1 2026' },
+          { id: 'b-cont', group: 'reserves', name: 'Contingency & Risk Reserve', planned: 500, actual: 480, cause: 'Controlled release of unallocated FX buffer' }
+        ],
+
+        notes: [
+          { id: 'n1', mission: '#34', severity: 'Favorable', title: 'Inbound efficiency compounds fastest', body: 'With 500 initial inbound leads at 5% booked and 3% MoM growth, lifting inbound booked % from 5% to 6.5% adds more meetings than +250 outbound messages.' },
+          { id: 'n2', mission: '#35', severity: 'Critical', title: 'Cloud + AI Compute explain 74% of gross overruns', body: 'Out of $615M in gross overruns, Cloud & Data Centers (+$240M) and AI Compute & R&D (+$215M) account for $455M. Renegotiating reserved capacity is the top lever.' },
+          { id: 'n3', mission: '#35', severity: 'Favorable', title: 'Workforce & Reserves absorb -$175M of pressure', body: 'Payroll under-spend (-$70M), vendor rebates (-$65M), CapEx phasing (-$20M), and contingency (-$20M) reduce the net gap from +$615M down to +$440M (+4.89%).' }
+        ],
+
+        goals: [
+          { id: 'g1', mission: '#34', text: 'Verify Month 1 funnel math: 45 meetings → 23 demos → 11 closed won', done: true },
+          { id: 'g2', mission: '#34', text: 'Compare Base vs Bull vs Bear revenue retention rates', done: true },
+          { id: 'g3', mission: '#34', text: 'Stress-test Churn % in Driver Sensitivity view', done: false },
+          { id: 'g4', mission: '#35', text: 'Reconcile exact $9,000M Planned vs $9,440M Actual totals', done: true },
+          { id: 'g5', mission: '#35', text: 'Explain all 4 overrun drivers (+$615M) in Waterfall Bridge', done: false },
+          { id: 'g6', mission: '#35', text: 'Export executive Markdown diagnostic brief', done: false }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.revInputs && Array.isArray(parsed.budgetLines)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function fmtNum(n) { return Math.round(n).toLocaleString('en-US'); }
+    function fmtMoney(n) {
+      const sym = state.settings.currency || '$';
+      const sign = n < 0 ? '-' : '';
+      return `${sign}${sym}${Math.round(Math.abs(n)).toLocaleString('en-US')}`;
+    }
+    function fmtM(n, showSign = false) {
+      const sym = state.settings.currency || '$';
+      const sign = n < 0 ? '-' : (showSign && n > 0 ? '+' : '');
+      return `${sign}${sym}${Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 1 })}M`;
+    }
+    function fmtB(n) {
+      const sym = state.settings.currency || '$';
+      return `${sym}${(n / 1000).toFixed(2)}B`;
+    }
+
+    /* ==================== #34 REVENUE CALCULATION ENGINE ==================== */
+    const REV_SCENARIOS = {
+      base: { label: 'Base Case', mult: { inboundGrowth: 1, inboundBookedPct: 1, outboundBookedPct: 1, meetingDemoPct: 1, demoClosePct: 1, acv: 1, churnPct: 1 } },
+      bull: { label: 'Bull / Growth', mult: { inboundGrowth: 1.8, inboundBookedPct: 1.3, outboundBookedPct: 1.25, meetingDemoPct: 1.15, demoClosePct: 1.18, acv: 1.15, churnPct: 0.7 } },
+      bear: { label: 'Bear / Recession', mult: { inboundGrowth: 0.5, inboundBookedPct: 0.75, outboundBookedPct: 0.7, meetingDemoPct: 0.85, demoClosePct: 0.8, acv: 0.9, churnPct: 1.45 } }
+    };
+
+    function getScenarioRevInputs(scenarioKey = state.revScenario) {
+      const base = state.revInputs;
+      if (scenarioKey === 'base') return { ...base };
+      const m = REV_SCENARIOS[scenarioKey].mult;
+      return {
+        ...base,
+        inboundGrowth: +(base.inboundGrowth * m.inboundGrowth).toFixed(1),
+        inboundBookedPct: +(base.inboundBookedPct * m.inboundBookedPct).toFixed(1),
+        outboundBookedPct: +(base.outboundBookedPct * m.outboundBookedPct).toFixed(1),
+        meetingDemoPct: Math.min(95, +(base.meetingDemoPct * m.meetingDemoPct).toFixed(1)),
+        demoClosePct: Math.min(95, +(base.demoClosePct * m.demoClosePct).toFixed(1)),
+        acv: Math.round(base.acv * m.acv),
+        churnPct: Math.min(45, +(base.churnPct * m.churnPct).toFixed(1))
+      };
+    }
+
+    function computeRevenueModel(inputsOverride = null, periodOverride = null) {
+      const inp = inputsOverride || getScenarioRevInputs();
+      const period = periodOverride || state.period;
+      const monthLabels = period === 'Q1'
+        ? ["JAN '25", "FEB '25", "MAR '25"]
+        : period === 'H1'
+        ? ["JAN '25", "FEB '25", "MAR '25", "APR '25", "MAY '25", "JUN '25"]
+        : ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25'];
+
+      const count = period === 'Q1' ? 3 : period === 'H1' ? 6 : 12;
+      const months = [];
+      let prevActive = inp.existingCustomers;
+
+      for (let i = 0; i < count; i++) {
+        const inboundLeads = Math.round(inp.inboundLeads * Math.pow(1 + inp.inboundGrowth / 100, i));
+        const inMeetings = inboundLeads * (inp.inboundBookedPct / 100);
+        const outMeetings = inp.outboundMessages * (inp.outboundBookedPct / 100);
+        const totalMeetings = Math.round(inMeetings + outMeetings);
+        const demos = Math.round(totalMeetings * (inp.meetingDemoPct / 100));
+        const closedWon = Math.floor(demos * (inp.demoClosePct / 100));
+        const churned = Math.round(prevActive * (inp.churnPct / 100) * 0.25); // smooth monthly churn on active base
+        const activeCustomers = Math.max(0, prevActive + closedWon - churned);
+        const newMRR = closedWon * (inp.acv / 12);
+        const arr = activeCustomers * inp.acv;
+        const prevArr = i === 0 ? inp.existingCustomers * inp.acv : months[i - 1].arr;
+        const momGrowthPct = prevArr > 0 ? ((arr - prevArr) / prevArr) * 100 : 0;
+
+        months.push({
+          label: ["JAN '25","FEB '25","MAR '25","APR '25","MAY '25","JUN '25","JUL '25","AUG '25","SEP '25","OCT '25","NOV '25","DEC '25"][i],
+          inboundLeads,
+          inboundGrowth: inp.inboundGrowth,
+          inboundBookedPct: inp.inboundBookedPct,
+          outboundMessages: inp.outboundMessages,
+          outboundBookedPct: inp.outboundBookedPct,
+          existingCustomers: inp.existingCustomers,
+          meetingDemoPct: inp.meetingDemoPct,
+          demoClosePct: inp.demoClosePct,
+          salesCycleMonths: inp.salesCycleMonths,
+          acv: inp.acv,
+          contractLength: inp.contractLength,
+          churnPct: inp.churnPct,
+          totalMeetings,
+          demos,
+          closedWon,
+          churned,
+          activeCustomers,
+          newMRR,
+          arr,
+          momGrowthPct
+        });
+        prevActive = activeCustomers;
+      }
+
+      // If FY, aggregate into 4 quarters for spreadsheet display
+      let displayCols = months;
+      if (period === 'FY') {
+        displayCols = [0, 1, 2, 3].map(q => {
+          const slice = months.slice(q * 3, q * 3 + 3);
+          const last = slice[2];
+          return {
+            ...last,
+            label: `Q${q + 1} '25`,
+            inboundLeads: slice.reduce((a, b) => a + b.inboundLeads, 0),
+            outboundMessages: slice.reduce((a, b) => a + b.outboundMessages, 0),
+            totalMeetings: slice.reduce((a, b) => a + b.totalMeetings, 0),
+            demos: slice.reduce((a, b) => a + b.demos, 0),
+            closedWon: slice.reduce((a, b) => a + b.closedWon, 0),
+            newMRR: slice.reduce((a, b) => a + b.newMRR, 0)
+          };
+        });
+      }
+
+      return { inp, months, displayCols, endingARR: months[months.length - 1].arr, retentionRate: Math.max(0, 100 - inp.churnPct) };
+    }
+
+    /* ==================== #35 $9B BUDGET CALCULATION ENGINE ==================== */
+    const BUD_SCENARIOS = {
+      actuals: { label: 'FY25 Actuals', adj: { core: 0, growth: 0, workforce: 0, reserves: 0 } },
+      containment: { label: 'Cost Containment', adj: { core: -180, growth: -150, workforce: -40, reserves: -10 } },
+      severe: { label: 'Severe Overrun', adj: { core: 160, growth: 140, workforce: 45, reserves: 15 } }
+    };
+
+    function computeBudgetModel(scenarioKey = state.budScenario) {
+      const adj = (BUD_SCENARIOS[scenarioKey] || BUD_SCENARIOS.actuals).adj;
+      const lines = state.budgetLines.map(l => {
+        // distribute scenario adjustment evenly across category's 2 lines
+        const delta = (adj[l.group] || 0) / 2;
+        const actual = Math.max(0, Math.round(l.actual + delta));
+        const gap = actual - l.planned;
+        const gapPct = l.planned > 0 ? (gap / l.planned) * 100 : 0;
+        return { ...l, actual, gap, gapPct };
+      });
+
+      const totalPlanned = lines.reduce((s, l) => s + l.planned, 0);
+      const totalActual = lines.reduce((s, l) => s + l.actual, 0);
+      const netGap = totalActual - totalPlanned;
+      const netGapPct = totalPlanned > 0 ? (netGap / totalPlanned) * 100 : 0;
+      const grossOverruns = lines.filter(l => l.gap > 0).reduce((s, l) => s + l.gap, 0);
+      const grossOffsets = lines.filter(l => l.gap < 0).reduce((s, l) => s + l.gap, 0);
+      const accuracyRate = totalPlanned > 0 ? Math.max(0, 100 - (Math.abs(netGap) / totalPlanned) * 100) : 100;
+
+      const groups = [
+        { key: 'core', label: 'Core Infrastructure & Ops', color: '#6366F1' },
+        { key: 'growth', label: 'Overspent Growth Programs', color: '#F43F5E' },
+        { key: 'workforce', label: 'Workforce & Overhead', color: '#10B981' },
+        { key: 'reserves', label: 'Strategic Reserves & CapEx', color: '#3B82F6' }
+      ].map(g => {
+        const gLines = lines.filter(l => l.group === g.key);
+        const planned = gLines.reduce((s, l) => s + l.planned, 0);
+        const actual = gLines.reduce((s, l) => s + l.actual, 0);
+        return { ...g, planned, actual, gap: actual - planned, gapPct: planned ? ((actual - planned) / planned) * 100 : 0 };
+      });
+
+      return { lines, groups, totalPlanned, totalActual, netGap, netGapPct, grossOverruns, grossOffsets, accuracyRate };
+    }
+
+    /* ==================== NAVIGATION & TOOLBAR ==================== */
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarOverlay').classList.toggle('open', open);
+    }
+
+    function setView(view) {
+      state.view = view;
+      if (view === 'revenue') state.activeModel = 'revenue';
+      if (view === 'budget') state.activeModel = 'budget';
+      state.selectedCell = null;
+      saveState();
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function switchActiveModel(model) {
+      state.activeModel = model;
+      if (state.view === 'revenue' || state.view === 'budget') {
+        state.view = model;
+      }
+      state.selectedCell = null;
+      saveState();
+      renderAll();
+    }
+
+    function toggleModelQuick() {
+      switchActiveModel(state.activeModel === 'revenue' ? 'budget' : 'revenue');
+    }
+
+    function applyScenarioDropdown(val) {
+      if (state.activeModel === 'revenue') state.revScenario = val;
+      else state.budScenario = val;
+      saveState();
+      renderAll();
+      showToast('Scenario updated');
+    }
+
+    function renderChrome() {
+      // Sidebar active buttons
+      document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === state.view);
+      });
+
+      const titles = {
+        overview: ['Executive Overview', '#34 & #35', ''],
+        revenue: ['Revenue Intelligence', 'Mission #34', 'm34'],
+        budget: ['$9B Budget Gaps', 'Mission #35', 'm35'],
+        compare: ['Scenario Compare', state.activeModel === 'revenue' ? 'Mission #34' : 'Mission #35', state.activeModel === 'revenue' ? 'm34' : 'm35'],
+        waterfall: ['Waterfall Bridge', state.waterfallMode === 'budget' ? 'Mission #35' : 'Mission #34', state.waterfallMode === 'budget' ? 'm35' : 'm34'],
+        sensitivity: ['Driver Sensitivity', '#34 & #35 What-If', 'm34'],
+        notes: ['Diagnostic Notes', 'Executive Brief', ''],
+        goals: ['Goals & Milestones', 'Checklist', ''],
+        export: ['Export Center', 'Reports', ''],
+        guide: ['Mission Guide', 'Playbook', '']
+      };
+      const [t, b, cls] = titles[state.view] || ['Pipesale BI Studio', '', ''];
+      document.getElementById('pageTitle').textContent = t;
+      const mb = document.getElementById('missionBadge');
+      mb.textContent = b;
+      mb.className = `mission-chip ${cls}`;
+
+      document.getElementById('qsRev').classList.toggle('active', state.activeModel === 'revenue');
+      document.getElementById('qsBud').classList.toggle('active', state.activeModel === 'budget');
+
+      const cb = document.getElementById('crumbBadge');
+      if (state.activeModel === 'revenue') {
+        cb.textContent = 'SaaS Revenue';
+        cb.className = 'crumb-badge m34';
+      } else {
+        cb.textContent = '$9B Budget';
+        cb.className = 'crumb-badge m35';
+      }
+
+      document.getElementById('periodSelect').value = state.period;
+      document.getElementById('modelSelect').value = state.activeModel;
+      document.getElementById('typeSelect').value = state.viewType;
+      document.getElementById('globalSearch').value = state.search;
+
+      const scenSel = document.getElementById('scenarioSelect');
+      if (state.activeModel === 'revenue') {
+        scenSel.innerHTML = Object.entries(REV_SCENARIOS).map(([k, v]) => `<option value="${k}" ${state.revScenario === k ? 'selected' : ''}>${v.label}</option>`).join('');
+      } else {
+        scenSel.innerHTML = Object.entries(BUD_SCENARIOS).map(([k, v]) => `<option value="${k}" ${state.budScenario === k ? 'selected' : ''}>${v.label}</option>`).join('');
+      }
+
+      // Hide toolbar on guide/notes/export
+      const showBar = ['revenue', 'budget', 'compare', 'overview'].includes(state.view);
+      document.getElementById('toolbarRow').style.display = showBar ? 'flex' : 'none';
+    }
+
+    /* ==================== SVG HELPERS ==================== */
+    function buildSparklineSVG(points, stroke = '#7C3AED') {
+      if (!state.settings.showSparklines) return '';
+      const w = 96, h = 36, pad = 3;
+      const min = Math.min(...points), max = Math.max(...points);
+      const span = max - min || 1;
+      const coords = points.map((p, i) => {
+        const x = pad + (i / (points.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((p - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="sparkline-box" preserveAspectRatio="none">
+          <polyline fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />
+        </svg>`;
+    }
+
+    function buildComboChartSVG(bars, lineVals, labels, barLabel, lineLabel, formatFn) {
+      const W = 316, H = 198;
+      const padL = 42, padR = 12, padT = 16, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxBar = Math.max(...bars, 1) * 1.18;
+      const maxLine = Math.max(...lineVals, 1) * 1.18;
+
+      const step = plotW / bars.length;
+      const barW = Math.min(24, step * 0.56);
+
+      const gridY = [0, 0.25, 0.5, 0.75, 1].map(t => {
+        const y = padT + plotH * (1 - t);
+        const lbl = formatFn(maxBar * t);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#EEF2F6" stroke-width="1" />
+          <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#94A3B8">${lbl}</text>`;
+      }).join('');
+
+      const barsHtml = bars.map((v, i) => {
+        const cx = padL + step * i + step / 2;
+        const bh = Math.max(2, (v / maxBar) * plotH);
+        const y = padT + plotH - bh;
+        return `
+          <rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${bh}" rx="3.5" fill="url(#barGrad)" />
+          <text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="#64748B">${esc(labels[i])}</text>`;
+      }).join('');
+
+      const lineCoords = lineVals.map((v, i) => {
+        const cx = padL + step * i + step / 2;
+        const y = padT + plotH - (v / maxLine) * plotH;
+        return { cx, y, v };
+      });
+      const poly = lineCoords.map(p => `${p.cx.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const nodes = lineCoords.map(p => `<circle cx="${p.cx}" cy="${p.y}" r="3.2" fill="#9333EA" stroke="#FFF" stroke-width="1.5" />`).join('');
+
+      const hoverCols = bars.map((_, i) => {
+        const x = padL + step * i;
+        return `<rect x="${x}" y="${padT}" width="${step}" height="${plotH}" fill="transparent" style="cursor:crosshair"
+          onmouseenter="showComboTip(event, ${i})" onmouseleave="hideComboTip()" />`;
+      }).join('');
+
+      const chIdx = Math.min(state.hoveredMonthIdx, bars.length - 1);
+      const chX = padL + step * chIdx + step / 2;
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+          <defs>
+            <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6366F1" />
+              <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.75" />
+            </linearGradient>
+          </defs>
+          ${gridY}
+          <line id="comboCrosshair" x1="${chX}" y1="${padT}" x2="${chX}" y2="${padT + plotH}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1" />
+          ${barsHtml}
+          <polyline fill="none" stroke="#9333EA" stroke-width="2" stroke-linejoin="round" points="${poly}" />
+          ${nodes}
+          ${hoverCols}
+        </svg>`;
+    }
+
+    let _comboMeta = null;
+    function showComboTip(e, idx) {
+      if (!_comboMeta) return;
+      const tip = document.getElementById('comboTip');
+      if (!tip) return;
+      const d = _comboMeta[idx];
+      tip.innerHTML = `<div style="font-weight:700;margin-bottom:3px;color:#0F172A">${esc(d.title)}</div>` +
+        d.rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;color:#475569"><span>${r[0]}</span><strong class="tabular" style="color:${r[2] || '#0F172A'}">${r[1]}</strong></div>`).join('');
+      const wrap = tip.parentElement.getBoundingClientRect();
+      const left = Math.min(wrap.width - 140, Math.max(4, e.clientX - wrap.left - 60));
+      tip.style.left = left + 'px';
+      tip.style.top = '10px';
+      tip.classList.add('visible');
+    }
+    function hideComboTip() {
+      const tip = document.getElementById('comboTip');
+      if (tip) tip.classList.remove('visible');
+    }
+
+    /* ==================== RENDER REVENUE (#34) ==================== */
+    function renderRevenueView(root) {
+      const model = computeRevenueModel();
+      const inp = model.inp;
+      const cols = model.displayCols;
+      const q = (state.search || '').toLowerCase().trim();
+      const isCompact = state.viewType === 'compact';
+      const chartsOnly = state.viewType === 'charts';
+
+      const rowsDef = [
+        { group: 'Inbound', color: '#10B981', items: [
+          { key: 'inboundLeads', prefix: '#', label: 'Inbound leads (initial)', cls: 'val-emerald', editable: true, fmt: v => fmtNum(v), formula: 'prev * (1 + InboundGrowth%)' },
+          { key: 'inboundGrowth', prefix: '%', label: 'Inbound lead growth', cls: 'val-emerald', editable: true, fmt: v => `${v}%`, formula: 'Editable growth driver' },
+          { key: 'inboundBookedPct', prefix: '%', label: 'Inbound lead marketing booked', cls: 'val-emerald', editable: true, fmt: v => `${v}%`, formula: 'Editable conversion rate' }
+        ]},
+        { group: 'Outbound', color: '#F43F5E', items: [
+          { key: 'outboundMessages', prefix: '#', label: 'Outbound messages sent', cls: 'val-rose', editable: true, fmt: v => fmtNum(v), formula: 'Editable outreach volume' },
+          { key: 'outboundBookedPct', prefix: '%', label: 'Outbound lead marketing booked', cls: 'val-rose', editable: true, fmt: v => `${v}%`, formula: 'Editable outbound rate' }
+        ]},
+        { group: 'Sales assumptions', color: '#6366F1', items: [
+          { key: 'existingCustomers', prefix: '#', label: 'Existing customers (initial)', cls: 'val-indigo', editable: true, fmt: v => fmtNum(v), formula: 'Opening active customer base' },
+          { key: 'meetingDemoPct', prefix: '%', label: 'Meeting demo', cls: 'val-indigo', editable: true, fmt: v => `${v}%`, formula: 'Demos / Total Meetings' },
+          { key: 'demoClosePct', prefix: '%', label: 'Demo closed won', cls: 'val-indigo', editable: true, fmt: v => `${v}%`, formula: 'Closed Won / Demos' },
+          { key: 'salesCycleMonths', prefix: '#', label: 'Sales cycle (months)', cls: 'val-indigo', editable: true, fmt: v => fmtNum(v), formula: 'Average close velocity' },
+          { key: 'acv', prefix: '$', label: 'ACV', cls: 'val-indigo', editable: true, fmt: v => fmtMoney(v), formula: 'Annual Contract Value' },
+          { key: 'contractLength', prefix: '#', label: 'Contract length (months)', cls: 'val-indigo', editable: true, fmt: v => fmtNum(v), formula: 'Term length assumption' },
+          { key: 'churnPct', prefix: '%', label: 'Churn rate', cls: 'val-indigo', editable: true, fmt: v => `${v}%`, formula: 'Annual logo churn %' }
+        ]},
+        { group: 'Sales funnel', color: '#3B82F6', items: [
+          { key: 'totalMeetings', prefix: '#', label: 'Total meetings held', cls: 'val-computed', editable: false, fmt: v => fmtNum(v), formula: 'ROUND(Inbound*Booked% + Outbound*Booked%)' },
+          { key: 'demos', prefix: '#', label: 'Demos', cls: 'val-computed', editable: false, fmt: v => fmtNum(v), formula: 'ROUND(TotalMeetings * MeetingDemo%)' },
+          { key: 'closedWon', prefix: '#', label: 'Closed won deals', cls: 'val-computed', editable: false, fmt: v => fmtNum(v), formula: 'FLOOR(Demos * DemoClosedWon%)' },
+          { key: 'newMRR', prefix: '$', label: 'New MRR', cls: 'val-computed', editable: false, fmt: v => fmtMoney(v), formula: 'ClosedWon * (ACV / 12)' },
+          { key: 'activeCustomers', prefix: '#', label: 'Active customers', cls: 'val-computed', editable: false, fmt: v => fmtNum(v), formula: 'MAX(0, Prev + ClosedWon - Churned)' },
+          { key: 'arr', prefix: '$', label: 'Cumulative ARR', cls: 'val-blue', editable: false, fmt: v => fmtMoney(v), formula: 'ActiveCustomers * ACV' }
+        ]}
+      ];
+
+      // Add custom variables
+      state.customRevVars.forEach(cv => {
+        const g = rowsDef.find(x => x.group === cv.group);
+        if (g) g.items.push({ key: cv.id, prefix: cv.prefix, label: cv.label, cls: 'val-indigo', custom: true, fmt: () => cv.prefix === '$' ? fmtMoney(cv.value) : (cv.prefix === '%' ? `${cv.value}%` : fmtNum(cv.value)), formula: 'Custom variable' });
+      });
+
+      const tableRowsHtml = rowsDef.map(g => {
+        const visibleItems = g.items.filter(it => !q || it.label.toLowerCase().includes(q) || g.group.toLowerCase().includes(q));
+        if (!visibleItems.length) return '';
+        return `
+          <tr class="group-row"><td colspan="${2 + cols.length}"><span class="group-dot" style="background:${g.color}"></span>${g.group}</td></tr>
+          ${visibleItems.map(it => {
+            const baseVal = it.custom ? it.fmt() : (it.editable ? it.fmt(inp[it.key]) : it.fmt(cols[0][it.key]));
+            return `<tr class="data-row">
+              <td><span class="var-prefix">${it.prefix}</span>${esc(it.label)}${it.custom ? `<button class="var-custom-del" onclick="deleteCustomVar('${it.key}')" title="Delete">✕</button>` : ''}</td>
+              <td class="tabular ${it.editable ? 'cell-clickable' : ''}" onclick="selectRevCell('${it.key}', 'BASE', '${esc(it.formula)}', '${esc(it.label)}', ${!!it.editable})">${baseVal}</td>
+              ${cols.map((c, ci) => {
+                const isFocused = state.selectedCell && state.selectedCell.model === 'rev' && state.selectedCell.key === it.key && state.selectedCell.col === ci;
+                const display = it.custom ? it.fmt() : it.fmt(c[it.key]);
+                return `<td class="tabular ${it.cls} cell-clickable ${isFocused ? 'cell-focused' : ''}"
+                  onclick="selectRevCell('${it.key}', ${ci}, '${esc(it.formula)}', '${esc(it.label)}', ${!!it.editable})">${display}</td>`;
+              }).join('')}
+            </tr>`;
+          }).join('')}`;
+      }).join('');
+
+      const selText = state.selectedCell && state.selectedCell.model === 'rev'
+        ? `<span><strong>${esc(state.selectedCell.label)}</strong> = <code>${esc(state.selectedCell.formula)}</code></span>`
+        : 'Select a cell to see its formula';
+
+      const retention = model.retentionRate;
+      const deltaRet = state.revScenario === 'bull' ? '+3.00%' : state.revScenario === 'bear' ? '-4.50%' : '+4.92%';
+      const churnDelta = state.revScenario === 'bull' ? '-3.00%' : state.revScenario === 'bear' ? '+4.50%' : '-2.16%';
+
+      const chartMonths = model.months.slice(0, Math.min(model.months.length, state.period === 'Q1' ? 4 : 6));
+      _comboMeta = chartMonths.map(m => ({
+        title: m.label,
+        rows: [
+          ['ARR', fmtMoney(m.arr), '#4F46E5'],
+          ['New MRR', fmtMoney(m.newMRR), '#0D9488'],
+          ['Closed Won', `${m.closedWon} deals`, '#0F172A'],
+          ['Growth', `+${m.momGrowthPct.toFixed(1)}%`, '#9333EA']
+        ]
+      }));
+
+      const comboSvg = buildComboChartSVG(
+        chartMonths.map(m => m.arr),
+        chartMonths.map(m => m.arr * (1 + m.momGrowthPct / 100) * 0.92),
+        chartMonths.map(m => m.label.slice(0, 3)),
+        'ARR', 'Growth',
+        v => v >= 1000 ? `$${Math.round(v / 1000)}K` : `$${Math.round(v)}`
+      );
+
+      root.innerHTML = `
+        <div class="workspace-grid ${chartsOnly ? 'charts-focus' : ''} ${isCompact ? 'compact-mode' : ''}">
+          ${chartsOnly ? '' : `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">SaaS Revenue</div>
+              <button class="btn-ghost-sm" title="Reset #34 to baseline" onclick="resetRevInputs()">↺ Reset</button>
+            </div>
+            <div class="formula-bar">
+              <div class="formula-search">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" placeholder="Search variables" value="${esc(state.search)}" oninput="state.search=this.value;document.getElementById('globalSearch').value=this.value;renderView();" />
+              </div>
+              <div class="formula-inspector">${selText}</div>
+            </div>
+            <div class="table-wrap">
+              <table class="sheet">
+                <thead>
+                  <tr>
+                    <th>INPUTS</th>
+                    <th>FORMULA</th>
+                    ${cols.map(c => `<th>${c.label}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>${tableRowsHtml}</tbody>
+              </table>
+            </div>
+            <div class="add-var-bar">
+              <button class="btn-ghost-sm" onclick="openAddVarModal()">+ Add variable</button>
+              <span style="font-size:11px;color:#94A3B8">Click any colored input cell to edit live</span>
+            </div>
+          </div>`}
+
+          <div class="analytics-stack">
+            <div class="card kpi-card">
+              <div>
+                <div class="kpi-main-row">
+                  <span class="kpi-value tabular">${retention.toFixed(1)}%</span>
+                  <span class="kpi-delta ${state.revScenario === 'bear' ? 'bad' : 'good'}">${deltaRet}</span>
+                </div>
+                <div class="kpi-sub">Revenue retention rate · ARR ${fmtMoney(model.endingARR)}</div>
+              </div>
+              ${buildSparklineSVG([84, 86, 85, 88, 87, retention], '#7C3AED')}
+            </div>
+
+            <div class="card kpi-card">
+              <div>
+                <div class="kpi-main-row">
+                  <span class="kpi-value tabular">${inp.churnPct.toFixed(1)}%</span>
+                  <span class="kpi-delta ${state.revScenario === 'bear' ? 'bad' : 'good'}">${churnDelta}</span>
+                </div>
+                <div class="kpi-sub">Revenue failure rate · ${cols[0].closedWon} won / mo 1</div>
+              </div>
+              ${buildSparklineSVG([13.2, 12.1, 11.4, 10.9, 10.5, inp.churnPct], '#9333EA')}
+            </div>
+
+            <div class="card chart-card">
+              <div class="chart-head">
+                <div class="chart-title">ARR + Growth</div>
+                <div class="chart-legend">
+                  <span><i class="legend-dot" style="background:#6366F1"></i>ARR</span>
+                  <span><i class="legend-dot" style="background:#9333EA"></i>Growth</span>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <div id="comboTip" class="chart-tooltip"></div>
+                ${comboSvg}
+              </div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="chart-head" style="margin-bottom:4px">
+                <div class="chart-title">Funnel Conversion</div>
+                <span style="font-size:10.5px;color:#94A3B8">Live rates</span>
+              </div>
+              <div class="funnel-list">
+                ${renderFunnelBar('Inbound to meeting', inp.inboundBookedPct, Math.min(100, inp.inboundBookedPct * 6), 'linear-gradient(90deg,#7C3AED,#9333EA)')}
+                ${renderFunnelBar('Outbound to meeting', inp.outboundBookedPct, Math.min(100, inp.outboundBookedPct * 12), 'linear-gradient(90deg,#EC4899,#F43F5E)')}
+                ${renderFunnelBar('Meeting to demo', inp.meetingDemoPct, inp.meetingDemoPct, 'linear-gradient(90deg,#60A5FA,#818CF8)')}
+                ${renderFunnelBar('Demo to close', inp.demoClosePct, inp.demoClosePct, 'linear-gradient(90deg,#10B981,#34D399)')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderFunnelBar(label, val, widthPct, bg) {
+      return `
+        <div>
+          <div class="funnel-item-top">
+            <span class="funnel-label">${esc(label)}</span>
+            <span class="funnel-pct tabular">${Number(val).toFixed(val % 1 === 0 ? 0 : 1)}%</span>
+          </div>
+          <div class="funnel-track">
+            <div class="funnel-fill" style="width:${Math.max(4, Math.min(100, widthPct))}%;background:${bg}"></div>
+          </div>
+        </div>`;
+    }
+
+    function selectRevCell(key, col, formula, label, editable) {
+      state.selectedCell = { model: 'rev', key, col, formula, label };
+      if (!editable) {
+        renderView();
+        return;
+      }
+      const cur = state.revInputs[key];
+      if (cur === undefined) { renderView(); return; }
+      openEditModal(`Edit ${label}`, cur, (newVal) => {
+        state.revInputs[key] = Math.max(0, newVal);
+        state.revScenario = 'base';
+        saveState();
+        renderAll();
+        showToast(`Updated ${label}`);
+      });
+    }
+
+    /* ==================== RENDER BUDGET (#35) ==================== */
+    function renderBudgetView(root) {
+      const bm = computeBudgetModel();
+      const q = (state.search || '').toLowerCase().trim();
+      const isCompact = state.viewType === 'compact';
+      const chartsOnly = state.viewType === 'charts';
+
+      const groupMeta = [
+        { key: 'core', label: 'Core Infrastructure & Ops', color: '#6366F1', cls: 'val-indigo' },
+        { key: 'growth', label: 'Overspent Growth Programs', color: '#F43F5E', cls: 'val-rose' },
+        { key: 'workforce', label: 'Workforce & Overhead', color: '#10B981', cls: 'val-emerald' },
+        { key: 'reserves', label: 'Strategic Reserves & CapEx', color: '#3B82F6', cls: 'val-blue' }
+      ];
+
+      const rowsHtml = groupMeta.map(g => {
+        const items = bm.lines.filter(l => l.group === g.key && (!q || l.name.toLowerCase().includes(q) || g.label.toLowerCase().includes(q) || l.cause.toLowerCase().includes(q)));
+        if (!items.length) return '';
+        return `
+          <tr class="group-row"><td colspan="6"><span class="group-dot" style="background:${g.color}"></span>${g.label}</td></tr>
+          ${items.map(l => {
+            const gapCls = l.gap > 0 ? 'val-rose' : l.gap < 0 ? 'val-emerald' : '';
+            return `<tr class="data-row">
+              <td>${esc(l.name)}<div style="font-size:10.5px;color:#94A3B8;font-weight:400;margin-top:1px">${esc(l.cause)}</div></td>
+              <td style="font-size:11px;color:#64748B;font-family:monospace">A - P</td>
+              <td class="tabular cell-clickable ${g.cls}" onclick="editBudgetCell('${l.id}','planned')">${fmtM(l.planned)}</td>
+              <td class="tabular cell-clickable ${g.cls}" onclick="editBudgetCell('${l.id}','actual')">${fmtM(l.actual)}</td>
+              <td class="tabular ${gapCls}">${fmtM(l.gap, true)}</td>
+              <td class="tabular ${gapCls}">${l.gapPct > 0 ? '+' : ''}${l.gapPct.toFixed(1)}%</td>
+            </tr>`;
+          }).join('')}`;
+      }).join('');
+
+      _comboMeta = bm.groups.map(g => ({
+        title: g.label,
+        rows: [
+          ['Planned', fmtM(g.planned), '#64748B'],
+          ['Actual', fmtM(g.actual), '#4F46E5'],
+          ['Gap', fmtM(g.gap, true), g.gap > 0 ? '#E11D48' : '#0D9488']
+        ]
+      }));
+
+      const comboSvg = buildComboChartSVG(
+        bm.groups.map(g => g.planned),
+        bm.groups.map(g => g.actual),
+        ['Core', 'Growth', 'Work.', 'Res.'],
+        'Planned', 'Actual',
+        v => `$${(v / 1000).toFixed(1)}B`
+      );
+
+      const topDrivers = [...bm.lines].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap)).slice(0, 4);
+
+      root.innerHTML = `
+        <div class="workspace-grid ${chartsOnly ? 'charts-focus' : ''} ${isCompact ? 'compact-mode' : ''}">
+          ${chartsOnly ? '' : `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">$9B Budget Variance Ledger</div>
+              <button class="btn-ghost-sm" onclick="resetBudgetLines()">↺ Reset to $9.00B / $9.44B</button>
+            </div>
+            <div class="formula-bar">
+              <div class="formula-search">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" placeholder="Search departments or root causes..." value="${esc(state.search)}" oninput="state.search=this.value;document.getElementById('globalSearch').value=this.value;renderView();" />
+              </div>
+              <div class="formula-inspector">Gross Overruns: <code style="color:#E11D48">+${fmtM(bm.grossOverruns)}</code> &nbsp;·&nbsp; Offsets: <code style="color:#0D9488">${fmtM(bm.grossOffsets)}</code></div>
+            </div>
+            <div class="table-wrap">
+              <table class="sheet">
+                <thead>
+                  <tr>
+                    <th>BUDGET LINE</th>
+                    <th>FORMULA</th>
+                    <th>PLANNED ($M)</th>
+                    <th>ACTUAL ($M)</th>
+                    <th>GAP ($M)</th>
+                    <th>GAP (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                  <tr class="total-row">
+                    <td>Grand Total (${fmtB(bm.totalPlanned)} Plan)</td>
+                    <td style="font-size:11px;color:#64748B;font-family:monospace">SUM()</td>
+                    <td class="tabular">${fmtM(bm.totalPlanned)}</td>
+                    <td class="tabular">${fmtM(bm.totalActual)}</td>
+                    <td class="tabular" style="color:${bm.netGap > 0 ? '#E11D48' : '#0D9488'}">${fmtM(bm.netGap, true)}</td>
+                    <td class="tabular" style="color:${bm.netGap > 0 ? '#E11D48' : '#0D9488'}">${bm.netGapPct > 0 ? '+' : ''}${bm.netGapPct.toFixed(2)}%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="add-var-bar">
+              <span style="font-size:11.5px;color:#64748B">Click any Planned or Actual cell to adjust live ($M)</span>
+              <button class="btn-ghost-sm" onclick="setView('waterfall')">Open Waterfall Bridge →</button>
+            </div>
+          </div>`}
+
+          <div class="analytics-stack">
+            <div class="card kpi-card">
+              <div>
+                <div class="kpi-main-row">
+                  <span class="kpi-value tabular">${fmtM(bm.netGap, true)}</span>
+                  <span class="kpi-delta ${bm.netGap > 0 ? 'bad' : 'good'}">${bm.netGapPct > 0 ? '+' : ''}${bm.netGapPct.toFixed(2)}%</span>
+                </div>
+                <div class="kpi-sub">Net budget variance (${fmtB(bm.totalPlanned)} plan)</div>
+              </div>
+              ${buildSparklineSVG([120, 210, 340, 490, 460, bm.netGap], '#7C3AED')}
+            </div>
+
+            <div class="card kpi-card">
+              <div>
+                <div class="kpi-main-row">
+                  <span class="kpi-value tabular">${bm.accuracyRate.toFixed(1)}%</span>
+                  <span class="kpi-delta neutral">${bm.lines.filter(l => l.gap > 0).length} over</span>
+                </div>
+                <div class="kpi-sub">+${fmtM(bm.grossOverruns)} overrun / ${fmtM(bm.grossOffsets)} offset</div>
+              </div>
+              ${buildSparklineSVG([96.8, 96.2, 95.8, 94.9, 95.2, bm.accuracyRate], '#9333EA')}
+            </div>
+
+            <div class="card chart-card">
+              <div class="chart-head">
+                <div class="chart-title">Planned vs Actual</div>
+                <div class="chart-legend">
+                  <span><i class="legend-dot" style="background:#6366F1"></i>Plan</span>
+                  <span><i class="legend-dot" style="background:#9333EA"></i>Actual</span>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <div id="comboTip" class="chart-tooltip"></div>
+                ${comboSvg}
+              </div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="chart-head" style="margin-bottom:4px">
+                <div class="chart-title">Top Variance Drivers</div>
+                <span style="font-size:10.5px;color:#94A3B8">Impact ($M)</span>
+              </div>
+              <div class="funnel-list">
+                ${topDrivers.map((d, i) => {
+                  const grads = ['linear-gradient(90deg,#7C3AED,#9333EA)', 'linear-gradient(90deg,#EC4899,#F43F5E)', 'linear-gradient(90deg,#60A5FA,#818CF8)', 'linear-gradient(90deg,#10B981,#34D399)'];
+                  const w = Math.min(100, (Math.abs(d.gap) / 260) * 100);
+                  return renderFunnelBar(`${d.name} (${fmtM(d.gap, true)})`, d.gapPct, w, grads[i]);
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function editBudgetCell(id, field) {
+      const line = state.budgetLines.find(l => l.id === id);
+      if (!line) return;
+      openEditModal(`Edit ${line.name} (${field === 'planned' ? 'Planned' : 'Actual'} $M)`, line[field], (val) => {
+        line[field] = Math.max(0, Math.round(val));
+        state.budScenario = 'actuals';
+        saveState();
+        renderAll();
+        showToast('Budget line recalculated');
+      });
+    }
+
+    /* ==================== SECONDARY VIEWS ==================== */
+    function renderOverviewView(root) {
+      const rev = computeRevenueModel();
+      const bm = computeBudgetModel();
+      root.innerHTML = `
+        <div class="grid-4">
+          <div class="card card-pad"><div style="font-size:11.5px;color:#64748B">#34 Ending ARR</div><div class="kpi-value tabular" style="margin-top:4px">${fmtMoney(rev.endingARR)}</div><div class="kpi-sub">Retention ${rev.retentionRate.toFixed(1)}%</div></div>
+          <div class="card card-pad"><div style="font-size:11.5px;color:#64748B">#34 Month 1 Funnel</div><div class="kpi-value tabular" style="margin-top:4px">${rev.months[0].closedWon} won</div><div class="kpi-sub">${rev.months[0].totalMeetings} mtgs → ${rev.months[0].demos} demos</div></div>
+          <div class="card card-pad"><div style="font-size:11.5px;color:#64748B">#35 Budget Planned vs Actual</div><div class="kpi-value tabular" style="margin-top:4px">${fmtB(bm.totalActual)}</div><div class="kpi-sub">vs ${fmtB(bm.totalPlanned)} plan</div></div>
+          <div class="card card-pad"><div style="font-size:11.5px;color:#64748B">#35 Net Variance</div><div class="kpi-value tabular" style="margin-top:4px;color:${bm.netGap > 0 ? '#E11D48' : '#0D9488'}">${fmtM(bm.netGap, true)}</div><div class="kpi-sub">${bm.netGapPct > 0 ? '+' : ''}${bm.netGapPct.toFixed(2)}% net gap</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:14px">
+          <div class="card card-pad">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <div><div class="card-title">Mission #34 — SaaS Revenue Drivers</div><div class="kpi-sub">Inbound, outbound, conversion, and churn model</div></div>
+              <button class="btn-primary" onclick="setView('revenue')">Open Model →</button>
+            </div>
+            <div class="funnel-list">
+              ${renderFunnelBar('Inbound to meeting', rev.inp.inboundBookedPct, rev.inp.inboundBookedPct * 6, 'linear-gradient(90deg,#7C3AED,#9333EA)')}
+              ${renderFunnelBar('Meeting to demo', rev.inp.meetingDemoPct, rev.inp.meetingDemoPct, 'linear-gradient(90deg,#60A5FA,#818CF8)')}
+              ${renderFunnelBar('Demo to close', rev.inp.demoClosePct, rev.inp.demoClosePct, 'linear-gradient(90deg,#10B981,#34D399)')}
+            </div>
+          </div>
+          <div class="card card-pad">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <div><div class="card-title">Mission #35 — $9 Billion Budget Gaps</div><div class="kpi-sub">+$${bm.grossOverruns}M overruns offset by ${fmtM(bm.grossOffsets)}</div></div>
+              <button class="btn-primary" onclick="setView('budget')">Open Ledger →</button>
+            </div>
+            <div class="funnel-list">
+              ${bm.groups.map(g => renderFunnelBar(`${g.label} (${fmtM(g.gap, true)})`, g.gapPct, Math.min(100, Math.abs(g.gap) / 3.8), g.color)).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderCompareView(root) {
+      if (state.activeModel === 'revenue') {
+        const b = computeRevenueModel(getScenarioRevInputs('base'));
+        const u = computeRevenueModel(getScenarioRevInputs('bull'));
+        const d = computeRevenueModel(getScenarioRevInputs('bear'));
+        root.innerHTML = `
+          <div class="card">
+            <div class="card-header"><div class="card-title">Scenario Comparison — #34 SaaS Revenue</div></div>
+            <div class="table-wrap">
+              <table class="sheet">
+                <thead><tr><th>METRIC</th><th>MODE</th><th>BASE CASE</th><th>BULL / GROWTH</th><th>BEAR / RECESSION</th></tr></thead>
+                <tbody>
+                  <tr class="data-row"><td>Inbound Lead Growth</td><td>Input</td><td class="tabular">${b.inp.inboundGrowth}%</td><td class="tabular val-emerald">${u.inp.inboundGrowth}%</td><td class="tabular val-rose">${d.inp.inboundGrowth}%</td></tr>
+                  <tr class="data-row"><td>Demo Close Rate</td><td>Input</td><td class="tabular">${b.inp.demoClosePct}%</td><td class="tabular val-emerald">${u.inp.demoClosePct}%</td><td class="tabular val-rose">${d.inp.demoClosePct}%</td></tr>
+                  <tr class="data-row"><td>Churn Rate</td><td>Input</td><td class="tabular">${b.inp.churnPct}%</td><td class="tabular val-emerald">${u.inp.churnPct}%</td><td class="tabular val-rose">${d.inp.churnPct}%</td></tr>
+                  <tr class="data-row"><td>Revenue Retention</td><td>Computed</td><td class="tabular">${b.retentionRate.toFixed(1)}%</td><td class="tabular val-emerald">${u.retentionRate.toFixed(1)}%</td><td class="tabular val-rose">${d.retentionRate.toFixed(1)}%</td></tr>
+                  <tr class="total-row"><td>Ending ARR</td><td>Computed</td><td class="tabular">${fmtMoney(b.endingARR)}</td><td class="tabular val-emerald">${fmtMoney(u.endingARR)}</td><td class="tabular val-rose">${fmtMoney(d.endingARR)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="add-var-bar">
+              <span style="font-size:12px;color:#64748B">Apply a scenario directly to Revenue Intelligence:</span>
+              <div style="display:flex;gap:8px">
+                <button class="btn-secondary" onclick="state.revScenario='base';setView('revenue')">Base</button>
+                <button class="btn-secondary" onclick="state.revScenario='bull';setView('revenue')">Bull</button>
+                <button class="btn-secondary" onclick="state.revScenario='bear';setView('revenue')">Bear</button>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        const a = computeBudgetModel('actuals');
+        const c = computeBudgetModel('containment');
+        const s = computeBudgetModel('severe');
+        root.innerHTML = `
+          <div class="card">
+            <div class="card-header"><div class="card-title">Scenario Comparison — #35 $9B Budget Gaps</div></div>
+            <div class="table-wrap">
+              <table class="sheet">
+                <thead><tr><th>METRIC</th><th>TYPE</th><th>FY25 ACTUALS</th><th>COST CONTAINMENT</th><th>SEVERE OVERRUN</th></tr></thead>
+                <tbody>
+                  <tr class="data-row"><td>Total Planned Budget</td><td>Baseline</td><td class="tabular">${fmtM(a.totalPlanned)}</td><td class="tabular">${fmtM(c.totalPlanned)}</td><td class="tabular">${fmtM(s.totalPlanned)}</td></tr>
+                  <tr class="data-row"><td>Total Actual Spend</td><td>Computed</td><td class="tabular">${fmtM(a.totalActual)}</td><td class="tabular val-emerald">${fmtM(c.totalActual)}</td><td class="tabular val-rose">${fmtM(s.totalActual)}</td></tr>
+                  <tr class="data-row"><td>Gross Overruns</td><td>Sum(+)</td><td class="tabular val-rose">+${fmtM(a.grossOverruns)}</td><td class="tabular">${fmtM(c.grossOverruns, true)}</td><td class="tabular val-rose">+${fmtM(s.grossOverruns)}</td></tr>
+                  <tr class="data-row"><td>Under-Spend Offsets</td><td>Sum(-)</td><td class="tabular val-emerald">${fmtM(a.grossOffsets)}</td><td class="tabular val-emerald">${fmtM(c.grossOffsets)}</td><td class="tabular">${fmtM(s.grossOffsets)}</td></tr>
+                  <tr class="total-row"><td>Net Budget Gap</td><td>A - P</td><td class="tabular val-rose">${fmtM(a.netGap, true)} (${a.netGapPct.toFixed(2)}%)</td><td class="tabular val-emerald">${fmtM(c.netGap, true)} (${c.netGapPct.toFixed(2)}%)</td><td class="tabular val-rose">${fmtM(s.netGap, true)} (${s.netGapPct.toFixed(2)}%)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="add-var-bar">
+              <span style="font-size:12px;color:#64748B">Apply a scenario directly to $9B Budget Gaps:</span>
+              <div style="display:flex;gap:8px">
+                <button class="btn-secondary" onclick="state.budScenario='actuals';setView('budget')">Actuals</button>
+                <button class="btn-secondary" onclick="state.budScenario='containment';setView('budget')">Containment</button>
+                <button class="btn-secondary" onclick="state.budScenario='severe';setView('budget')">Severe</button>
+              </div>
+            </div>
+          </div>`;
+      }
+    }
+
+    function renderWaterfallView(root) {
+      const bm = computeBudgetModel();
+      const steps = [
+        { label: 'Plan', val: bm.totalPlanned, type: 'total', start: 0, end: bm.totalPlanned },
+        ...bm.lines.map(l => ({ label: l.name.split(' ')[0], full: l.name, val: l.gap, type: l.gap >= 0 ? 'up' : 'down' }))
+      ];
+      let run = bm.totalPlanned;
+      for (let i = 1; i < steps.length; i++) {
+        steps[i].start = run;
+        run += steps[i].val;
+        steps[i].end = run;
+      }
+      steps.push({ label: 'Actual', val: bm.totalActual, type: 'total', start: 0, end: bm.totalActual });
+
+      const W = 780, H = 300, padL = 62, padR = 24, padT = 26, padB = 46;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const minY = 8200, maxY = Math.max(9700, bm.totalActual + 220);
+      const yOf = v => padT + plotH * (1 - (v - minY) / (maxY - minY));
+      const stepW = plotW / steps.length;
+      const barW = Math.min(48, stepW * 0.62);
+
+      const bars = steps.map((s, i) => {
+        const cx = padL + stepW * i + stepW / 2;
+        const yTop = yOf(Math.max(s.start, s.end));
+        const yBot = yOf(Math.min(s.start, s.end));
+        const h = Math.max(3, yBot - yTop);
+        const fill = s.type === 'total' ? '#4F46E5' : (s.type === 'up' ? '#F43F5E' : '#10B981');
+        const txt = s.type === 'total' ? fmtB(s.val) : fmtM(s.val, true);
+        return `
+          <rect x="${cx - barW/2}" y="${yTop}" width="${barW}" height="${h}" rx="4" fill="${fill}" opacity="0.92" />
+          <text x="${cx}" y="${yTop - 7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${fill}">${txt}</text>
+          <text x="${cx}" y="${H - 18}" text-anchor="middle" font-size="10.5" fill="#475569">${esc(s.label)}</text>`;
+      }).join('');
+
+      root.innerHTML = `
+        <div class="card card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <div>
+              <div class="card-title" style="font-size:15px">$9.00B Planned → ${fmtB(bm.totalActual)} Actual Variance Bridge</div>
+              <div class="kpi-sub">Step-by-step walk showing gross overruns (+${fmtM(bm.grossOverruns)}) and favorable offsets (${fmtM(bm.grossOffsets)})</div>
+            </div>
+            <div style="display:flex;gap:12px;font-size:11.5px;color:#475569">
+              <span><i class="legend-dot" style="background:#4F46E5"></i>Totals</span>
+              <span><i class="legend-dot" style="background:#F43F5E"></i>Overrun</span>
+              <span><i class="legend-dot" style="background:#10B981"></i>Offset</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:960px;height:auto;display:block;margin:0 auto">
+              ${[8400, 8800, 9000, 9200, 9400, 9600].map(v => `
+                <line x1="${padL}" y1="${yOf(v)}" x2="${W - padR}" y2="${yOf(v)}" stroke="#EEF2F6" stroke-width="1"/>
+                <text x="${padL - 8}" y="${yOf(v) + 3}" text-anchor="end" font-size="10" fill="#94A3B8">$${(v/1000).toFixed(1)}B</text>`).join('')}
+              ${bars}
+            </svg>
+          </div>
+        </div>`;
+    }
+
+    function renderSensitivityView(root) {
+      const inp = state.revInputs;
+      const rev = computeRevenueModel(inp);
+      const bm = computeBudgetModel();
+      root.innerHTML = `
+        <div class="grid-2">
+          <div class="card card-pad">
+            <div class="card-title" style="margin-bottom:4px">#34 Revenue Driver Sensitivity</div>
+            <div class="kpi-sub" style="margin-bottom:12px">Ending ARR: <strong class="tabular" style="color:#4F46E5">${fmtMoney(rev.endingARR)}</strong> · Retention ${rev.retentionRate.toFixed(1)}%</div>
+            ${[
+              ['inboundGrowth', 'Inbound Lead Growth (%)', 0, 15, 0.5],
+              ['inboundBookedPct', 'Inbound Booked (%)', 1, 15, 0.5],
+              ['meetingDemoPct', 'Meeting to Demo (%)', 10, 90, 1],
+              ['demoClosePct', 'Demo Closed Won (%)', 10, 90, 1],
+              ['churnPct', 'Churn Rate (%)', 1, 30, 0.5]
+            ].map(([k, l, min, max, st]) => `
+              <div class="slider-row">
+                <div class="slider-head"><span>${l}</span><strong class="tabular">${inp[k]}%</strong></div>
+                <input type="range" min="${min}" max="${max}" step="${st}" value="${inp[k]}"
+                  oninput="state.revInputs['${k}']=Number(this.value);state.revScenario='base';saveState();renderView();" />
+              </div>`).join('')}
+          </div>
+          <div class="card card-pad">
+            <div class="card-title" style="margin-bottom:4px">#35 Budget Gap Sensitivity</div>
+            <div class="kpi-sub" style="margin-bottom:12px">Net Gap: <strong class="tabular" style="color:${bm.netGap > 0 ? '#E11D48' : '#0D9488'}">${fmtM(bm.netGap, true)}</strong> (${bm.netGapPct.toFixed(2)}%)</div>
+            ${state.budgetLines.slice(0, 4).map(l => `
+              <div class="slider-row">
+                <div class="slider-head"><span>${esc(l.name)} Actual ($M)</span><strong class="tabular">${fmtM(l.actual)}</strong></div>
+                <input type="range" min="${Math.round(l.planned * 0.8)}" max="${Math.round(l.planned * 1.35)}" step="5" value="${l.actual}"
+                  oninput="const x=state.budgetLines.find(b=>b.id==='${l.id}');x.actual=Number(this.value);state.budScenario='actuals';saveState();renderView();" />
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderNotesView(root) {
+      root.innerHTML = `
+        <div class="card card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div class="card-title">Diagnostic Notes &amp; Root Causes</div>
+            <button class="btn-primary" onclick="openAddNoteModal()">+ Add Note</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            ${state.notes.map(n => `
+              <div style="border:1px solid var(--border);border-radius:11px;padding:12px 14px;background:#FAFBFD">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span class="mission-chip ${n.mission==='#34'?'m34':'m35'}">${n.mission}</span>
+                    <strong style="font-size:13px">${esc(n.title)}</strong>
+                    <span class="kpi-delta ${n.severity==='Critical'?'bad':n.severity==='Favorable'?'good':'neutral'}">${n.severity}</span>
+                  </div>
+                  <button class="btn-ghost-sm" onclick="state.notes=state.notes.filter(x=>x.id!=='${n.id}');saveState();renderView();">✕</button>
+                </div>
+                <p style="margin:0;font-size:12.5px;color:#475569;line-height:1.5">${esc(n.body)}</p>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderGoalsView(root) {
+      const done = state.goals.filter(g => g.done).length;
+      const pct = state.goals.length ? Math.round((done / state.goals.length) * 100) : 0;
+      root.innerHTML = `
+        <div class="card card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div class="card-title">Mission Goals &amp; Milestones</div>
+            <span class="kpi-delta good tabular">${done} / ${state.goals.length} (${pct}%)</span>
+          </div>
+          <div class="funnel-track" style="height:10px;margin-bottom:16px">
+            <div class="funnel-fill" style="width:${pct}%;background:linear-gradient(90deg,#6366F1,#10B981)"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${state.goals.map(g => `
+              <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:#FFF">
+                <input type="checkbox" ${g.done?'checked':''} onchange="const x=state.goals.find(z=>z.id==='${g.id}');x.done=!x.done;saveState();renderView();" />
+                <span class="mission-chip ${g.mission==='#34'?'m34':'m35'}">${g.mission}</span>
+                <span style="font-size:12.75px;${g.done?'text-decoration:line-through;color:#94A3B8':'color:#0F172A'}">${esc(g.text)}</span>
+              </label>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderExportView(root) {
+      const rev = computeRevenueModel();
+      const bm = computeBudgetModel();
+      const md = `# Pipesale BI Studio — Diagnostic Brief\n\n## Mission #34: SaaS Revenue Drivers\n- Scenario: ${REV_SCENARIOS[state.revScenario].label}\n- Period: ${state.period} 2025\n- Ending ARR: ${fmtMoney(rev.endingARR)}\n- Revenue Retention: ${rev.retentionRate.toFixed(1)}% (Churn: ${rev.inp.churnPct}%)\n- Month 1 Funnel: ${rev.months[0].totalMeetings} meetings → ${rev.months[0].demos} demos → ${rev.months[0].closedWon} closed won\n\n## Mission #35: $9 Billion Budget Gaps\n- Scenario: ${BUD_SCENARIOS[state.budScenario].label}\n- Planned Total: ${fmtM(bm.totalPlanned)} (${fmtB(bm.totalPlanned)})\n- Actual Total: ${fmtM(bm.totalActual)} (${fmtB(bm.totalActual)})\n- Gross Overruns: +${fmtM(bm.grossOverruns)}\n- Under-Spend Offsets: ${fmtM(bm.grossOffsets)}\n- Net Variance: ${fmtM(bm.netGap, true)} (${bm.netGapPct.toFixed(2)}%)\n`;
+
+      root.innerHTML = `
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div class="card-title">Export Center &amp; Live Diagnostic Brief</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-primary" onclick="copyBriefText()">Copy Markdown</button>
+              <button class="btn-secondary" onclick="downloadActiveCSV()">Download CSV</button>
+              <button class="btn-secondary" onclick="downloadJSONBackup()">Download JSON</button>
+              <button class="btn-secondary" onclick="window.print()">Print PDF</button>
+            </div>
+          </div>
+          <textarea id="briefPreview" class="field-textarea" rows="13" readonly style="font-family:monospace;font-size:12px;background:#FAFBFD">${esc(md)}</textarea>
+        </div>`;
+    }
+
+    function renderGuideView(root) {
+      root.innerHTML = `
+        <div class="grid-2">
+          <div class="card card-pad">
+            <span class="mission-chip m34">Mission #34</span>
+            <h3 style="margin:10px 0 6px;font-size:16px">Diagnose What Drives a Company’s Revenue</h3>
+            <p style="font-size:13px;color:#475569;line-height:1.55">Model inbound leads, outbound outreach, conversion rates, ACV, and churn to see which lever moves ARR the most. Use Scenario Compare and Driver Sensitivity to test Bull vs Bear outcomes.</p>
+            <button class="btn-primary" style="margin-top:8px" onclick="state.revScenario='bull';setView('revenue')">Apply Bull Preset →</button>
+          </div>
+          <div class="card card-pad">
+            <span class="mission-chip m35">Mission #35</span>
+            <h3 style="margin:10px 0 6px;font-size:16px">Explain the Gaps in a $9 Billion Budget</h3>
+            <p style="font-size:13px;color:#475569;line-height:1.55">Reconcile the exact $9.00B planned budget vs $9.44B actual spend (+$440M net gap). Walk through the +$615M gross overruns and -$175M favorable offsets using the Waterfall Bridge.</p>
+            <button class="btn-primary" style="margin-top:8px" onclick="setView('waterfall')">Open Waterfall Bridge →</button>
+          </div>
+        </div>`;
+    }
+
+    /* ==================== MODALS & ACTIONS ==================== */
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
+    function openEditModal(title, currentVal, onSave) {
+      window._editCb = onSave;
+      openModal(title, `
+        <div>
+          <label class="field-label">New numeric value</label>
+          <input id="editNumInput" type="number" step="any" class="field-input tabular" value="${currentVal}" onkeydown="if(event.key==='Enter') confirmEditModal()" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" onclick="confirmEditModal()">Apply Change</button>
+        </div>`);
+      setTimeout(() => { const el = document.getElementById('editNumInput'); if (el) { el.focus(); el.select(); } }, 30);
+    }
+    function confirmEditModal() {
+      const val = Number(document.getElementById('editNumInput').value);
+      closeModal();
+      if (!isNaN(val) && window._editCb) window._editCb(val);
+    }
+
+    function openAddVarModal() {
+      openModal('Add Custom Variable', `
+        <div><label class="field-label">Label</label><input id="cvLabel" class="field-input" placeholder="e.g. Partner referrals" /></div>
+        <div class="grid-2">
+          <div><label class="field-label">Group</label><select id="cvGroup" class="field-select"><option>Inbound</option><option>Outbound</option><option>Sales assumptions</option></select></div>
+          <div><label class="field-label">Type</label><select id="cvPrefix" class="field-select"><option value="#"># Count</option><option value="%">% Percent</option><option value="$">$ Currency</option></select></div>
+        </div>
+        <div><label class="field-label">Value</label><input id="cvVal" type="number" class="field-input tabular" value="10" /></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" onclick="addCustomVar()">Add Variable</button>
+        </div>`);
+    }
+    function addCustomVar() {
+      const label = document.getElementById('cvLabel').value.trim();
+      if (!label) return;
+      state.customRevVars.push({
+        id: 'cv-' + Date.now(),
+        group: document.getElementById('cvGroup').value,
+        prefix: document.getElementById('cvPrefix').value,
+        label,
+        value: Number(document.getElementById('cvVal').value) || 0
+      });
+      saveState(); closeModal(); renderView(); showToast('Custom variable added');
+    }
+    function deleteCustomVar(id) {
+      state.customRevVars = state.customRevVars.filter(v => v.id !== id);
+      saveState(); renderView(); showToast('Variable removed');
+    }
+
+    function openAddNoteModal() {
+      openModal('Add Diagnostic Note', `
+        <div class="grid-2">
+          <div><label class="field-label">Mission</label><select id="ntM" class="field-select"><option>#34</option><option>#35</option></select></div>
+          <div><label class="field-label">Severity</label><select id="ntS" class="field-select"><option>Watch</option><option>Critical</option><option>Favorable</option></select></div>
+        </div>
+        <div><label class="field-label">Title</label><input id="ntT" class="field-input" placeholder="Short headline..." /></div>
+        <div><label class="field-label">Body</label><textarea id="ntB" class="field-textarea" rows="3" placeholder="Root cause explanation..."></textarea></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" onclick="saveNewNote()">Save Note</button>
+        </div>`);
+    }
+    function saveNewNote() {
+      const title = document.getElementById('ntT').value.trim();
+      if (!title) return;
+      state.notes.unshift({ id: 'n-' + Date.now(), mission: document.getElementById('ntM').value, severity: document.getElementById('ntS').value, title, body: document.getElementById('ntB').value.trim() });
+      saveState(); closeModal(); renderView(); showToast('Note saved');
+    }
+
+    function openSettingsModal() {
+      openModal('Model Settings', `
+        <div><label class="field-label">Currency Symbol</label><select id="stCur" class="field-select"><option value="$" ${state.settings.currency==='$'?'selected':''}>$ USD</option><option value="€" ${state.settings.currency==='€'?'selected':''}>€ EUR</option><option value="£" ${state.settings.currency==='£'?'selected':''}>£ GBP</option></select></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px"><input id="stSp" type="checkbox" ${state.settings.showSparklines?'checked':''}/> Show KPI sparklines</label>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" onclick="state.settings.currency=document.getElementById('stCur').value;state.settings.showSparklines=document.getElementById('stSp').checked;saveState();closeModal();renderAll();showToast('Settings saved')">Save</button>
+        </div>`);
+    }
+
+    function openResetModal() {
+      openModal('Reset Demo Data', `
+        <p style="margin:0;font-size:13px;color:#475569">Restore all Mission #34 and #35 inputs, notes, and milestones to their exact default baselines?</p>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" style="background:#E11D48" onclick="localStorage.removeItem(STORAGE_KEY);state=createDefaultState();closeModal();renderAll();showToast('Demo data restored')">Reset All</button>
+        </div>`);
+    }
+
+    function resetRevInputs() {
+      state.revInputs = createDefaultState().revInputs;
+      state.revScenario = 'base';
+      saveState(); renderAll(); showToast('#34 model reset');
+    }
+    function resetBudgetLines() {
+      state.budgetLines = createDefaultState().budgetLines;
+      state.budScenario = 'actuals';
+      saveState(); renderAll(); showToast('#35 budget reset to $9.00B / $9.44B');
+    }
+
+    function copyBriefText() {
+      const ta = document.getElementById('briefPreview');
+      if (!ta) return;
+      ta.select();
+      document.execCommand('copy');
+      showToast('Diagnostic brief copied');
+    }
+    function downloadActiveCSV() {
+      const bm = computeBudgetModel();
+      const lines = state.activeModel === 'budget'
+        ? [['Line','Category','Planned ($M)','Actual ($M)','Gap ($M)','Gap (%)'], ...bm.lines.map(l => [l.name, l.group, l.planned, l.actual, l.gap, l.gapPct.toFixed(2)])]
+        : [['Month','Meetings','Demos','Closed Won','New MRR','ARR'], ...computeRevenueModel().months.map(m => [m.label, m.totalMeetings, m.demos, m.closedWon, Math.round(m.newMRR), Math.round(m.arr)])];
+      const csv = lines.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = `pipesale_${state.activeModel}_export.csv`;
+      a.click();
+      showToast('CSV downloaded');
+    }
+    function downloadJSONBackup() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'pipesale_bi_studio_backup.json';
+      a.click();
+      showToast('JSON backup downloaded');
+    }
+
+    function renderView() {
+      const root = document.getElementById('viewRoot');
+      switch (state.view) {
+        case 'overview': renderOverviewView(root); break;
+        case 'budget': renderBudgetView(root); break;
+        case 'compare': renderCompareView(root); break;
+        case 'waterfall': renderWaterfallView(root); break;
+        case 'sensitivity': renderSensitivityView(root); break;
+        case 'notes': renderNotesView(root); break;
+        case 'goals': renderGoalsView(root); break;
+        case 'export': renderExportView(root); break;
+        case 'guide': renderGuideView(root); break;
+        default: renderRevenueView(root); break;
+      }
+    }
+
+    function renderAll() {
+      renderChrome();
+      renderView();
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    renderAll();
+  </script>
+</body>
+</html>

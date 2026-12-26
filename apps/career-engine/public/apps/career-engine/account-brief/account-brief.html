@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Brief #18 — 90-Second Research & Source Check</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            cobalt: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f3f4f6;
+      color: #111827;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle enterprise scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9ca3af;
+    }
+
+    /* Dual-range slider styling */
+    .dual-range {
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+    .dual-range input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      width: 100%;
+      background: transparent;
+      pointer-events: none;
+      margin: 0;
+    }
+    .dual-range input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      pointer-events: auto;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #2563eb;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.25);
+      cursor: pointer;
+    }
+    .dual-range input[type="range"]::-moz-range-thumb {
+      pointer-events: auto;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #2563eb;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.25);
+      cursor: pointer;
+    }
+
+    /* Hide scrollbar for compact horizontal bars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Print styling for clean single-page 90s Brief PDF */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #viewBrief {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #briefPaper {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      #viewLedger, #viewGuide {
+        display: none !important;
+      }
+      a {
+        text-decoration: none !important;
+        color: #111827 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-gray-900 antialiased selection:bg-cobalt-100 selection:text-cobalt-700">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="no-print sticky top-0 z-30 bg-white border-b border-gray-200 px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
+    <!-- Left: Logo + Title -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-cobalt-600 flex items-center justify-center shadow-sm shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <div class="leading-tight truncate">
+        <h1 class="text-sm sm:text-[15px] font-semibold text-gray-900 tracking-tight truncate">Account Brief #18</h1>
+        <p class="text-[11px] text-gray-500 truncate">90-Second Research & Source Check</p>
+      </div>
+    </div>
+
+    <!-- Center-Left: Segmented View Switcher -->
+    <nav class="hidden md:flex items-center p-1 rounded-xl bg-gray-100 border border-gray-200/80 gap-1" id="desktopViewNav">
+      <button data-view="ledger" class="view-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-gray-900 shadow-xs transition">Claims Ledger</button>
+      <button data-view="brief" class="view-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 transition">90s Brief</button>
+      <button data-view="guide" class="view-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 transition">Clay Guide</button>
+      <button data-view="rm" class="view-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 transition">RM</button>
+      <button data-view="pipesale" class="view-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 transition">Pipesale BI</button>
+      <button data-view="bicrm" class="view-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 transition">BI &amp; CRM</button>
+    </nav>
+
+    <!-- Center-Right: Account Switcher + Add Account -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="hidden sm:flex items-center gap-1.5">
+        <select id="accountSwitcher" onchange="switchAccount(this.value)" class="h-9 pl-3 pr-8 rounded-xl bg-gray-50 border border-gray-200 text-xs font-medium text-gray-800 focus:outline-none focus:border-cobalt-600 focus:ring-2 focus:ring-cobalt-100 cursor-pointer">
+        </select>
+        <select id="rmContactSwitcher" onchange="setResearchContact(this.value)" title="Linked RM contact" class="h-9 pl-3 pr-8 rounded-xl bg-gray-50 border border-gray-200 text-xs font-medium text-gray-800 focus:outline-none focus:border-cobalt-600 focus:ring-2 focus:ring-cobalt-100 cursor-pointer"></select>
+        <button onclick="openAccountModal()" title="Add new account" class="h-9 px-2.5 rounded-xl bg-white border border-gray-200 hover:border-gray-300 text-xs font-medium text-gray-700 hover:bg-gray-50 transition whitespace-nowrap">
+          + Account
+        </button>
+      </div>
+
+      <button onclick="openShareModal()" class="h-9 px-3 rounded-xl bg-white border border-gray-200 hover:border-gray-300 text-xs font-medium text-gray-700 hover:bg-gray-50 transition inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span class="hidden sm:inline">Share Brief</span>
+      </button>
+
+      <button onclick="openNewClaimModal()" class="h-9 px-3.5 rounded-xl bg-cobalt-600 hover:bg-cobalt-700 text-xs font-semibold text-white shadow-xs transition inline-flex items-center gap-1.5 whitespace-nowrap">
+        <span>+</span> New Claim
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile View Switcher & Account Row -->
+  <div class="no-print md:hidden bg-white border-b border-gray-200 px-4 py-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+    <div class="inline-flex items-center p-1 rounded-xl bg-gray-100 border border-gray-200 gap-1 shrink-0">
+      <button data-view="ledger" class="view-tab-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-gray-900 shadow-xs">Claims</button>
+      <button data-view="brief" class="view-tab-btn px-3 py-1 rounded-lg text-xs font-medium text-gray-600">90s Brief</button>
+      <button data-view="guide" class="view-tab-btn px-3 py-1 rounded-lg text-xs font-medium text-gray-600">Clay Guide</button>
+      <button data-view="rm" class="view-tab-btn px-3 py-1 rounded-lg text-xs font-medium text-gray-600">RM</button>
+      <button data-view="pipesale" class="view-tab-btn px-3 py-1 rounded-lg text-xs font-medium text-gray-600">Pipesale BI</button>
+      <button data-view="bicrm" class="view-tab-btn px-3 py-1 rounded-lg text-xs font-medium text-gray-600">BI &amp; CRM</button>
+    </div>
+    <select id="mobileAccountSwitcher" onchange="switchAccount(this.value)" class="h-8 px-2.5 rounded-lg bg-gray-50 border border-gray-200 text-xs font-medium text-gray-800 max-w-[160px] truncate"></select>
+  </div>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <main class="flex-1 max-w-[1560px] w-full mx-auto p-4 lg:p-6 space-y-5">
+
+    <!-- ==================== TOP KPI SUMMARY STRIP ==================== -->
+    <section class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiStrip"></section>
+
+    <!-- ==================== VIEW 1: CLAIMS LEDGER (3-COLUMN WORKSPACE) ==================== -->
+    <div id="viewLedger" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+      <!-- CARD A: CLAIMS LEDGER (Left/Center — mirrors "Purchase orders") -->
+      <section class="xl:col-span-5 bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col overflow-hidden">
+        <!-- Header -->
+        <div class="px-5 pt-5 pb-3 flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-cobalt-50 border border-cobalt-100 flex items-center justify-center text-cobalt-600 shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="ledgerAccountTitle" class="text-[15px] font-semibold text-gray-900 truncate">Burns &amp; McDonnell</h2>
+              <p id="ledgerAccountSubtitle" class="text-xs text-gray-500 truncate mt-0.5">Assistant Electrical Designer · 7 claims</p>
+            </div>
+          </div>
+          <span id="ledgerNeedYouBadge" class="px-2.5 py-1 rounded-full bg-cobalt-50 text-cobalt-700 border border-cobalt-100 text-[11px] font-semibold tabular-nums whitespace-nowrap shrink-0">
+            2 need you
+          </span>
+        </div>
+
+        <!-- Underline Status Tabs -->
+        <div class="px-5 border-b border-gray-200 flex items-center gap-4 overflow-x-auto no-scrollbar" id="statusTabs"></div>
+
+        <!-- Compact Toolbar -->
+        <div class="px-4 py-3 border-b border-gray-100 bg-gray-50/60 flex flex-wrap items-center gap-2">
+          <span id="toolbarDatePill" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-[11px] font-medium text-gray-700 inline-flex items-center gap-1.5 tabular-nums whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Apr – Dec 2026
+          </span>
+
+          <select id="toolbarSectionSelect" onchange="syncToolbarSection(this.value)" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-[11px] font-medium text-gray-700 focus:outline-none focus:border-cobalt-600 cursor-pointer">
+            <option value="all">Section: Any</option>
+            <option value="What They Do">What They Do</option>
+            <option value="Revenue Model">Revenue Model</option>
+            <option value="Recent News">Recent News</option>
+            <option value="Interview Fit">Interview Fit</option>
+          </select>
+
+          <div class="relative flex-1 min-w-[130px]">
+            <input id="ledgerSearch" type="text" oninput="handleSearch(this.value)" placeholder="Search claims or sources..." class="w-full h-8 pl-3 pr-7 rounded-lg bg-white border border-gray-200 text-[11px] text-gray-900 placeholder-gray-400 focus:outline-none focus:border-cobalt-600" />
+            <svg class="w-3.5 h-3.5 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+          </div>
+
+          <button onclick="toggleFilterPanel()" class="xl:hidden h-8 px-2.5 rounded-lg bg-white border border-gray-200 text-[11px] font-medium text-gray-700 hover:bg-gray-50 inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            Filter
+          </button>
+        </div>
+
+        <!-- Column Headers -->
+        <div class="px-5 py-2 border-b border-gray-100 flex items-center justify-between text-[11px] font-medium text-gray-400">
+          <div class="flex items-center gap-2">
+            <input id="selectAllCheckbox" type="checkbox" onchange="toggleSelectAll(this.checked)" class="w-3.5 h-3.5 rounded accent-cobalt-600 cursor-pointer" />
+            <span>Claim</span>
+          </div>
+          <div class="hidden sm:flex items-center gap-2">
+            <span>Draft</span>
+            <span class="px-1.5 py-0.5 rounded bg-cobalt-600 text-white text-[9px] font-semibold leading-none">Gate</span>
+            <span>In Brief</span>
+          </div>
+          <span>Read</span>
+        </div>
+
+        <!-- Claim Rows -->
+        <div id="claimsList" class="divide-y divide-gray-100 max-h-[540px] overflow-y-auto"></div>
+
+        <!-- Compact Legend -->
+        <div class="px-5 py-2 border-t border-gray-100 bg-gray-50/50 flex flex-wrap items-center gap-3 text-[10px] text-gray-500">
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cobalt-600"></span>Draft</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cobalt-400"></span>Source</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Checked</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full border-[1.5px] border-cobalt-600 bg-white"></span>In Brief</span>
+        </div>
+
+        <!-- Sticky Bottom Batch Action Bar -->
+        <div class="px-5 py-3 border-t border-gray-200 bg-white flex items-center justify-between gap-3">
+          <div id="batchSummary" class="text-xs text-gray-500 tabular-nums">0 selected · 0s read time</div>
+          <div class="flex items-center gap-2">
+            <button onclick="batchFlag()" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-amber-400 hover:text-amber-700 text-xs font-medium text-gray-700 transition">
+              Flag
+            </button>
+            <button id="batchApproveBtn" onclick="batchApprove()" class="px-3.5 py-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-xs font-semibold text-white transition tabular-nums">
+              Approve 0
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD B: FILTER & CONFIDENCE HISTOGRAM (Middle — mirrors "Filter" card) -->
+      <aside id="filterCard" class="hidden xl:flex xl:col-span-3 bg-white rounded-2xl border border-gray-200 shadow-sm flex-col overflow-hidden">
+        <div class="px-5 pt-5 pb-4 border-b border-gray-100 flex items-start justify-between">
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-600 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold text-gray-900">Filter</h3>
+              <p class="text-[11px] text-gray-500">Claims and source checks</p>
+            </div>
+          </div>
+          <button onclick="toggleFilterPanel()" class="xl:hidden w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-700">✕</button>
+        </div>
+
+        <div class="p-5 space-y-5 flex-1">
+          <!-- Date Range -->
+          <div>
+            <p class="text-xs font-medium text-gray-700 mb-2">Source Date</p>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="filterDateFrom" type="date" onchange="applyFilters()" class="w-full h-9 px-2.5 rounded-lg bg-white border border-gray-200 text-[11px] text-gray-700 focus:outline-none focus:border-cobalt-600 focus:ring-2 focus:ring-cobalt-100 tabular-nums" />
+              <input id="filterDateTo" type="date" onchange="applyFilters()" class="w-full h-9 px-2.5 rounded-lg bg-white border border-cobalt-600 text-[11px] text-gray-700 focus:outline-none focus:ring-2 focus:ring-cobalt-100 tabular-nums" />
+            </div>
+          </div>
+
+          <!-- Source Confidence Histogram + Dual-Handle Slider -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <p class="text-xs font-medium text-gray-700">Confidence</p>
+              <p id="confidenceRangeLabel" class="text-xs font-semibold text-gray-900 font-mono tabular-nums">0% – 100%</p>
+            </div>
+
+            <!-- Histogram bars rendered dynamically -->
+            <div id="confidenceHistogram" class="h-16 flex items-end gap-1 px-1 mb-1"></div>
+
+            <!-- Dual-range slider -->
+            <div class="dual-range">
+              <div class="absolute left-0 right-0 h-1 bg-gray-200 rounded-full"></div>
+              <div id="sliderActiveTrack" class="absolute h-1 bg-cobalt-600 rounded-full" style="left: 0%; right: 0%;"></div>
+              <input id="confMinSlider" type="range" min="0" max="100" value="0" oninput="handleConfidenceSlider('min')" />
+              <input id="confMaxSlider" type="range" min="0" max="100" value="100" oninput="handleConfidenceSlider('max')" />
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-gray-400 font-mono tabular-nums mt-0.5">
+              <span>0%</span>
+              <span>50%</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <!-- Needs review only toggle -->
+          <div class="flex items-center justify-between py-2 border-y border-gray-100">
+            <span class="text-xs font-medium text-gray-800">Needs review only</span>
+            <button id="needsReviewToggle" onclick="toggleNeedsReview()" role="switch" aria-checked="false" class="relative w-10 h-5 rounded-full bg-gray-200 transition-colors duration-200 focus:outline-none">
+              <span id="needsReviewKnob" class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200"></span>
+            </button>
+          </div>
+
+          <!-- Section Types Checkboxes -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <p class="text-xs font-medium text-gray-700">Section Types</p>
+              <span id="selectedSectionsBadge" class="px-2 py-0.5 rounded-full bg-cobalt-50 text-cobalt-700 text-[10px] font-semibold tabular-nums">4 selected</span>
+            </div>
+            <div id="sectionCheckboxes" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-5 py-3.5 border-t border-gray-200 bg-gray-50/50 flex items-center justify-between gap-2">
+          <button onclick="resetFilters()" class="px-3.5 py-2 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 text-xs font-medium text-gray-700 transition">
+            Reset
+          </button>
+          <button id="showFilteredCountBtn" onclick="applyFilters(true)" class="flex-1 px-4 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-xs font-semibold text-white transition tabular-nums">
+            Show 7 claims
+          </button>
+        </div>
+      </aside>
+
+      <!-- CARD C: RIGHT INSPECTOR PANEL (mirrors "Payment anomaly detector") -->
+      <section class="xl:col-span-4 bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col overflow-hidden" id="inspectorCard">
+        <!-- Populated dynamically -->
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: ONE-PAGE 90-SECOND BRIEF ==================== -->
+    <div id="viewBrief" class="hidden space-y-4">
+      <!-- Interactive 90-Second Drill Timer Strip -->
+      <div class="no-print bg-white rounded-2xl border border-gray-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4 flex-1 min-w-[240px]">
+          <div class="text-center min-w-[68px]">
+            <div id="timerDisplay" class="text-2xl font-bold font-mono tabular-nums text-gray-900 leading-none">90s</div>
+            <div class="text-[10px] font-medium text-gray-500 mt-1 uppercase tracking-wider">Drill Timer</div>
+          </div>
+          <div class="flex-1 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-gray-700" id="briefWordPace">~180 words · 82s estimated read</span>
+              <span id="timerStatusText" class="text-gray-400">Ready</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-gray-100 overflow-hidden">
+              <div id="timerProgressBar" class="h-full bg-cobalt-600 rounded-full transition-all duration-300" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-xs font-medium text-gray-700 cursor-pointer">
+            <input id="verifiedOnlyBriefToggle" type="checkbox" onchange="renderBriefView()" class="w-3.5 h-3.5 rounded accent-cobalt-600" />
+            <span>Verified only</span>
+          </label>
+          <button id="timerToggleBtn" onclick="toggleTimer()" class="px-3.5 py-2 rounded-lg bg-cobalt-600 hover:bg-cobalt-700 text-xs font-semibold text-white transition">Start 90s Timer</button>
+          <button onclick="resetTimer()" class="px-3 py-2 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 text-xs font-medium text-gray-700 transition">Reset</button>
+        </div>
+      </div>
+
+      <!-- Printable One-Page Account Brief Paper -->
+      <article id="briefPaper" class="max-w-4xl mx-auto bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-10 space-y-7">
+        <!-- Populated dynamically -->
+      </article>
+    </div>
+
+    <!-- ==================== VIEW 3: CLAY GUIDE ==================== -->
+    <div id="viewGuide" class="hidden max-w-5xl mx-auto space-y-5">
+      <!-- Mission #18 Overview -->
+      <section class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-gray-100 pb-5">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cobalt-50 text-cobalt-700 text-[11px] font-semibold">
+              Mission #18 · Business Intelligence Studio
+            </span>
+            <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Build a 90-Second Account Brief</h2>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              Build a one-page brief on a company you’re applying to, using Clay’s AI to gather what it does, how it makes money, and its recent news. Clay is a research tool sales teams use, and you check every fact it finds against the original source before it goes in.
+            </p>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 min-w-[240px]">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Requirements</p>
+            <p class="text-sm font-semibold text-gray-900 mt-1">Clay account (free trial)</p>
+            <p class="text-xs text-gray-500 mt-0.5">+ One company you're researching</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-gray-50 border border-gray-200/80">
+            <p class="text-xs font-bold text-cobalt-600 font-mono">01</p>
+            <h3 class="text-sm font-semibold text-gray-900 mt-1.5">Gather Facts with Clay</h3>
+            <p class="text-xs text-gray-600 mt-1 leading-relaxed">Use Clay's AI to pull company snapshots, revenue models, and recent developments you can bring to an interview.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 border border-gray-200/80">
+            <p class="text-xs font-bold text-cobalt-600 font-mono">02</p>
+            <h3 class="text-sm font-semibold text-gray-900 mt-1.5">Verify Against Sources</h3>
+            <p class="text-xs text-gray-600 mt-1 leading-relaxed">Fact-check every AI-generated claim against its primary source link before repeating it in a meeting.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 border border-gray-200/80">
+            <p class="text-xs font-bold text-cobalt-600 font-mono">03</p>
+            <h3 class="text-sm font-semibold text-gray-900 mt-1.5">90-Second One-Pager</h3>
+            <p class="text-xs text-gray-600 mt-1 leading-relaxed">Distill everything into a crisp one-page account brief readable in under 90 seconds before any call.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Parameterized Clay AI Prompts -->
+      <section class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Copyable Clay AI Prompts</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Edit the target company and role below to personalize all three prompts automatically.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1">Target Company</label>
+              <input id="promptCompanyInput" type="text" value="Burns & McDonnell" oninput="renderGuidePrompts()" class="h-9 px-3 rounded-lg bg-gray-50 border border-gray-200 text-xs font-medium text-gray-900 focus:outline-none focus:border-cobalt-600" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1">Target Role</label>
+              <input id="promptRoleInput" type="text" value="Assistant Electrical Designer" oninput="renderGuidePrompts()" class="h-9 px-3 rounded-lg bg-gray-50 border border-gray-200 text-xs font-medium text-gray-900 focus:outline-none focus:border-cobalt-600" />
+            </div>
+          </div>
+        </div>
+
+        <div id="guidePromptsContainer" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- Mission Readiness Checklist -->
+      <section class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Mission #18 Readiness Checklist</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Progress saves automatically in your browser.</p>
+          </div>
+          <span id="checklistProgressBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold tabular-nums">0 / 5 done</span>
+        </div>
+        <div id="guideChecklist" class="space-y-2.5"></div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 4: RELATIONSHIP MANAGEMENT ==================== -->
+    <div id="viewRm" class="hidden -mx-4 lg:-mx-6 -mb-6">
+      <iframe id="rmIntegrationFrame" title="Relationship Management" src="./rm.html" onload="syncAccountBriefContext()" class="w-full border-0 bg-[#0f1012]" style="min-height: calc(100vh - 190px);"></iframe>
+    </div>
+
+    <!-- ==================== VIEW 5: PIPESALE BI STUDIO ==================== -->
+    <div id="viewPipesale" class="hidden -mx-4 lg:-mx-6 -mb-6">
+      <iframe id="pipesaleIntegrationFrame" title="Pipesale BI Studio — Revenue & Budget Intelligence" src="./pipesale-bi-studio.html" class="w-full border-0 bg-white" style="min-height: calc(100vh - 190px);"></iframe>
+    </div>
+
+    <!-- ==================== VIEW 6: BI & CRM WORKSPACE ==================== -->
+    <div id="viewBiCrm" class="hidden -mx-4 lg:-mx-6 -mb-6">
+      <iframe id="biCrmIntegrationFrame" title="BI & CRM Workspace — Mission Spreadsheet" src="./bi-crm-workspace.html" class="w-full border-0 bg-white" style="min-height: calc(100vh - 190px);"></iframe>
+    </div>
+  </main>
+
+  <!-- Minimal footer with Reset Demo Data -->
+  <footer class="no-print max-w-[1560px] w-full mx-auto px-4 lg:px-6 pb-6 pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400">
+    <span>Account Brief #18 · Human-in-the-Loop Source Verification Workspace</span>
+    <button onclick="resetDemoData()" class="text-gray-500 hover:text-gray-800 underline underline-offset-2 transition">Reset Demo Data</button>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- New Claim Modal -->
+  <div id="newClaimModal" class="hidden fixed inset-0 z-50 bg-gray-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-gray-900">Add New Claim</h3>
+        <button onclick="closeModal('newClaimModal')" class="w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700">✕</button>
+      </div>
+      <form onsubmit="submitNewClaim(event)" class="p-6 space-y-3.5 max-h-[80vh] overflow-y-auto">
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Claim Title</label>
+          <input required name="title" placeholder="e.g. Regional Grid Upgrade Contract" class="w-full h-9 px-3 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-cobalt-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Section</label>
+            <select name="section" class="w-full h-9 px-2.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600">
+              <option value="What They Do">What They Do</option>
+              <option value="Revenue Model">Revenue Model</option>
+              <option value="Recent News">Recent News</option>
+              <option value="Interview Fit">Interview Fit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Status</label>
+            <select name="status" class="w-full h-9 px-2.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600">
+              <option value="Draft">Draft</option>
+              <option value="Checking">Checking</option>
+              <option value="Verified">Verified</option>
+              <option value="Flagged">Flagged</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Clay AI Draft</label>
+          <textarea required name="clayDraft" rows="2" placeholder="Paste the unverified claim generated by Clay AI..." class="w-full p-2.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Verified Original Source Fact</label>
+          <textarea required name="verifiedFact" rows="2" placeholder="Write the checked fact from the original source..." class="w-full p-2.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Source Title</label>
+            <input required name="sourceTitle" placeholder="e.g. Company Press Release" class="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Source URL</label>
+            <input required name="sourceUrl" type="url" placeholder="https://..." class="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Confidence %</label>
+            <input name="confidence" type="number" min="0" max="100" value="85" class="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs font-mono focus:outline-none focus:border-cobalt-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Read (sec)</label>
+            <input name="readSeconds" type="number" min="3" max="45" value="12" class="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs font-mono focus:outline-none focus:border-cobalt-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Date</label>
+            <input name="date" type="date" value="2026-12-22" class="w-full h-9 px-2 rounded-lg border border-gray-200 text-xs font-mono focus:outline-none focus:border-cobalt-600" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('newClaimModal')" class="px-4 py-2 rounded-lg bg-white border border-gray-200 text-xs font-medium text-gray-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-cobalt-600 hover:bg-cobalt-700 text-xs font-semibold text-white">Add Claim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Account Modal -->
+  <div id="newAccountModal" class="hidden fixed inset-0 z-50 bg-gray-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-gray-900">Add New Account Brief</h3>
+        <button onclick="closeModal('newAccountModal')" class="w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700">✕</button>
+      </div>
+      <form onsubmit="submitNewAccount(event)" class="p-6 space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Company Name</label>
+          <input required name="name" placeholder="e.g. Black & Veatch" class="w-full h-9 px-3 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-cobalt-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Target Role</label>
+          <input required name="role" placeholder="e.g. Electrical Engineer I" class="w-full h-9 px-3 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-cobalt-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">HQ / Office Location</label>
+          <input name="hq" placeholder="e.g. Overland Park, KS" class="w-full h-9 px-3 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-cobalt-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Ownership / Size</label>
+          <input name="ownership" placeholder="e.g. Employee-owned · 10,000+ staff" class="w-full h-9 px-3 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-cobalt-600" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('newAccountModal')" class="px-4 py-2 rounded-lg bg-white border border-gray-200 text-xs font-medium text-gray-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-xs font-semibold text-white">Create Brief Shell</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share / Export Brief Modal -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-gray-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-gray-900">Share / Export 90-Second Brief</h3>
+          <p class="text-xs text-gray-500">Clean Markdown ready for Notion, Google Docs, or interview prep notes.</p>
+        </div>
+        <button onclick="closeModal('shareModal')" class="w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-1">
+        <pre id="markdownExportPreview" class="p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs font-mono text-gray-800 whitespace-pre-wrap leading-relaxed"></pre>
+      </div>
+      <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex flex-wrap items-center justify-end gap-2">
+        <button onclick="printBrief()" class="px-3.5 py-2 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 text-xs font-medium text-gray-700">Print / Save PDF</button>
+        <button onclick="downloadMarkdown()" class="px-3.5 py-2 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 text-xs font-medium text-gray-700">Download .md</button>
+        <button onclick="copyMarkdown()" class="px-4 py-2 rounded-lg bg-cobalt-600 hover:bg-cobalt-700 text-xs font-semibold text-white">Copy Markdown</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Heatmap Hover Tooltip -->
+  <div id="heatmapTooltip" class="hidden fixed z-50 px-2.5 py-1.5 rounded-lg bg-gray-900 text-white text-[11px] font-medium shadow-lg pointer-events-none whitespace-nowrap"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-gray-900 text-white text-xs font-medium shadow-xl opacity-0 translate-y-6 transition-all duration-200 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'account_brief_18_v1';
+    const RM_STORAGE_KEY = 'workspace_pro_relationship_management_v1';
+    const OPPORTUNITY_STORAGE_KEY = 'workspace_pro_business_opportunities_v1';
+    const CONTACT_STORAGE_KEY = 'account_brief_18_contact_v1';
+    const SECTIONS = ['What They Do', 'Revenue Model', 'Recent News', 'Interview Fit'];
+
+    function readJsonStorage(key, fallback = null) {
+      try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch (e) { return fallback; }
+    }
+
+    function getSharedRelationshipRecords() {
+      const rm = readJsonStorage(RM_STORAGE_KEY, {}) || {};
+      const opp = readJsonStorage(OPPORTUNITY_STORAGE_KEY, {}) || {};
+      const dashboard = rm.dashboard || {};
+      const organizations = [
+        ...(Array.isArray(dashboard.customers) ? dashboard.customers : []),
+        ...(Array.isArray(opp.organizations) ? opp.organizations : []),
+        ...(Array.isArray(opp.companies) ? opp.companies : [])
+      ];
+      const contacts = [
+        ...(Array.isArray(rm.contacts) ? rm.contacts : []),
+        ...(Array.isArray(dashboard.contacts) ? dashboard.contacts : []),
+        ...(Array.isArray(opp.contacts) ? opp.contacts : [])
+      ];
+      const uniqueById = (rows) => Array.from(new Map(rows.filter(Boolean).map((row, index) => [String(row.id || row.name || row.email || index), row])).values());
+      return { organizations: uniqueById(organizations), contacts: uniqueById(contacts) };
+    }
+
+    function hydrateSharedAccounts(candidate) {
+      const shared = getSharedRelationshipRecords();
+      if (!shared.organizations.length) return candidate;
+      const existingByName = new Map((candidate.accounts || []).map(account => [String(account.name || '').toLowerCase(), account]));
+      const accounts = shared.organizations.map((org, index) => {
+        const name = org.name || org.company || org.organization || `Organization ${index + 1}`;
+        const existing = existingByName.get(String(name).toLowerCase());
+        const organizationId = String(org.id || name);
+        return existing ? { ...existing, sharedOrganizationId: organizationId, sharedOrganization: true } : {
+          id: `rm-account-${organizationId.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
+          sharedOrganizationId: organizationId,
+          sharedOrganization: true,
+          name,
+          monogram: name.split(/\s+/).map(word => word[0]).join('').slice(0, 2).toUpperCase(),
+          role: '',
+          subtitle: 'Shared Slate organization',
+          hq: org.hq || org.location || 'Not provided',
+          ownership: org.ownership || 'Not provided',
+          roleContext: 'Account research target',
+          lastVerified: 'Not verified',
+          claims: []
+        };
+      });
+      const activeName = candidate.accounts?.find(account => account.id === candidate.activeAccountId)?.name;
+      return { ...candidate, accounts, activeAccountId: accounts.find(account => account.name === activeName)?.id || accounts[0]?.id };
+    }
+
+    function createSeedData() {
+      return {
+        activeAccountId: 'acc-bmcd',
+        checklist: [
+          { id: 'chk-1', text: 'Run Clay AI snapshot prompt for target company & revenue model', done: true },
+          { id: 'chk-2', text: 'Pull two recent news developments with primary source URLs', done: true },
+          { id: 'chk-3', text: 'Open every source link and catch any AI discrepancies or stale numbers', done: true },
+          { id: 'chk-4', text: 'Trim included claims so the brief stays ≤ 90 seconds read time', done: false },
+          { id: 'chk-5', text: 'Practice reading the 90s Brief out loud once with the drill timer', done: false }
+        ],
+        accounts: [
+          {
+            id: 'acc-bmcd',
+            name: 'Burns & McDonnell',
+            monogram: 'BM',
+            role: 'Assistant Electrical Designer',
+            subtitle: 'Assistant Electrical Designer · Columbus, OH Office',
+            hq: 'Kansas City, MO (75+ offices incl. Columbus, OH)',
+            ownership: '100% Employee-Owned (Founded 1898)',
+            roleContext: 'Target role: Assistant Electrical Designer (via Pyramid Consulting)',
+            lastVerified: 'Dec 22, 2026',
+            claims: [
+              {
+                id: 'CLM-001',
+                title: 'Full-Service Infrastructure & #1 Power Ranking',
+                section: 'What They Do',
+                status: 'Verified',
+                confidence: 99,
+                readSeconds: 12,
+                date: '2026-04-23',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Burns & McDonnell is an engineering firm that designs power systems and ranks near the top of ENR lists.',
+                verifiedFact: '100% employee-owned engineering, architecture, construction, environmental, and consulting firm founded in 1898 (75+ global offices). Ranked No. 7 on ENR\'s 2026 Top 500 Design Firms list and No. 1 in Power for the 11th consecutive year, plus No. 3 in Telecom and No. 4 in Industrial Process/Oil & Gas.',
+                sourceTitle: 'ENR Top 500 Announcement',
+                sourceUrl: 'https://www.burnsmcd.com/news/enr-top-10-ninth-year',
+                history: [
+                  { time: 'Dec 22, 2026 · 3:10 PM EST', text: 'Verified ranking against ENR release by Jaime Hernandez' },
+                  { time: 'Dec 20, 2026 · 1:42 PM EST', text: 'Claim drafted from Clay AI account enrichment' }
+                ]
+              },
+              {
+                id: 'CLM-002',
+                title: '$8.6B Revenue & EPC / Design-Build Model',
+                section: 'Revenue Model',
+                status: 'Verified',
+                confidence: 98,
+                readSeconds: 14,
+                date: '2026-08-18',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Makes money mostly from electrical design fees, around $8B+ annually across thousands of projects.',
+                verifiedFact: 'Reported $8.6 billion in total 2025 revenue across 25,000+ global projects via engineer-procure-construct (EPC), design-build, consulting, and multi-year utility program-management contracts. Strong momentum in construction, data centers, and electrical infrastructure.',
+                sourceTitle: 'Burns & McDonnell Aug 2026 Release',
+                sourceUrl: 'https://www.burnsmcd.com/news/new-leaders-advance-infrastructure-solutions',
+                history: [
+                  { time: 'Dec 22, 2026 · 3:18 PM EST', text: 'Confirmed $8.6B 2025 revenue figure in primary press release' }
+                ]
+              },
+              {
+                id: 'CLM-003',
+                title: 'Electrical Design Revenue Share',
+                section: 'Revenue Model',
+                status: 'Verified',
+                confidence: 93,
+                readSeconds: 10,
+                date: '2025-06-17',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'EC&M estimated electrical design revenue climbed to ~$1.3B, leading the Top 40 list.',
+                verifiedFact: 'Ranked No. 1 on EC&M\'s Top 40 Electrical Design Firms report with electrical design revenue up nearly 23% to $1.339 billion, driven by utility grid expansion, data center buildouts, and integrated design-build delivery.',
+                sourceTitle: 'EC&M 2025 Top 40 Report',
+                sourceUrl: 'https://www.ecmweb.com/top-40-electrical-design-firms-landing-page/article/55296225/an-electrical-design-surge-ecms-2025-top-40-electrical-design-firms-special-report',
+                history: [
+                  { time: 'Dec 21, 2026 · 4:05 PM EST', text: 'Checked $1.339B figure against EC&M Top 40 landing page' }
+                ]
+              },
+              {
+                id: 'CLM-004',
+                title: 'Downtown Columbus Office Expansion (Aug 2026)',
+                section: 'Recent News',
+                status: 'Verified',
+                confidence: 96,
+                readSeconds: 14,
+                date: '2026-08-24',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Announced moving to a bigger office in Downtown Columbus as energy demand grows in Ohio.',
+                verifiedFact: 'On Aug 24, 2026, One Columbus reported >$90 million in regional energy-economy investment commitments, explicitly highlighting Burns & McDonnell\'s move to a larger Downtown Columbus office to serve surging demand in power generation and electrical grid expertise.',
+                sourceTitle: 'One Columbus Press Release',
+                sourceUrl: 'https://columbusregion.com/press-release/energy-economy-drives-more-than-90-million-in-columbus-region-investment/',
+                history: [
+                  { time: 'Dec 22, 2026 · 2:55 PM EST', text: 'Verified Columbus office move date & wording' }
+                ]
+              },
+              {
+                id: 'CLM-005',
+                title: 'Americas North & T&D Leadership Transition',
+                section: 'Recent News',
+                status: 'Verified',
+                confidence: 97,
+                readSeconds: 14,
+                date: '2026-08-18',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Burns & McDonnell named a new head of Transmission & Distribution in August 2026.',
+                verifiedFact: 'Promoted EVP Jamey Bertram (former T&D GM overseeing 4,000+ staff) to lead the Americas North Region (incl. Great Lakes & Midwest, succeeding Jerry Fan retiring Jan 2027) and appointed Jake Merriman as General Manager of the Transmission & Distribution Group.',
+                sourceTitle: 'Burns & McDonnell Leadership Release',
+                sourceUrl: 'https://www.burnsmcd.com/news/new-leaders-advance-infrastructure-solutions',
+                history: [
+                  { time: 'Dec 22, 2026 · 3:01 PM EST', text: 'Confirmed Bertram & Merriman titles in corporate release' }
+                ]
+              },
+              {
+                id: 'CLM-006',
+                title: 'Role Fit: Local CAD / T&D Execution Angle',
+                section: 'Interview Fit',
+                status: 'Checking',
+                confidence: 76,
+                readSeconds: 10,
+                date: '2026-11-20',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Highlight AutoCAD/Revit drafting, utility documentation, and ability to support Ohio data-center & substation growth.',
+                verifiedFact: 'Connect prior utility CAD drafting and documentation experience (AutoCAD, Revit, Civil 3D) directly to the growing Downtown Columbus office\'s grid-modernization and data center delivery pipelines. Confirm exact team software stack (AutoCAD Electrical vs. MicroStation) in interview.',
+                sourceTitle: 'Columbus Office Overview',
+                sourceUrl: 'https://www.burnsmcd.com/news/expands-presence-in-ohio-with-office-in-columbus',
+                history: [
+                  { time: 'Dec 22, 2026 · 4:10 PM EST', text: 'Marked Checking — verify software stack during recruiter screen' }
+                ]
+              },
+              {
+                id: 'CLM-007',
+                title: 'AI Claim Check: "500 Local Hires Announced"',
+                section: 'Recent News',
+                status: 'Flagged',
+                confidence: 38,
+                readSeconds: 8,
+                date: '2026-08-28',
+                inBrief: false,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Clay AI suggested Burns & McDonnell committed to 500 new Columbus hires inside the Aug 2026 grant.',
+                verifiedFact: 'DISCREPANCY CAUGHT: The 680 jobs / $90M figure in the August 2026 One Columbus release covers five combined energy companies — not Burns & McDonnell alone. Do not repeat "500 hires" in an interview without a company-specific headcount source.',
+                sourceTitle: 'One Columbus Press Release',
+                sourceUrl: 'https://columbusregion.com/press-release/energy-economy-drives-more-than-90-million-in-columbus-region-investment/',
+                history: [
+                  { time: 'Dec 22, 2026 · 4:25 PM EST', text: 'Flagged discrepancy & excluded from 90s Brief' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'acc-welty',
+            name: 'Welty Energy & Infrastructure',
+            monogram: 'WE',
+            role: 'Transmission Line Estimator',
+            subtitle: 'Transmission Line Estimator · Akron, OH HQ',
+            hq: 'Akron, OH (Midwest & Northeast utility footprint)',
+            ownership: 'Part of Welty Enterprises (Formed 2016 · 150+ employees)',
+            roleContext: 'Target role: Transmission Line Estimator',
+            lastVerified: 'Dec 22, 2026',
+            claims: [
+              {
+                id: 'WLT-001',
+                title: 'High-Voltage Transmission & Substation Services',
+                section: 'What They Do',
+                status: 'Verified',
+                confidence: 97,
+                readSeconds: 14,
+                date: '2026-09-10',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Mid-sized Ohio utility engineering firm doing transmission poles, lines, and substations.',
+                verifiedFact: 'Full-service utility infrastructure consulting firm (150+ employees nationwide) specializing in high-voltage transmission line modeling (PLS-CADD, PLS-POLE, PLS-TOWER), substation engineering, line rebuilds, distribution underbuild, QA/QC, and owner\'s engineer services.',
+                sourceTitle: 'Welty Transmission Engineering',
+                sourceUrl: 'https://thinkwelty.com/energy/services/engineering-services/transmission-line-engineering/',
+                history: [
+                  { time: 'Dec 21, 2026 · 2:14 PM EST', text: 'Verified service lines on thinkwelty.com' }
+                ]
+              },
+              {
+                id: 'WLT-002',
+                title: 'Project Portfolio Scale ($3.5B+ Managed)',
+                section: 'Revenue Model',
+                status: 'Flagged',
+                confidence: 48,
+                readSeconds: 14,
+                date: '2026-10-15',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Clay AI scraped an older job board claiming Welty Energy manages ~$500M in utility construction.',
+                verifiedFact: 'DISCREPANCY CAUGHT: Reposted job ads still cite ~$500M, whereas Welty Energy\'s official site reports managing $3.5B+ in power delivery projects for major U.S. utilities via engineering, financial analytics, construction management, and estimating fees. Verify exact annual revenue vs. managed project value.',
+                sourceTitle: 'Welty Energy Official Site',
+                sourceUrl: 'https://thinkwelty.com/energy/',
+                history: [
+                  { time: 'Dec 22, 2026 · 1:05 PM EST', text: 'Flagged stale ~$500M job board number vs. official $3.5B+ site metric' }
+                ]
+              },
+              {
+                id: 'WLT-003',
+                title: 'Active Ohio PEPS Firm Roster (2026–2028)',
+                section: 'Recent News',
+                status: 'Verified',
+                confidence: 99,
+                readSeconds: 10,
+                date: '2026-07-01',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Maintains active engineering license in Ohio.',
+                verifiedFact: 'Welty Energy & Infrastructure, LLC holds active Ohio Board of Engineers and Surveyors registration (COA.06874) on the July 2026 – June 2028 official firm roster.',
+                sourceTitle: 'Ohio PEPS Roster (2026–2028)',
+                sourceUrl: 'https://peps.ohio.gov/',
+                history: [
+                  { time: 'Dec 21, 2026 · 10:30 AM EST', text: 'Confirmed active COA.06874 registration' }
+                ]
+              },
+              {
+                id: 'WLT-004',
+                title: '138kV Grid Modernization & Multi-State Hiring',
+                section: 'Recent News',
+                status: 'Verified',
+                confidence: 90,
+                readSeconds: 14,
+                date: '2026-10-23',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Working on grid upgrades and recruiting transmission PMs and engineers in OH/PA.',
+                verifiedFact: 'Featured portfolio includes the 138kV Line Relay and Terminal Upgrade Grid Modernization I Program alongside active 2026 recruiting for Transmission Protection Engineers and PMs across Ohio and Pennsylvania corridors.',
+                sourceTitle: 'Welty Careers & Portfolio',
+                sourceUrl: 'https://thinkwelty.com/careers/',
+                history: [
+                  { time: 'Dec 21, 2026 · 11:12 AM EST', text: 'Checked careers & project showcase' }
+                ]
+              },
+              {
+                id: 'WLT-005',
+                title: 'Role Fit: Estimating & Bills of Material',
+                section: 'Interview Fit',
+                status: 'Draft',
+                confidence: 70,
+                readSeconds: 12,
+                date: '2026-11-18',
+                inBrief: true,
+                owner: 'Jaime Hernandez',
+                clayDraft: 'Connect utility CAD drawings & material takeoffs directly to transmission estimating workflows.',
+                verifiedFact: 'Lead with accuracy in bills of material, utility specifications, and cross-team engineering documentation — ask how estimating interfaces with PLS-CADD teams during rebuild vs. greenfield bids.',
+                sourceTitle: 'Welty Services Overview',
+                sourceUrl: 'https://thinkwelty.com/energy/services/engineering-services/',
+                history: [
+                  { time: 'Dec 22, 2026 · 9:40 AM EST', text: 'Drafted interview angle note' }
+                ]
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    // Load / save state
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return hydrateSharedAccounts(JSON.parse(raw));
+      } catch (e) {}
+      return hydrateSharedAccounts(createSeedData());
+    })();
+
+    let activeView = 'ledger'; // 'ledger' | 'brief' | 'guide'
+    let inspectorTab = 'source'; // 'source' | 'edit' | 'history'
+    let selectedClaimId = null;
+    let checkedClaimIds = new Set();
+
+    // Filters
+    let statusFilter = 'All';
+    let searchQuery = '';
+    let selectedSections = new Set(SECTIONS);
+    let confMin = 0;
+    let confMax = 100;
+    let needsReviewOnly = false;
+    let dateFrom = '';
+    let dateTo = '';
+
+    // 90s Timer
+    let timerSeconds = 90;
+    let timerInterval = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getActiveAccount() {
+      return state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getHost(url) {
+      try { return new URL(url).hostname.replace(/^www\./, ''); }
+      catch { return 'source'; }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-6');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-6');
+      }, 2400);
+    }
+
+    function copyText(text, msg = 'Copied to clipboard') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+
+    // Status pill styling helper
+    function statusBadge(status) {
+      const map = {
+        Verified: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Checking: 'bg-cobalt-50 text-cobalt-700 border-cobalt-200',
+        Flagged: 'bg-amber-50 text-amber-700 border-amber-200',
+        Draft: 'bg-gray-100 text-gray-600 border-gray-200'
+      };
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${map[status] || map.Draft}">${status}</span>`;
+    }
+
+    // Timestamp helper
+    function nowEstLabel() {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        month: 'short', day: 'numeric', year: 'numeric',
+        hour: 'numeric', minute: '2-digit'
+      }).format(new Date()) + ' EST';
+    }
+
+    // Account switching
+    function renderAccountSwitchers() {
+      const options = state.accounts.map(a => `<option value="${a.id}" ${a.id === state.activeAccountId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('');
+      document.getElementById('accountSwitcher').innerHTML = options;
+      document.getElementById('mobileAccountSwitcher').innerHTML = options;
+      renderResearchContacts();
+    }
+
+    function renderResearchContacts() {
+      const select = document.getElementById('rmContactSwitcher');
+      if (!select) return;
+      const shared = getSharedRelationshipRecords();
+      const account = getActiveAccount();
+      const organizationId = String(account?.sharedOrganizationId || account?.id || account?.name || '');
+      const contacts = shared.contacts.filter(contact => {
+        const contactOrg = String(contact.organizationId || contact.companyId || contact.accountId || contact.organization || '');
+        return !contactOrg || contactOrg === organizationId || contactOrg.toLowerCase() === String(account?.name || '').toLowerCase();
+      });
+      const selected = localStorage.getItem(CONTACT_STORAGE_KEY) || '';
+      select.innerHTML = `<option value="">${contacts.length ? 'Select contact' : 'No linked contacts'}</option>` + contacts.map(contact => {
+        const id = String(contact.id || contact.email || contact.name);
+        const label = contact.name || contact.fullName || contact.email || 'Unnamed contact';
+        return `<option value="${escapeHtml(id)}" ${id === selected ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+      }).join('');
+      select.disabled = !contacts.length;
+    }
+
+    function setResearchContact(id) {
+      if (id) localStorage.setItem(CONTACT_STORAGE_KEY, id);
+      else localStorage.removeItem(CONTACT_STORAGE_KEY);
+      syncAccountBriefContext();
+      showToast(id ? 'Research contact linked' : 'Research contact cleared');
+    }
+
+    function syncAccountBriefContext() {
+      const frame = document.getElementById('rmIntegrationFrame');
+      const account = getActiveAccount();
+      if (!frame || !account || !frame.contentWindow) return;
+      frame.contentWindow.postMessage({
+        type: 'slate-account-brief-context',
+        accountId: account.sharedOrganizationId || account.id,
+        accountName: account.name,
+        contactId: localStorage.getItem(CONTACT_STORAGE_KEY) || null
+      }, window.location.origin);
+    }
+
+    function switchAccount(id) {
+      state.activeAccountId = id;
+      selectedClaimId = null;
+      checkedClaimIds.clear();
+      statusFilter = 'All';
+      saveState();
+      const acc = getActiveAccount();
+      document.getElementById('promptCompanyInput').value = acc.name;
+      document.getElementById('promptRoleInput').value = acc.role || '';
+      syncAccountBriefContext();
+      renderAll();
+      showToast(`Switched to ${acc.name}`);
+    }
+
+    // View switching
+    document.querySelectorAll('.view-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setView(btn.dataset.view));
+    });
+
+    function setView(view) {
+      activeView = view;
+      document.querySelectorAll('.view-tab-btn').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.className = active
+          ? 'view-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-gray-900 shadow-xs transition'
+          : 'view-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 transition';
+      });
+      document.getElementById('viewLedger').classList.toggle('hidden', view !== 'ledger');
+      document.getElementById('viewBrief').classList.toggle('hidden', view !== 'brief');
+      document.getElementById('viewGuide').classList.toggle('hidden', view !== 'guide');
+      document.getElementById('viewRm').classList.toggle('hidden', view !== 'rm');
+      document.getElementById('viewPipesale').classList.toggle('hidden', view !== 'pipesale');
+      document.getElementById('viewBiCrm').classList.toggle('hidden', view !== 'bicrm');
+      if (view === 'brief') renderBriefView();
+      if (view === 'guide') renderGuideView();
+      if (view === 'rm') syncAccountBriefContext();
+    }
+
+    // Filtering logic
+    function getFilteredClaims(acc) {
+      return acc.claims.filter(c => {
+        if (statusFilter !== 'All' && c.status !== statusFilter) return false;
+        if (needsReviewOnly && c.status === 'Verified') return false;
+        if (!selectedSections.has(c.section)) return false;
+        if (c.confidence < confMin || c.confidence > confMax) return false;
+        if (dateFrom && c.date < dateFrom) return false;
+        if (dateTo && c.date > dateTo) return false;
+        if (searchQuery) {
+          const hay = `${c.id} ${c.title} ${c.section} ${c.sourceTitle} ${c.clayDraft} ${c.verifiedFact}`.toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Main Render
+    function renderAll() {
+      renderAccountSwitchers();
+      const acc = getActiveAccount();
+      if (!selectedClaimId || !acc.claims.some(c => c.id === selectedClaimId)) {
+        selectedClaimId = acc.claims[0]?.id || null;
+      }
+      renderKpis(acc);
+      renderLedgerCard(acc);
+      renderFilterCard(acc);
+      renderInspectorCard(acc);
+      if (activeView === 'brief') renderBriefView();
+      if (activeView === 'guide') renderGuideView();
+    }
+
+    function renderKpis(acc) {
+      const included = acc.claims.filter(c => c.inBrief);
+      const readTotal = included.reduce((s, c) => s + Number(c.readSeconds || 0), 0);
+      const verified = acc.claims.filter(c => c.status === 'Verified').length;
+      const pct = acc.claims.length ? Math.round((verified / acc.claims.length) * 100) : 0;
+      const uniqueSources = new Set(acc.claims.filter(c => c.status === 'Verified' && c.sourceUrl).map(c => c.sourceUrl)).size;
+      const openGates = acc.claims.filter(c => c.status !== 'Verified').length;
+
+      document.getElementById('kpiStrip').innerHTML = `
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-gray-500">Estimated Read Time</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${readTotal <= 90 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${readTotal <= 90 ? '≤ 90s target' : 'Over 90s'}</span>
+          </div>
+          <p class="text-2xl font-bold text-gray-900 mt-2 font-mono tabular-nums">${readTotal}<span class="text-sm font-normal text-gray-500 ml-0.5">s</span></p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-gray-500">Verified Claims</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 tabular-nums">${pct}% ready</span>
+          </div>
+          <p class="text-2xl font-bold text-gray-900 mt-2 font-mono tabular-nums">${verified} <span class="text-sm font-normal text-gray-400">/ ${acc.claims.length}</span></p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-gray-500">Sources Checked</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cobalt-50 text-cobalt-700">Primary links</span>
+          </div>
+          <p class="text-2xl font-bold text-gray-900 mt-2 font-mono tabular-nums">${uniqueSources}</p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-gray-500">Open Review Gates</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${openGates > 0 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">${openGates > 0 ? 'Needs check' : 'All clear'}</span>
+          </div>
+          <p class="text-2xl font-bold text-gray-900 mt-2 font-mono tabular-nums">${openGates}</p>
+        </div>
+      `;
+    }
+
+    function renderLedgerCard(acc) {
+      document.getElementById('ledgerAccountTitle').textContent = acc.name;
+      document.getElementById('ledgerAccountSubtitle').textContent = `${acc.role || 'Account Brief'} · ${acc.claims.length} claims`;
+      const needYou = acc.claims.filter(c => c.status !== 'Verified').length;
+      document.getElementById('ledgerNeedYouBadge').textContent = needYou === 0 ? 'All verified' : `${needYou} need you`;
+
+      const tabs = ['All', 'Draft', 'Checking', 'Verified', 'Flagged'];
+      document.getElementById('statusTabs').innerHTML = tabs.map(t => {
+        const count = t === 'All' ? acc.claims.length : acc.claims.filter(c => c.status === t).length;
+        const active = statusFilter === t;
+        return `
+          <button onclick="statusFilter='${t}'; renderAll();" class="py-2.5 text-xs border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
+            active ? 'border-gray-900 text-gray-900 font-semibold' : 'border-transparent text-gray-500 hover:text-gray-800 font-medium'
+          }">
+            <span>${t}</span>
+            <span class="font-mono text-[11px] tabular-nums ${active ? 'text-gray-900' : 'text-gray-400'}">${count}</span>
+          </button>`;
+      }).join('');
+
+      const list = getFilteredClaims(acc);
+      const listEl = document.getElementById('claimsList');
+
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="p-10 text-center text-xs text-gray-500">No claims match your filters. <button onclick="resetFilters()" class="text-cobalt-600 font-semibold underline ml-1">Reset filters</button></div>`;
+      } else {
+        listEl.innerHTML = list.map(c => {
+          const isSelected = c.id === selectedClaimId;
+          const isChecked = checkedClaimIds.has(c.id);
+          const pct = c.status === 'Verified' ? (c.inBrief ? 100 : 75) : (c.status === 'Checking' ? 50 : (c.status === 'Flagged' ? 40 : 20));
+          const barColor = c.status === 'Flagged' ? 'bg-amber-500' : 'bg-cobalt-600';
+          const subText = c.status === 'Flagged' ? 'source mismatch' : `${c.confidence}% conf`;
+
+          return `
+            <div onclick="selectClaim('${c.id}')" class="group px-5 py-3.5 flex items-center gap-3 cursor-pointer transition relative ${
+              isSelected ? 'bg-cobalt-50/70' : 'hover:bg-gray-50'
+            }">
+              ${isSelected ? '<span class="absolute left-0 top-0 bottom-0 w-1 bg-cobalt-600"></span>' : ''}
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleCheckClaim('${c.id}', this.checked)" class="w-3.5 h-3.5 rounded accent-cobalt-600 shrink-0 cursor-pointer" />
+
+              <div class="min-w-0 flex-1">
+                <p class="text-[13px] font-semibold text-gray-900 truncate">${escapeHtml(c.title)}</p>
+                <div class="flex items-center gap-1.5 mt-0.5 text-[11px] font-mono text-gray-500 tabular-nums">
+                  <span>${c.id}</span>
+                  <span>·</span>
+                  <span class="${c.status === 'Flagged' ? 'text-amber-600 font-medium' : ''}">${subText}</span>
+                </div>
+              </div>
+
+              <!-- 4-Stage Pipeline Track -->
+              <div class="hidden sm:flex items-center w-28 shrink-0 relative h-5">
+                <div class="w-full h-1.5 rounded-full bg-gray-200 relative overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+                <!-- Vertical Gate line -->
+                <span class="absolute left-[62%] top-0 bottom-0 w-px border-l border-dashed border-cobalt-500/80"></span>
+                <!-- Status Node -->
+                <span class="absolute w-2.5 h-2.5 rounded-full border-2 ${
+                  c.status === 'Verified' ? 'border-emerald-500 bg-emerald-500' : (c.status === 'Flagged' ? 'border-amber-500 bg-white' : 'border-cobalt-600 bg-white')
+                }" style="left: calc(${pct}% - 5px);"></span>
+              </div>
+
+              <div class="text-right shrink-0 w-10">
+                <span class="text-xs font-semibold font-mono tabular-nums text-gray-800">${c.readSeconds}s</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Batch bar summary
+      const selClaims = acc.claims.filter(c => checkedClaimIds.has(c.id));
+      const selRead = selClaims.reduce((s, c) => s + Number(c.readSeconds || 0), 0);
+      document.getElementById('batchSummary').textContent = `${selClaims.length} selected · ${selRead}s read time`;
+      document.getElementById('batchApproveBtn').textContent = `Approve ${selClaims.length}`;
+      document.getElementById('showFilteredCountBtn').textContent = `Show ${list.length} claims`;
+    }
+
+    function renderFilterCard(acc) {
+      // Confidence histogram (10 buckets: 0-9, 10-19, ..., 90-100)
+      const buckets = Array(10).fill(0);
+      acc.claims.forEach(c => {
+        const idx = Math.min(9, Math.floor(c.confidence / 10));
+        buckets[idx]++;
+      });
+      const maxVal = Math.max(1, ...buckets);
+
+      document.getElementById('confidenceHistogram').innerHTML = buckets.map((count, i) => {
+        const low = i * 10;
+        const high = i === 9 ? 100 : low + 9;
+        const inRange = high >= confMin && low <= confMax;
+        const hPct = count === 0 ? 12 : Math.max(22, Math.round((count / maxVal) * 100));
+        return `<div title="${low}%–${high}%: ${count} claim(s)" class="flex-1 rounded-t-sm transition-colors duration-150 ${inRange ? 'bg-cobalt-600' : 'bg-cobalt-100'}" style="height:${hPct}%"></div>`;
+      }).join('');
+
+      document.getElementById('confidenceRangeLabel').textContent = `${confMin}% – ${confMax}%`;
+      document.getElementById('sliderActiveTrack').style.left = `${confMin}%`;
+      document.getElementById('sliderActiveTrack').style.right = `${100 - confMax}%`;
+
+      // Section checkboxes
+      document.getElementById('selectedSectionsBadge').textContent = `${selectedSections.size} selected`;
+      document.getElementById('sectionCheckboxes').innerHTML = SECTIONS.map(sec => {
+        const count = acc.claims.filter(c => c.section === sec).length;
+        const checked = selectedSections.has(sec);
+        return `
+          <label class="flex items-center justify-between text-xs cursor-pointer hover:bg-gray-50 px-2 py-1.5 rounded-lg transition">
+            <span class="flex items-center gap-2 text-gray-700 font-medium">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSectionFilter('${sec}', this.checked)" class="w-3.5 h-3.5 rounded accent-cobalt-600 cursor-pointer" />
+              ${sec}
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-[10px] font-mono tabular-nums">${count}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function renderInspectorCard(acc) {
+      const card = document.getElementById('inspectorCard');
+      const idx = acc.claims.findIndex(c => c.id === selectedClaimId);
+      const claim = acc.claims[idx];
+
+      if (!claim) {
+        card.innerHTML = `<div class="p-10 text-center text-xs text-gray-400">Select a claim from the ledger to inspect its source check.</div>`;
+        return;
+      }
+
+      // Deterministic activity heatmap (50 squares: 10 cols x 5 rows)
+      const heatPalette = ['bg-gray-100', 'bg-cobalt-100', 'bg-cobalt-200', 'bg-cobalt-400', 'bg-cobalt-600'];
+      const heatCells = Array.from({ length: 50 }, (_, i) => {
+        const seed = (claim.id.charCodeAt(claim.id.length - 1) + i * 7) % 5;
+        const dayOffset = 49 - i;
+        const d = new Date('2026-12-22T12:00:00');
+        d.setDate(d.getDate() - dayOffset);
+        const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        return `<div data-tip="${label} · ${seed} source check${seed === 1 ? '' : 's'}" onmouseenter="showHeatTip(event, this)" onmouseleave="hideHeatTip()" class="aspect-square rounded-[3px] ${heatPalette[seed]} cursor-default transition hover:ring-1 hover:ring-gray-400"></div>`;
+      }).join('');
+
+      let tabBody = '';
+      if (inspectorTab === 'source') {
+        tabBody = `
+          <div class="space-y-4">
+            <div class="rounded-xl bg-gray-50 border border-gray-200 p-3.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Clay AI Draft (Unverified)</p>
+              <p class="text-xs text-gray-700 leading-relaxed">${escapeHtml(claim.clayDraft)}</p>
+            </div>
+            <div class="rounded-xl bg-emerald-50/40 border border-emerald-200 p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Verified Original Source Fact</p>
+                ${claim.status !== 'Verified' ? `<button onclick="approveSingleClaim('${claim.id}')" class="text-[10px] font-semibold text-emerald-700 hover:underline">Adopt & Verify</button>` : ''}
+              </div>
+              <p class="text-xs text-gray-900 leading-relaxed font-medium">${escapeHtml(claim.verifiedFact)}</p>
+            </div>
+
+            <!-- Activity Heatmap -->
+            <div class="pt-1">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-gray-800">Verification Activity</span>
+                <span class="text-[10px] text-gray-400">Last 50 days</span>
+              </div>
+              <div class="grid grid-cols-10 gap-1">${heatCells}</div>
+              <div class="flex items-center justify-end gap-1 mt-1.5 text-[10px] text-gray-400">
+                <span>Less</span>
+                ${heatPalette.map(cls => `<span class="w-2.5 h-2.5 rounded-[2px] ${cls}"></span>`).join('')}
+                <span>More</span>
+              </div>
+            </div>
+
+            <!-- Recent Checks -->
+            <div>
+              <p class="text-xs font-semibold text-gray-800 mb-2">Recent checks</p>
+              <div class="space-y-1.5">
+                ${(claim.history || []).slice(0, 3).map(h => `
+                  <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-gray-50 border border-gray-100 text-[11px]">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-5 h-5 rounded-full bg-cobalt-100 text-cobalt-700 text-[9px] font-bold flex items-center justify-center shrink-0">JH</span>
+                      <span class="text-gray-700 truncate">${escapeHtml(h.text)}</span>
+                    </div>
+                    <span class="text-gray-400 whitespace-nowrap shrink-0">${escapeHtml(h.time.split('·')[0].trim())}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (inspectorTab === 'edit') {
+        tabBody = `
+          <form onsubmit="saveClaimEdit(event, '${claim.id}')" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-medium text-gray-600 mb-1">Claim Title</label>
+              <input name="title" value="${escapeHtml(claim.title)}" class="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-medium text-gray-600 mb-1">Section</label>
+                <select name="section" class="w-full h-9 px-2 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600">
+                  ${SECTIONS.map(s => `<option value="${s}" ${claim.section === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-gray-600 mb-1">Status</label>
+                <select name="status" class="w-full h-9 px-2 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600">
+                  ${['Draft', 'Checking', 'Verified', 'Flagged'].map(s => `<option value="${s}" ${claim.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-600 mb-1">Clay AI Draft</label>
+              <textarea name="clayDraft" rows="2" class="w-full p-2.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600">${escapeHtml(claim.clayDraft)}</textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-600 mb-1">Verified Fact</label>
+              <textarea name="verifiedFact" rows="3" class="w-full p-2.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600">${escapeHtml(claim.verifiedFact)}</textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input name="sourceTitle" value="${escapeHtml(claim.sourceTitle)}" placeholder="Source Title" class="h-8 px-2.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600" />
+              <input name="sourceUrl" value="${escapeHtml(claim.sourceUrl)}" placeholder="https://..." class="h-8 px-2.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-cobalt-600" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input name="confidence" type="number" min="0" max="100" value="${claim.confidence}" class="h-8 px-2.5 rounded-lg border border-gray-200 text-xs font-mono focus:outline-none focus:border-cobalt-600" />
+              <input name="readSeconds" type="number" min="3" max="60" value="${claim.readSeconds}" class="h-8 px-2.5 rounded-lg border border-gray-200 text-xs font-mono focus:outline-none focus:border-cobalt-600" />
+              <input name="date" type="date" value="${claim.date}" class="h-8 px-2 rounded-lg border border-gray-200 text-[11px] font-mono focus:outline-none focus:border-cobalt-600" />
+            </div>
+            <label class="flex items-center gap-2 text-xs text-gray-700 font-medium pt-1 cursor-pointer">
+              <input type="checkbox" name="inBrief" ${claim.inBrief ? 'checked' : ''} class="w-3.5 h-3.5 rounded accent-cobalt-600" />
+              Include in 90s Brief
+            </label>
+            <button type="submit" class="w-full py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold transition">Save Changes</button>
+          </form>
+        `;
+      } else {
+        tabBody = `
+          <div class="space-y-2.5">
+            ${(claim.history || []).map(h => `
+              <div class="flex items-start gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-100">
+                <span class="w-2 h-2 rounded-full bg-cobalt-600 mt-1.5 shrink-0"></span>
+                <div>
+                  <p class="text-xs font-medium text-gray-800">${escapeHtml(h.text)}</p>
+                  <p class="text-[10px] font-mono text-gray-400 mt-0.5">${escapeHtml(h.time)}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <!-- Inspector Top Bar -->
+        <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/60">
+          <div class="flex items-center gap-1.5">
+            <button onclick="stepClaim(-1)" class="w-7 h-7 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 flex items-center justify-center text-gray-600 text-xs">‹</button>
+            <button onclick="stepClaim(1)" class="w-7 h-7 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 flex items-center justify-center text-gray-600 text-xs">›</button>
+            <span class="text-[11px] font-mono text-gray-500 ml-1 tabular-nums">${idx + 1} of ${acc.claims.length} claims</span>
+          </div>
+          <span class="text-[11px] font-mono text-gray-400">${claim.id}</span>
+        </div>
+
+        <!-- Inspector Title + Metadata -->
+        <div class="px-5 pt-4 pb-3 space-y-3 border-b border-gray-100">
+          <h3 class="text-[15px] font-semibold text-gray-900 leading-snug">${escapeHtml(claim.title)}</h3>
+          <div class="grid grid-cols-[88px_1fr] gap-y-2 text-xs items-center">
+            <span class="text-gray-500">Status</span>
+            <div>${statusBadge(claim.status)}</div>
+
+            <span class="text-gray-500">Section</span>
+            <div><span class="px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 text-[11px] font-medium">${claim.section}</span></div>
+
+            <span class="text-gray-500">Source</span>
+            <a href="${escapeHtml(claim.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-cobalt-600 hover:underline font-medium truncate">
+              ${escapeHtml(getHost(claim.sourceUrl))} ↗
+            </a>
+
+            <span class="text-gray-500">Owner</span>
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-gray-900 text-white text-[9px] font-bold flex items-center justify-center">JH</span>
+              <span class="text-gray-800 font-medium">${escapeHtml(claim.owner)}</span>
+            </div>
+
+            <span class="text-gray-500">Checked</span>
+            <span class="font-mono text-[11px] text-gray-600 tabular-nums">${claim.date} · ${claim.confidence}%</span>
+          </div>
+        </div>
+
+        <!-- Sub-tabs -->
+        <div class="px-5 border-b border-gray-200 flex items-center gap-5">
+          ${[
+            { k: 'source', l: 'Source Check' },
+            { k: 'edit', l: 'Edit Claim' },
+            { k: 'history', l: 'History' }
+          ].map(t => `
+            <button onclick="inspectorTab='${t.k}'; renderInspectorCard(getActiveAccount());" class="py-2.5 text-xs border-b-2 transition ${
+              inspectorTab === t.k ? 'border-gray-900 text-gray-900 font-semibold' : 'border-transparent text-gray-500 hover:text-gray-800 font-medium'
+            }">${t.l}</button>
+          `).join('')}
+        </div>
+
+        <!-- Sub-tab Body -->
+        <div class="p-5 flex-1 overflow-y-auto max-h-[430px]">${tabBody}</div>
+
+        <!-- Sticky Footer -->
+        <div class="px-5 py-3 border-t border-gray-200 bg-gray-50/50 flex items-center justify-between gap-2">
+          <button onclick="flagSingleClaim('${claim.id}')" class="flex-1 py-2 rounded-lg bg-white border border-gray-200 hover:border-amber-400 hover:text-amber-700 text-xs font-medium text-gray-700 transition">
+            Flag Claim
+          </button>
+          <button onclick="toggleInBriefAndApprove('${claim.id}')" class="flex-1 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-xs font-semibold text-white transition">
+            ${claim.inBrief ? 'Remove from Brief' : 'Approve & Include'}
+          </button>
+        </div>
+      `;
+    }
+
+    // 90-Second Brief View
+    function renderBriefView() {
+      const acc = getActiveAccount();
+      const verifiedOnly = document.getElementById('verifiedOnlyBriefToggle').checked;
+      const items = acc.claims.filter(c => c.inBrief && (!verifiedOnly || c.status === 'Verified'));
+      const totalRead = items.reduce((s, c) => s + Number(c.readSeconds || 0), 0);
+      const wordCount = items.map(c => c.verifiedFact).join(' ').split(/\s+/).filter(Boolean).length;
+      const verifiedCount = items.filter(c => c.status === 'Verified').length;
+      const pendingCount = items.length - verifiedCount;
+
+      document.getElementById('briefWordPace').textContent = `~${wordCount} words · ${totalRead}s estimated read`;
+
+      const sectionBlock = (sec) => {
+        const sc = items.filter(c => c.section === sec);
+        if (sc.length === 0) return `<p class="text-xs text-gray-400 italic">No included claims for this section yet.</p>`;
+        return sc.map(c => `
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-semibold text-gray-900">${escapeHtml(c.title)}</h4>
+              <div class="flex items-center gap-1.5">
+                ${c.status !== 'Verified' ? statusBadge(c.status) : ''}
+                <span class="text-[11px] font-mono text-gray-400 tabular-nums">${c.date}</span>
+                <a href="${escapeHtml(c.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="no-print text-[11px] font-medium text-cobalt-600 hover:underline">${escapeHtml(getHost(c.sourceUrl))} ↗</a>
+              </div>
+            </div>
+            <p class="text-sm text-gray-700 leading-relaxed">${escapeHtml(c.verifiedFact)}</p>
+          </div>
+        `).join('<hr class="border-gray-100 my-3" />');
+      };
+
+      document.getElementById('briefPaper').innerHTML = `
+        <div class="border-b border-gray-200 pb-6 flex flex-wrap items-start justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-cobalt-600 text-white font-bold text-lg flex items-center justify-center shrink-0">${escapeHtml(acc.monogram || acc.name.slice(0,2).toUpperCase())}</div>
+            <div>
+              <h2 class="text-2xl font-bold text-gray-900 tracking-tight">${escapeHtml(acc.name)}</h2>
+              <p class="text-sm text-gray-600 mt-0.5">${escapeHtml(acc.roleContext || acc.role)}</p>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 mt-2">
+                <span>${escapeHtml(acc.hq || '')}</span>
+                <span>·</span>
+                <span>${escapeHtml(acc.ownership || '')}</span>
+                <span>·</span>
+                <span>Verified ${escapeHtml(acc.lastVerified || 'Dec 22, 2026')}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-2 no-print">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${pendingCount > 0 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
+              ${verifiedCount} verified · ${pendingCount} pending review
+            </span>
+            <div class="flex gap-2">
+              <button onclick="copyMarkdown()" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 text-xs font-medium text-gray-700">Copy Markdown</button>
+              <button onclick="printBrief()" class="px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-xs font-semibold text-white">Print / PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <section class="space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-cobalt-600">1. What the Company Does</h3>
+            ${sectionBlock('What They Do')}
+          </section>
+          <section class="space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-cobalt-600">2. How It Makes Money</h3>
+            ${sectionBlock('Revenue Model')}
+          </section>
+          <section class="space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-cobalt-600">3. Recent Developments (Source-Checked)</h3>
+            ${sectionBlock('Recent News')}
+          </section>
+          <section class="space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-cobalt-600">4. Interview Talking Points &amp; Role Angle</h3>
+            ${sectionBlock('Interview Fit')}
+          </section>
+        </div>
+      `;
+    }
+
+    // Clay Guide View
+    function renderGuideView() {
+      renderGuidePrompts();
+      const done = state.checklist.filter(i => i.done).length;
+      document.getElementById('checklistProgressBadge').textContent = `${done} / ${state.checklist.length} done`;
+      document.getElementById('guideChecklist').innerHTML = state.checklist.map((item, idx) => `
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-gray-50 border border-gray-200/80 hover:border-gray-300 cursor-pointer transition">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist(${idx})" class="mt-0.5 w-4 h-4 rounded accent-cobalt-600 cursor-pointer" />
+          <span class="text-sm ${item.done ? 'line-through text-gray-400' : 'text-gray-800 font-medium'}">${escapeHtml(item.text)}</span>
+        </label>
+      `).join('');
+    }
+
+    function renderGuidePrompts() {
+      const company = document.getElementById('promptCompanyInput').value.trim() || 'the company';
+      const role = document.getElementById('promptRoleInput').value.trim() || 'the target role';
+      const prompts = [
+        {
+          title: '1. Snapshot & Revenue Model',
+          text: `Research ${company}. In concise bullet points, summarize: (1) what the company does, (2) ownership/headquarters/scale, and (3) how it makes money. Include exact primary source URLs for every metric.`
+        },
+        {
+          title: '2. Two Recent Developments',
+          text: `Find the 2 most important recent news developments for ${company} from the past 12 months (expansions, leadership changes, major contracts, or rankings). Return the date, 2-sentence takeaway, and original press release URL.`
+        },
+        {
+          title: '3. Source Fact-Check Audit',
+          text: `Verify every claim about ${company} against official corporate press releases or filings before I use it in an interview for ${role}. Flag any number that comes from an aggregator or covers multiple companies combined.`
+        }
+      ];
+
+      document.getElementById('guidePromptsContainer').innerHTML = prompts.map((p, i) => `
+        <div class="rounded-xl bg-gray-50 border border-gray-200 p-4 flex flex-col justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold text-gray-900">${p.title}</p>
+            <p class="text-xs text-gray-600 leading-relaxed mt-2" id="guidePrompt_${i}">${escapeHtml(p.text)}</p>
+          </div>
+          <button onclick="copyText(document.getElementById('guidePrompt_${i}').textContent, 'Prompt copied!')" class="self-start px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-cobalt-600 hover:text-cobalt-600 text-xs font-semibold text-gray-700 transition">
+            Copy Prompt
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleChecklist(idx) {
+      state.checklist[idx].done = !state.checklist[idx].done;
+      saveState();
+      renderGuideView();
+    }
+
+    // Actions & Handlers
+    function selectClaim(id) {
+      selectedClaimId = id;
+      renderAll();
+    }
+
+    function stepClaim(delta) {
+      const acc = getActiveAccount();
+      const idx = acc.claims.findIndex(c => c.id === selectedClaimId);
+      if (idx === -1) return;
+      const next = (idx + delta + acc.claims.length) % acc.claims.length;
+      selectedClaimId = acc.claims[next].id;
+      renderAll();
+    }
+
+    function toggleCheckClaim(id, checked) {
+      if (checked) checkedClaimIds.add(id);
+      else checkedClaimIds.delete(id);
+      renderLedgerCard(getActiveAccount());
+    }
+
+    function toggleSelectAll(checked) {
+      const list = getFilteredClaims(getActiveAccount());
+      if (checked) list.forEach(c => checkedClaimIds.add(c.id));
+      else checkedClaimIds.clear();
+      renderLedgerCard(getActiveAccount());
+    }
+
+    function batchApprove() {
+      const acc = getActiveAccount();
+      if (checkedClaimIds.size === 0) return showToast('Select at least one claim first');
+      acc.claims.forEach(c => {
+        if (checkedClaimIds.has(c.id)) {
+          c.status = 'Verified';
+          c.inBrief = true;
+          c.history.unshift({ time: nowEstLabel(), text: 'Approved & included in 90s Brief (batch action)' });
+        }
+      });
+      const n = checkedClaimIds.size;
+      checkedClaimIds.clear();
+      saveState();
+      renderAll();
+      showToast(`Approved ${n} claim(s)`);
+    }
+
+    function batchFlag() {
+      const acc = getActiveAccount();
+      if (checkedClaimIds.size === 0) return showToast('Select at least one claim first');
+      acc.claims.forEach(c => {
+        if (checkedClaimIds.has(c.id)) {
+          c.status = 'Flagged';
+          c.history.unshift({ time: nowEstLabel(), text: 'Flagged for source check (batch action)' });
+        }
+      });
+      const n = checkedClaimIds.size;
+      checkedClaimIds.clear();
+      saveState();
+      renderAll();
+      showToast(`Flagged ${n} claim(s)`);
+    }
+
+    function approveSingleClaim(id) {
+      const c = getActiveAccount().claims.find(x => x.id === id);
+      if (!c) return;
+      c.status = 'Verified';
+      c.inBrief = true;
+      c.confidence = Math.max(c.confidence, 92);
+      c.history.unshift({ time: nowEstLabel(), text: 'Adopted source fact & marked Verified' });
+      saveState();
+      renderAll();
+      showToast(`${id} verified`);
+    }
+
+    function flagSingleClaim(id) {
+      const c = getActiveAccount().claims.find(x => x.id === id);
+      if (!c) return;
+      c.status = 'Flagged';
+      c.history.unshift({ time: nowEstLabel(), text: 'Flagged for source verification' });
+      saveState();
+      renderAll();
+      showToast(`${id} flagged`);
+    }
+
+    function toggleInBriefAndApprove(id) {
+      const c = getActiveAccount().claims.find(x => x.id === id);
+      if (!c) return;
+      if (c.inBrief) {
+        c.inBrief = false;
+        c.history.unshift({ time: nowEstLabel(), text: 'Removed from 90s Brief' });
+        showToast(`${id} removed from brief`);
+      } else {
+        c.inBrief = true;
+        c.status = 'Verified';
+        c.history.unshift({ time: nowEstLabel(), text: 'Approved & included in 90s Brief' });
+        showToast(`${id} added to brief`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function saveClaimEdit(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const c = getActiveAccount().claims.find(x => x.id === id);
+      if (!c) return;
+      c.title = fd.get('title');
+      c.section = fd.get('section');
+      c.status = fd.get('status');
+      c.clayDraft = fd.get('clayDraft');
+      c.verifiedFact = fd.get('verifiedFact');
+      c.sourceTitle = fd.get('sourceTitle');
+      c.sourceUrl = fd.get('sourceUrl');
+      c.confidence = Number(fd.get('confidence'));
+      c.readSeconds = Number(fd.get('readSeconds'));
+      c.date = fd.get('date');
+      c.inBrief = fd.has('inBrief');
+      c.history.unshift({ time: nowEstLabel(), text: 'Edited claim details manually' });
+      saveState();
+      inspectorTab = 'source';
+      renderAll();
+      showToast(`Saved ${id}`);
+    }
+
+    // Filter controls
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      renderAll();
+    }
+
+    function syncToolbarSection(val) {
+      if (val === 'all') selectedSections = new Set(SECTIONS);
+      else selectedSections = new Set([val]);
+      renderAll();
+    }
+
+    function toggleSectionFilter(sec, checked) {
+      if (checked) selectedSections.add(sec);
+      else selectedSections.delete(sec);
+      renderAll();
+    }
+
+    function handleConfidenceSlider(which) {
+      let minV = Number(document.getElementById('confMinSlider').value);
+      let maxV = Number(document.getElementById('confMaxSlider').value);
+      if (which === 'min' && minV > maxV) {
+        minV = maxV;
+        document.getElementById('confMinSlider').value = minV;
+      }
+      if (which === 'max' && maxV < minV) {
+        maxV = minV;
+        document.getElementById('confMaxSlider').value = maxV;
+      }
+      confMin = minV;
+      confMax = maxV;
+      renderAll();
+    }
+
+    function toggleNeedsReview() {
+      needsReviewOnly = !needsReviewOnly;
+      const btn = document.getElementById('needsReviewToggle');
+      const knob = document.getElementById('needsReviewKnob');
+      btn.setAttribute('aria-checked', String(needsReviewOnly));
+      btn.className = `relative w-10 h-5 rounded-full transition-colors duration-200 focus:outline-none ${needsReviewOnly ? 'bg-cobalt-600' : 'bg-gray-200'}`;
+      knob.className = `absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${needsReviewOnly ? 'translate-x-5' : ''}`;
+      renderAll();
+    }
+
+    function applyFilters(closeMobile = false) {
+      dateFrom = document.getElementById('filterDateFrom').value;
+      dateTo = document.getElementById('filterDateTo').value;
+      renderAll();
+      if (closeMobile && window.innerWidth < 1280) {
+        document.getElementById('filterCard').classList.add('hidden');
+      }
+    }
+
+    function resetFilters() {
+      statusFilter = 'All';
+      searchQuery = '';
+      selectedSections = new Set(SECTIONS);
+      confMin = 0;
+      confMax = 100;
+      needsReviewOnly = false;
+      dateFrom = '';
+      dateTo = '';
+      document.getElementById('ledgerSearch').value = '';
+      document.getElementById('toolbarSectionSelect').value = 'all';
+      document.getElementById('filterDateFrom').value = '';
+      document.getElementById('filterDateTo').value = '';
+      document.getElementById('confMinSlider').value = 0;
+      document.getElementById('confMaxSlider').value = 100;
+      renderAll();
+      showToast('Filters reset');
+    }
+
+    function toggleFilterPanel() {
+      const card = document.getElementById('filterCard');
+      card.classList.toggle('hidden');
+      card.classList.toggle('flex');
+    }
+
+    // 90s Timer functions
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      const status = document.getElementById('timerStatusText');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Resume';
+        status.textContent = 'Paused';
+        return;
+      }
+      if (timerSeconds <= 0) timerSeconds = 90;
+      btn.textContent = 'Pause';
+      status.textContent = 'Running...';
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerUI();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = 'Restart';
+          status.textContent = 'Time!';
+          showToast('90 seconds complete!');
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 90;
+      document.getElementById('timerToggleBtn').textContent = 'Start 90s Timer';
+      document.getElementById('timerStatusText').textContent = 'Ready';
+      updateTimerUI();
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timerDisplay').textContent = `${timerSeconds}s`;
+      const pct = Math.max(0, (timerSeconds / 90) * 100);
+      const bar = document.getElementById('timerProgressBar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${timerSeconds <= 15 ? 'bg-amber-500' : 'bg-cobalt-600'}`;
+    }
+
+    // Markdown export
+    function buildMarkdown() {
+      const acc = getActiveAccount();
+      const items = acc.claims.filter(c => c.inBrief);
+      let md = `# ${acc.name} — 90-Second Account Brief\n`;
+      md += `**Role:** ${acc.role} | **HQ:** ${acc.hq} | **Verified:** ${acc.lastVerified}\n\n`;
+      SECTIONS.forEach(sec => {
+        const sc = items.filter(c => c.section === sec);
+        if (!sc.length) return;
+        md += `## ${sec}\n`;
+        sc.forEach(c => {
+          md += `- **${c.title}** (${c.status}) — ${c.verifiedFact} ([${c.sourceTitle}](${c.sourceUrl}))\n`;
+        });
+        md += '\n';
+      });
+      return md.trim();
+    }
+
+    function openShareModal() {
+      document.getElementById('markdownExportPreview').textContent = buildMarkdown();
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+
+    function copyMarkdown() {
+      copyText(buildMarkdown(), 'Brief Markdown copied!');
+    }
+
+    function downloadMarkdown() {
+      const blob = new Blob([buildMarkdown()], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${getActiveAccount().name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_brief.md`;
+      a.click();
+      showToast('Downloaded .md brief');
+    }
+
+    function printBrief() {
+      setView('brief');
+      setTimeout(() => window.print(), 100);
+    }
+
+    // Modals
+    function openNewClaimModal() { document.getElementById('newClaimModal').classList.remove('hidden'); }
+    function openAccountModal() { document.getElementById('newAccountModal').classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function submitNewClaim(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const acc = getActiveAccount();
+      const id = `CLM-${String(acc.claims.length + 1).padStart(3, '0')}`;
+      acc.claims.unshift({
+        id,
+        title: fd.get('title'),
+        section: fd.get('section'),
+        status: fd.get('status'),
+        confidence: Number(fd.get('confidence') || 85),
+        readSeconds: Number(fd.get('readSeconds') || 12),
+        date: fd.get('date') || '2026-12-22',
+        inBrief: true,
+        owner: 'Jaime Hernandez',
+        clayDraft: fd.get('clayDraft'),
+        verifiedFact: fd.get('verifiedFact'),
+        sourceTitle: fd.get('sourceTitle'),
+        sourceUrl: fd.get('sourceUrl'),
+        history: [{ time: nowEstLabel(), text: 'Added new claim to ledger' }]
+      });
+      selectedClaimId = id;
+      saveState();
+      closeModal('newClaimModal');
+      e.target.reset();
+      renderAll();
+      showToast(`Added ${id}`);
+    }
+
+    function submitNewAccount(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = fd.get('name').trim();
+      const id = `acc-${Date.now()}`;
+      state.accounts.push({
+        id,
+        name,
+        monogram: name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(),
+        role: fd.get('role').trim(),
+        subtitle: fd.get('role').trim(),
+        hq: fd.get('hq').trim() || 'TBD',
+        ownership: fd.get('ownership').trim() || 'TBD',
+        roleContext: `Target role: ${fd.get('role').trim()}`,
+        lastVerified: 'Dec 22, 2026',
+        claims: []
+      });
+      state.activeAccountId = id;
+      selectedClaimId = null;
+      saveState();
+      closeModal('newAccountModal');
+      e.target.reset();
+      renderAll();
+      showToast(`Created ${name} brief`);
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createSeedData();
+      selectedClaimId = null;
+      checkedClaimIds.clear();
+      resetFilters();
+      showToast('Demo data restored');
+    }
+
+    // Heatmap Tooltip
+    function showHeatTip(e, el) {
+      const tip = document.getElementById('heatmapTooltip');
+      tip.textContent = el.dataset.tip;
+      tip.style.left = `${e.clientX + 12}px`;
+      tip.style.top = `${e.clientY - 28}px`;
+      tip.classList.remove('hidden');
+    }
+    function hideHeatTip() {
+      document.getElementById('heatmapTooltip').classList.add('hidden');
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        ['newClaimModal', 'newAccountModal', 'shareModal'].forEach(closeModal);
+      }
+      if (activeView === 'ledger' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); stepClaim(1); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); stepClaim(-1); }
+      }
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>

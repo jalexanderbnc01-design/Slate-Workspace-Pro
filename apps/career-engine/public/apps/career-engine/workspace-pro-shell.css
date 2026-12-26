@@ -260,6 +260,13 @@ body,
   border-bottom-color: var(--swp-accent);
 }
 
+.wp-home-tab {
+  margin-right: var(--swp-space-2);
+  border-right: 1px solid var(--swp-border);
+  padding-right: calc(var(--swp-space-3) + var(--swp-space-2));
+  color: var(--swp-text);
+}
+
 #workspace-pro-app-bar {
   display: flex;
   align-items: center;

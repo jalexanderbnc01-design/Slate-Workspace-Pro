@@ -12,6 +12,8 @@
   const FOOTER_STATUS_ID = 'workspace-pro-footer-status';
   const LEFT_TOGGLE_BTN_ID = 'wp-toggle-left';
   const RIGHT_TOGGLE_BTN_ID = 'wp-toggle-right';
+  const HOME_APP_ID = 'workspace-pro-home';
+  const HOME_FRAME_SRC = '/apps/career-engine/home/ui_wireframe_dashboard_in_center.html';
 
   // Keep /frames/local-only.js intact while converting its expected 503 block on
   // read-only job feed lookups into truthful empty responses so the compiled
@@ -175,7 +177,18 @@
     },
   ];
 
-  const appById = new Map(appRegistry.map((app) => [app.id, app]));
+  // Home is a shell route, not one of the 34 registered department applications.
+  // It is deliberately kept outside department.appIds so the existing nine-department
+  // and 34-application contract remains unchanged.
+  const homeApp = {
+    id: HOME_APP_ID,
+    label: 'Home',
+    kind: 'framed',
+    src: HOME_FRAME_SRC,
+    contextCategory: 'general',
+    defaultPanels: { left: false, right: false },
+  };
+  const appById = new Map([...appRegistry, homeApp].map((app) => [app.id, app]));
   const departmentById = new Map(departments.map((dept) => [dept.id, dept]));
   const appToDepartmentId = new Map();
   departments.forEach((dept) => {
@@ -290,8 +303,8 @@
   };
 
   const state = {
-    activeDepartmentId: departments[0].id,
-    activeAppId: departments[0].appIds[0],
+    activeDepartmentId: null,
+    activeAppId: HOME_APP_ID,
     lastAppByDepartment: loadLastAppByDepartment(),
     panelsByApp: loadPanelsByApp(),
     activeFrameId: null,
@@ -319,6 +332,7 @@
     nativeButtonsByAppId: new Map(),
     deptButtons: new Map(),
     appButtons: new Map(),
+    homeButton: null,
     frames: new Map(),
     observer: null,
     navObserver: null,
@@ -377,6 +391,9 @@
 
   const getEffectivePanels = (appId = state.activeAppId) => {
     const app = appById.get(appId);
+    if (appId === HOME_APP_ID) {
+      return { left: false, right: false };
+    }
     if (state.panelsByApp[appId]) {
       return {
         left: Boolean(state.panelsByApp[appId].left),
@@ -594,7 +611,7 @@
     const { leftPanel, rightPanel } = findShell();
     const app = appById.get(state.activeAppId);
     const dept = departmentById.get(state.activeDepartmentId);
-    if (!app || !dept) return;
+    if (!app || !dept || state.activeAppId === HOME_APP_ID) return;
 
     const isCareer = app.contextCategory === 'career';
 
@@ -865,7 +882,7 @@
 
     const app = appById.get(state.activeAppId);
     const dept = departmentById.get(state.activeDepartmentId);
-    if (!app || !dept) return;
+    if (!app) return;
 
     Array.from(footer.children).forEach((child) => {
       if (child.id === FOOTER_STATUS_ID) return;
@@ -897,7 +914,7 @@
                           ? `Contracts & Opportunities · ${state.joSubview === 'employment-opportunities' ? 'Employment Opportunities' : 'Business Opportunities'}`
                           : app.label)))));
     const healthLabel = state.healthStatus ? `${state.healthStatus.ok}|${state.healthStatus.label}` : '';
-    const footerKey = `${dept.id}|${activeAppLabel}|${healthLabel}`;
+    const footerKey = `${dept ? dept.id : HOME_APP_ID}|${activeAppLabel}|${healthLabel}`;
     if (statusEl.dataset.wpRenderKey === footerKey && statusEl.children.length > 0) {
       state.footerStatusEl = statusEl;
       return;
@@ -921,7 +938,7 @@
 
     const deptSpan = document.createElement('span');
     deptSpan.className = 'wp-footer-item';
-    deptSpan.textContent = dept.label;
+    deptSpan.textContent = dept ? dept.label : 'HOME';
     leftGroup.appendChild(deptSpan);
 
     const sep2 = document.createElement('span');
@@ -1990,6 +2007,75 @@
     return header;
   };
 
+  // Home keeps its original markup and internal interactions. This narrow bridge
+  // only hands off clearly named launchers that already correspond to a registered
+  // Workspace Pro application; all other Home controls remain owned by the source
+  // HTML. Unavailable services are not faked or silently redirected.
+  const homeLauncherRoutes = [
+    { appId: 'slate-calendar', labels: ['Calendar / Lesson Planner', 'Slate Calendar'] },
+    { appId: 'slate-notes', labels: ['Sticky Notes', 'Slate Notes'] },
+    { appId: 'fileBrowser', labels: ['Files', 'File Browser'] },
+    { appId: 'aichat', labels: ['AI Chat'] },
+    { appId: 'jobs', labels: ['Job Link', 'Saved Jobs'] },
+    { appId: 'coverLetter', labels: ['Tailor', 'Cover Letter'] },
+    { appId: 'steps', labels: ['Career Engine Task', 'Checklist Steps'] },
+    { appId: 'dataMatrix', labels: ['Data Matrix', 'Grades'] },
+    { appId: 'apps', labels: ['Apps'] },
+  ];
+
+  const normalizeHomeLabel = (value) => String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  const installHomeFrameBridge = (frame) => {
+    if (!frame || frame.dataset.wpHomeBridge === 'true') return;
+    const routes = new Map();
+    homeLauncherRoutes.forEach(({ appId, labels }) => {
+      labels.forEach((label) => routes.set(normalizeHomeLabel(label), appId));
+    });
+    const attachDocument = (doc) => {
+      if (!doc || !doc.documentElement || doc.documentElement.dataset.wpHomeBridge === 'true') return;
+      doc.addEventListener('click', (event) => {
+        const target = event.target && typeof event.target.closest === 'function'
+          ? event.target.closest('button, a, [role="button"]')
+          : null;
+        if (!target) return;
+        const explicitAppId = target.getAttribute('data-workspace-pro-app');
+        const label = normalizeHomeLabel(
+          explicitAppId || target.getAttribute('aria-label') || target.getAttribute('title') || target.textContent,
+        );
+        const appId = explicitAppId && appById.has(explicitAppId)
+          ? explicitAppId
+          : routes.get(label);
+        if (!appId || !appById.has(appId)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        recordActivity('home-launcher', `Opened ${appById.get(appId).label} from Home`, appId);
+        activateApp(appId, { scrollIntoView: true });
+      }, true);
+      doc.documentElement.dataset.wpHomeBridge = 'true';
+      doc.querySelectorAll('iframe').forEach((childFrame) => {
+        const attachChild = () => {
+          try {
+            attachDocument(childFrame.contentDocument);
+          } catch {
+            // Cross-origin child frames remain owned by their original page.
+          }
+        };
+        childFrame.addEventListener('load', attachChild);
+        attachChild();
+      });
+    };
+    const attach = () => {
+      try {
+        attachDocument(frame.contentDocument);
+      } catch {
+        // The Home frame is same-origin in the supported shell, but fail closed.
+      }
+      frame.dataset.wpHomeBridge = 'true';
+    };
+    frame.addEventListener('load', attach);
+    attach();
+  };
+
   const ensureFrame = (app) => {
     const frameId = getFrameId(app);
     if (state.frames.has(frameId)) return state.frames.get(frameId);
@@ -2023,6 +2109,9 @@
       border: '0',
       background: '#111215',
     });
+    if (app.id === HOME_APP_ID) {
+      installHomeFrameBridge(frame);
+    }
     wrapper.appendChild(frame);
     host.appendChild(wrapper);
     const record = { wrapper, frame };
@@ -2049,6 +2138,27 @@
     state.activeFrameId = null;
     if (state.host) state.host.style.display = 'none';
     updateCenterFrameSizing();
+  };
+
+  const activateHome = (options = {}) => {
+    const { focusHome = false, record = true } = options;
+    hideNotionReturnBar();
+    state.activeDepartmentId = null;
+    state.activeAppId = HOME_APP_ID;
+    showFrame(homeApp);
+    renderDepartmentBar();
+    renderAppBar();
+    syncOverviewSubview(false);
+    syncProfileSubview(false);
+    syncOpportunitySubview(false);
+    syncDocumentStudioSubview(false);
+    syncOpportunitiesSubview(false);
+    applyPanelLayout({ notifyResize: true });
+    renderFooterStatus();
+    if (record) recordActivity('navigate', 'Opened Home', HOME_APP_ID);
+    if (focusHome && state.homeButton && typeof state.homeButton.focus === 'function') {
+      state.homeButton.focus();
+    }
   };
 
   const applyNativeNavTransforms = () => {
@@ -2144,6 +2254,11 @@
       skipModal = false,
       focusTab = false,
     } = options;
+
+    if (appId === HOME_APP_ID) {
+      activateHome(options);
+      return;
+    }
 
     const app = appById.get(appId);
     if (!app) return;
@@ -2315,6 +2430,16 @@
     if (state.deptButtons.size !== departments.length) {
       bar.innerHTML = '';
       state.deptButtons.clear();
+      state.homeButton = document.createElement('button');
+      state.homeButton.type = 'button';
+      state.homeButton.className = 'wp-dept-tab wp-home-tab';
+      state.homeButton.setAttribute('role', 'tab');
+      state.homeButton.setAttribute('aria-controls', APP_BAR_ID);
+      state.homeButton.dataset.workspaceProHome = 'true';
+      state.homeButton.textContent = 'Home';
+      state.homeButton.setAttribute('title', 'Home');
+      state.homeButton.addEventListener('click', () => activateHome({ focusHome: true }));
+      bar.appendChild(state.homeButton);
       departments.forEach((dept) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -2329,6 +2454,13 @@
         bar.appendChild(button);
         state.deptButtons.set(dept.id, button);
       });
+    }
+
+    if (state.homeButton) {
+      const isHome = state.activeAppId === HOME_APP_ID;
+      state.homeButton.classList.toggle('active', isHome);
+      state.homeButton.setAttribute('aria-selected', String(isHome));
+      state.homeButton.tabIndex = isHome ? 0 : -1;
     }
 
     state.deptButtons.forEach((button, deptId) => {
@@ -2350,7 +2482,14 @@
     const bar = state.appBar;
     if (!bar) return;
     const dept = departmentById.get(state.activeDepartmentId);
-    if (!dept) return;
+    if (!dept) {
+      bar.innerHTML = '';
+      bar.dataset.renderedDeptId = '';
+      state.appButtons.clear();
+      bar.hidden = true;
+      return;
+    }
+    bar.hidden = false;
 
     bar.setAttribute('aria-label', `${dept.label} applications`);
     const renderedDeptId = bar.dataset.renderedDeptId;
@@ -2453,6 +2592,7 @@
 
   const syncActiveFromShell = () => {
     if (state.isProgrammaticSwitch) return;
+    if (state.activeAppId === HOME_APP_ID) return;
     const { nav } = findShell();
     if (!nav) return;
     const activeNativeBtn = nav.querySelector('button.ce-tab-item.active');
@@ -2643,9 +2783,9 @@
       ensureHost();
 
       if (!state.initializedFromShell) {
-        syncActiveFromShell();
         state.initializedFromShell = true;
-        recordActivity('session', 'Started Slate Workspace Pro session', state.activeAppId);
+        activateHome({ record: false });
+        recordActivity('session', 'Started Slate Workspace Pro session on Home', HOME_APP_ID);
         renderDepartmentBar();
         renderAppBar();
       }
@@ -2720,7 +2860,7 @@
         activeAppsCount: appRegistry.length,
         embeddedFramesCount: appRegistry.filter((a) => a.kind === 'framed' || a.kind === 'hosted').length,
         activeDepartmentId: state.activeDepartmentId,
-        activeDepartmentLabel: dept ? dept.label : '',
+        activeDepartmentLabel: dept ? dept.label : 'Home',
         activeAppId: state.activeAppId,
         activeAppLabel: app ? app.label : '',
         overviewSubview: state.overviewSubview,

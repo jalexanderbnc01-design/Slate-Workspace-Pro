@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales CRM — Notion AI Mission</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            inter: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            backdrop: '#0d1013',
+            shell: '#13171b',
+            bento: '#191e23',
+            detail: '#14181c',
+            elevated: '#1f252c',
+            limePulse: '#8ff41a',
+            limeHover: '#a2ff38',
+            surfaceWhite: '#f8fafc',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0d1013;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Subtle lime glow for active highlights */
+    .lime-glow {
+      box-shadow: 0 8px 24px -6px rgba(143, 244, 26, 0.35);
+    }
+
+    /* Hide scrollbar for clean pill bars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0d1013] p-2 sm:p-4 lg:p-6 antialiased selection:bg-[#8ff41a] selection:text-[#0d1013]">
+
+  <!-- ==================== MAIN ROUNDED APPLICATION SHELL ==================== -->
+  <div class="max-w-[1440px] mx-auto bg-[#13171b] rounded-[28px] lg:rounded-[34px] border border-white/[0.06] shadow-2xl overflow-hidden flex flex-col">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="px-4 sm:px-6 lg:px-8 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
+      <!-- Left: Minimalist Sparkle Logo + Label -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('deals')">
+        <div class="w-9 h-9 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1.5l1.9 6.6L20.5 10l-6.6 1.9L12 18.5l-1.9-6.6L3.5 10l6.6-1.9L12 1.5z"/>
+            <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm sm:text-base font-bold text-white tracking-tight">Sales CRM</div>
+          <div class="text-[11px] font-medium text-slate-400">Notion AI</div>
+        </div>
+      </div>
+
+      <!-- Center: White Pill Navigation Bar -->
+      <nav class="order-3 md:order-2 w-full md:w-auto flex justify-center">
+        <div class="inline-flex items-center gap-1 p-1.5 rounded-full bg-white text-[#13171b] shadow-lg overflow-x-auto no-scrollbar max-w-full">
+          <button data-nav-tab="customers" class="top-nav-btn px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-[#13171b]">
+            Customers
+          </button>
+          <button data-nav-tab="contacts" class="top-nav-btn px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-[#13171b]">
+            Contacts
+          </button>
+          <button data-nav-tab="deals" class="top-nav-btn px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-[#8ff41a] text-[#0d1013] shadow-sm">
+            • Deals
+          </button>
+          <button data-nav-tab="guide" class="top-nav-btn px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-[#13171b]">
+            Mission Guide
+          </button>
+        </div>
+      </nav>
+
+      <!-- Right: Quick Action Icons & Avatar -->
+      <div class="order-2 md:order-3 flex items-center gap-2.5">
+        <button onclick="openPromptModal()" title="Notion AI Prompts" class="w-9 h-9 rounded-full bg-[#191e23] border border-white/10 hover:border-[#8ff41a]/50 flex items-center justify-center text-slate-300 hover:text-[#8ff41a] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+        </button>
+        <button onclick="resetAllFilters()" title="Reset Filters" class="w-9 h-9 rounded-full bg-[#191e23] border border-white/10 hover:border-white/25 flex items-center justify-center text-slate-300 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+        <img
+          src="https://placehold.co/72x72/1f252c/8ff41a?text=AV"
+          onerror="this.src='https://placehold.co/72x72/1f252c/ffffff?text=AV'"
+          alt="User Avatar"
+          class="w-9 h-9 rounded-full border border-white/15 object-cover"
+        />
+      </div>
+    </header>
+
+    <!-- ==================== HERO HEADER ROW ==================== -->
+    <section class="px-4 sm:px-6 lg:px-8 pt-3 pb-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <button onclick="switchTab('deals')" class="w-9 h-9 rounded-full bg-[#191e23] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:border-white/25 transition" aria-label="Back to Deals">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+          </svg>
+        </button>
+        <h1 id="heroTitle" class="text-3xl sm:text-4xl font-medium tracking-tight text-white">Deals</h1>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openPromptModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#191e23] border border-white/10 hover:border-white/25 text-xs sm:text-sm font-medium text-slate-200 transition">
+          <svg class="w-4 h-4 text-[#8ff41a]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          AI Prompts
+        </button>
+        <button onclick="openRecordModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-transparent border border-white/20 hover:border-[#8ff41a] hover:text-[#8ff41a] text-xs sm:text-sm font-semibold text-white transition">
+          <span>+</span> New Record
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== CRM ANALYTICS & MASTER-DETAIL VIEW ==================== -->
+    <div id="crmView" class="flex flex-col flex-1">
+
+      <!-- TOP BENTO ANALYTICS SECTION -->
+      <section class="px-4 sm:px-6 lg:px-8 pb-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left Bento Card: Metrics + Timeline -->
+        <div class="lg:col-span-7 bg-[#191e23] rounded-[24px] border border-white/[0.06] p-5 sm:p-6 flex flex-col justify-between gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div>
+              <p class="text-xs font-medium text-slate-400">Open Pipeline</p>
+              <p id="metricOpenPipeline" class="text-2xl sm:text-3xl font-medium text-white mt-1.5 tabular-nums tracking-tight">$0.00</p>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400">Closing Soon</p>
+              <p id="metricClosingSoon" class="text-2xl sm:text-3xl font-medium text-white mt-1.5 tabular-nums tracking-tight">$0.00</p>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400">Avg. Deal Cycle</p>
+              <p class="text-2xl sm:text-3xl font-medium text-white mt-1.5 tabular-nums tracking-tight">
+                <span id="metricAvgCycle">18</span> <span class="text-sm font-normal text-slate-400">days</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Horizontal Neon-Lime Timeline Bar -->
+          <div class="space-y-3">
+            <div class="grid grid-cols-4 gap-2 text-[11px] font-medium text-slate-400">
+              <span>Sep</span>
+              <span>Oct</span>
+              <span>Nov</span>
+              <span>Dec</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 items-center">
+              <div class="h-2.5 rounded-full bg-[#242b33] overflow-hidden"><div class="h-full w-full rounded-full bg-[#8ff41a]"></div></div>
+              <div class="h-2.5 rounded-full bg-[#242b33] overflow-hidden"><div class="h-full w-3/4 rounded-full bg-[#8ff41a]"></div></div>
+              <div class="h-2.5 rounded-full bg-[#242b33] overflow-hidden"><div class="h-full w-4/5 rounded-full bg-[#8ff41a]"></div></div>
+              <div class="h-2.5 rounded-full bg-[#242b33] overflow-hidden"><div class="h-full w-1/3 rounded-full bg-[#8ff41a]"></div></div>
+            </div>
+            <!-- Overlapping Circular Avatars per segment -->
+            <div class="grid grid-cols-4 gap-2 pt-0.5" id="timelineAvatars"></div>
+          </div>
+        </div>
+
+        <!-- Right Bento Card: Linked CRM Total + 3 Database Mini-Cards -->
+        <div class="lg:col-span-5 bg-[#191e23] rounded-[24px] border border-white/[0.06] p-5 sm:p-6 flex flex-col justify-between gap-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-medium text-slate-400">Linked CRM Total</p>
+              <div class="flex items-center gap-3 mt-1.5 flex-wrap">
+                <p id="metricCrmTotal" class="text-2xl sm:text-3xl font-medium text-white tabular-nums tracking-tight">$0.00</p>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/[0.07] border border-white/10 text-[11px] font-medium text-slate-200">Active</span>
+              </div>
+            </div>
+            <button onclick="switchTab('guide')" class="px-4 py-1.5 rounded-full bg-white hover:bg-slate-200 text-[#0d1013] text-xs font-bold transition shrink-0">
+              Open Guide
+            </button>
+          </div>
+
+          <!-- 3 Vertical Rounded Database Mini-Cards -->
+          <div class="grid grid-cols-3 gap-2.5" id="dbMiniCards"></div>
+        </div>
+      </section>
+
+      <!-- ACTIVE FILTERS BAR -->
+      <section class="px-4 sm:px-6 lg:px-8 pb-5 flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-2 mr-1">
+          <span class="text-xs font-medium text-slate-300">Active filters</span>
+          <span id="activeFilterCount" class="w-5 h-5 rounded-full bg-white text-[#0d1013] text-[11px] font-bold flex items-center justify-center tabular-nums">0</span>
+        </div>
+
+        <select id="filterCompany" onchange="handleFilterChange()" class="px-3.5 py-2 rounded-full bg-[#191e23] border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-[#8ff41a] transition cursor-pointer">
+          <option value="all">All customers</option>
+        </select>
+
+        <select id="filterStage" onchange="handleFilterChange()" class="px-3.5 py-2 rounded-full bg-[#191e23] border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-[#8ff41a] transition cursor-pointer">
+          <option value="all">All stages / status</option>
+        </select>
+
+        <div class="relative flex-1 min-w-[180px] max-w-xs">
+          <input
+            id="searchInput"
+            type="text"
+            oninput="handleFilterChange()"
+            placeholder="Search name, company, ID..."
+            class="w-full pl-4 pr-9 py-2 rounded-full bg-[#191e23] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#8ff41a] transition"
+          />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/>
+          </svg>
+        </div>
+
+        <button id="clearFiltersBtn" onclick="resetAllFilters()" class="hidden px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#8ff41a] hover:underline">
+          Clear all
+        </button>
+      </section>
+
+      <!-- SIGNATURE HIGH-CONTRAST WHITE BOTTOM CONTAINER -->
+      <section class="relative mt-4 bg-[#f8fafc] text-[#13171b] rounded-[28px] lg:rounded-t-[32px] lg:rounded-b-none px-4 sm:px-6 lg:px-8 pt-10 pb-8 flex-1">
+
+        <!-- Centered Overlapping Dark Pill Tab Switcher -->
+        <div class="absolute left-1/2 -translate-x-1/2 -top-5 z-10">
+          <div id="subFilterTabs" class="inline-flex items-center gap-1 p-1.5 rounded-full bg-[#13171b] shadow-xl border border-white/10 whitespace-nowrap"></div>
+        </div>
+
+        <!-- Master-Detail Split Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Left Column: Crisp White Record List -->
+          <div class="lg:col-span-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3 px-2">
+              <h2 id="listHeading" class="text-sm font-bold text-[#13171b]">All Deals</h2>
+              <span id="listMetaCount" class="text-xs font-medium text-slate-500 tabular-nums">6 records</span>
+            </div>
+            <div id="recordList" class="space-y-1.5 max-h-[520px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Right Column: Dark Relational Detail Card -->
+          <div class="lg:col-span-7">
+            <div id="detailCard" class="bg-[#14181c] text-white rounded-[24px] p-5 sm:p-6 shadow-xl border border-white/[0.06] flex flex-col gap-6 min-h-[420px]">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== MISSION GUIDE TAB ==================== -->
+    <div id="guideView" class="hidden px-4 sm:px-6 lg:px-8 pb-8 flex-1">
+      <div class="bg-[#f8fafc] text-[#13171b] rounded-[28px] p-5 sm:p-8 space-y-8 shadow-xl">
+
+        <!-- Summary Header -->
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6 border-b border-slate-200 pb-6">
+          <div class="max-w-3xl space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#13171b] text-[#8ff41a] text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-[#8ff41a]"></span>
+              Mission #27 • Set Up a Sales CRM
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#13171b]">Build a Working Linked Sales CRM in Notion AI</h2>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              A CRM (customer relationship management) tool is where a team tracks its customers, the people at each one, and every deal, with all three linked together. In this mission you'll build a working sales CRM in Notion using Notion AI, Notion's built-in assistant. Your draft will have sample records already filled in, so you can learn this skill whether you're actively working in sales or not.
+            </p>
+          </div>
+
+          <!-- Requirements Badge -->
+          <div class="bg-[#14181c] text-white rounded-2xl p-5 min-w-[260px] shrink-0 border border-white/10">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#8ff41a]">Requirements</p>
+            <p class="text-sm font-semibold mt-1.5">A free Notion account</p>
+            <p class="text-xs text-slate-400 mt-1">With no paid plan needed.</p>
+          </div>
+        </div>
+
+        <!-- What You'll Learn (3 Dark Cards) -->
+        <div>
+          <h3 class="text-lg font-bold text-[#13171b] mb-4">What you'll learn</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-[#14181c] text-white rounded-2xl p-5 border border-white/10 flex flex-col gap-3">
+              <span class="w-8 h-8 rounded-full bg-[#8ff41a] text-[#0d1013] font-bold text-sm flex items-center justify-center">01</span>
+              <h4 class="text-sm font-bold">Describe Your Databases</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">Build the databases behind a CRM by describing them to Notion AI in plain language.</p>
+            </div>
+            <div class="bg-[#14181c] text-white rounded-2xl p-5 border border-white/10 flex flex-col gap-3">
+              <span class="w-8 h-8 rounded-full bg-[#8ff41a] text-[#0d1013] font-bold text-sm flex items-center justify-center">02</span>
+              <h4 class="text-sm font-bold">Two-Way Linking</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">Link separate lists so a change in one shows up in the others automatically.</p>
+            </div>
+            <div class="bg-[#14181c] text-white rounded-2xl p-5 border border-white/10 flex flex-col gap-3">
+              <span class="w-8 h-8 rounded-full bg-[#8ff41a] text-[#0d1013] font-bold text-sm flex items-center justify-center">03</span>
+              <h4 class="text-sm font-bold">Adapt to Your Business</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">Adapt a generated CRM to how your business actually tracks customers and deals.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- What You'll Build: Interactive Visual Schema -->
+        <div class="bg-[#14181c] text-white rounded-[24px] p-6 border border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="text-lg font-bold">What you'll build</h3>
+              <p class="text-xs text-slate-400 mt-1">A working CRM in Notion with Customers, Contacts, and Deals linked two-way. Click any database below to inspect its live sample records.</p>
+            </div>
+            <button onclick="switchTab('deals')" class="px-4 py-2 rounded-full bg-[#8ff41a] text-[#0d1013] text-xs font-bold hover:bg-[#a2ff38] transition">
+              Explore Live Demo
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+            <button onclick="switchTab('customers')" class="text-left p-5 rounded-2xl bg-[#1f252c] hover:border-[#8ff41a] border border-white/10 transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#8ff41a] uppercase tracking-wider">Database 1</span>
+                <span class="text-xs font-semibold text-slate-400 tabular-nums" id="schemaCustCount">5 records</span>
+              </div>
+              <p class="text-lg font-bold mt-2 group-hover:text-[#8ff41a] transition">Customers</p>
+              <p class="text-xs text-slate-400 mt-1">↔ Links to Contacts & Deals</p>
+            </button>
+
+            <button onclick="switchTab('contacts')" class="text-left p-5 rounded-2xl bg-[#1f252c] hover:border-[#8ff41a] border border-white/10 transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#8ff41a] uppercase tracking-wider">Database 2</span>
+                <span class="text-xs font-semibold text-slate-400 tabular-nums" id="schemaContCount">8 records</span>
+              </div>
+              <p class="text-lg font-bold mt-2 group-hover:text-[#8ff41a] transition">Contacts</p>
+              <p class="text-xs text-slate-400 mt-1">↔ Shows up on Company & Deal pages</p>
+            </button>
+
+            <button onclick="switchTab('deals')" class="text-left p-5 rounded-2xl bg-[#1f252c] hover:border-[#8ff41a] border border-white/10 transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#8ff41a] uppercase tracking-wider">Database 3</span>
+                <span class="text-xs font-semibold text-slate-400 tabular-nums" id="schemaDealCount">6 records</span>
+              </div>
+              <p class="text-lg font-bold mt-2 group-hover:text-[#8ff41a] transition">Deals</p>
+              <p class="text-xs text-slate-400 mt-1">↔ Tracks value, stage & close date</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Copy-to-Clipboard Notion AI Starter Prompts -->
+        <div>
+          <h3 class="text-lg font-bold text-[#13171b] mb-3">Notion AI Starter Prompts</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col justify-between gap-4 shadow-sm">
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Step 1 • Generate Linked CRM</p>
+                <p id="promptText1" class="text-sm text-slate-800 mt-2 leading-relaxed">
+                  "Create a working Sales CRM with 3 linked Notion databases: Customers, Contacts, and Deals. Connect them with two-way relations so every contact appears on its company's page and every deal links to both a customer and contact. Fill each database with realistic sample records."
+                </p>
+              </div>
+              <button onclick="copyTextById('promptText1', 'Starter CRM prompt copied!')" class="self-start px-4 py-2 rounded-full bg-[#13171b] hover:bg-[#1f252c] text-[#8ff41a] text-xs font-bold transition">
+                Copy AI Prompt
+              </button>
+            </div>
+
+            <div class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col justify-between gap-4 shadow-sm">
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Step 2 • Adapt to Your Workflow</p>
+                <p id="promptText2" class="text-sm text-slate-800 mt-2 leading-relaxed">
+                  "Add a Deal Stage select property (Qualified, Proposal, Negotiation, Closed Won), an Expected Close Date, and a Deal Value rollup on the Customers database showing total open pipeline per company."
+                </p>
+              </div>
+              <button onclick="copyTextById('promptText2', 'Workflow prompt copied!')" class="self-start px-4 py-2 rounded-full bg-[#13171b] hover:bg-[#1f252c] text-[#8ff41a] text-xs font-bold transition">
+                Copy AI Prompt
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NEW / EDIT RECORD MODAL ==================== -->
+  <div id="recordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+    <div class="w-full max-w-md bg-[#14181c] border border-white/10 rounded-[24px] p-6 shadow-2xl text-white">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalTitle" class="text-lg font-bold">New Record</h3>
+        <button onclick="closeRecordModal()" class="w-8 h-8 rounded-full bg-[#1f252c] flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="mb-4">
+        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">Database</label>
+        <select id="modalType" onchange="renderModalFields()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]">
+          <option value="deals">Deal</option>
+          <option value="customers">Customer</option>
+          <option value="contacts">Contact</option>
+        </select>
+      </div>
+
+      <form id="modalForm" onsubmit="submitRecordForm(event)" class="space-y-3.5"></form>
+    </div>
+  </div>
+
+  <!-- ==================== AI PROMPT QUICK MODAL ==================== -->
+  <div id="promptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+    <div class="w-full max-w-lg bg-[#14181c] border border-white/10 rounded-[24px] p-6 shadow-2xl text-white space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#8ff41a]"></span>
+          Notion AI Prompt Library
+        </h3>
+        <button onclick="closePromptModal()" class="w-8 h-8 rounded-full bg-[#1f252c] flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-slate-200 leading-relaxed" id="quickPromptBody">
+        "Build a Sales CRM in Notion with three linked databases: Customers, Contacts, and Deals. Add two-way relations so a contact shows up on its company’s page and vice versa. Include 5 sample customers, 8 contacts, and 6 deals across Qualified, Proposal, Negotiation, and Closed Won stages."
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closePromptModal()" class="px-4 py-2 rounded-full bg-[#1f252c] text-xs font-semibold text-slate-200 hover:bg-slate-700 transition">Close</button>
+        <button onclick="copyTextById('quickPromptBody', 'Copied Notion AI prompt!')" class="px-5 py-2 rounded-full bg-[#8ff41a] text-[#0d1013] text-xs font-bold hover:bg-[#a2ff38] transition">Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] px-4 py-2.5 rounded-full bg-[#14181c] border border-[#8ff41a]/50 text-xs font-semibold text-white shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-[#8ff41a]"></span>
+    <span id="toastText">Saved</span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // Shared Slate RM projection; the supplied UI remains the presentation layer.
+    const __rmPersisted = (() => { try { return JSON.parse(localStorage.getItem('workspace_pro_relationship_management_v1') || '{}'); } catch (_) { return {}; } })();
+    const __rmSeed = __rmPersisted.dashboard || {};
+    let customers = __rmSeed.customers || [
+      { id: 'CUST-01', name: 'BlueRock Logistics', industry: 'Supply Chain', status: 'Active', mrr: 12500 },
+      { id: 'CUST-02', name: 'Northstar Labs', industry: 'AI Software', status: 'Active', mrr: 8400 },
+      { id: 'CUST-03', name: 'Verde Studio', industry: 'Design Agency', status: 'Active', mrr: 4900 },
+      { id: 'CUST-04', name: 'Meridian Health', industry: 'Healthcare Tech', status: 'Prospect', mrr: 15200 },
+      { id: 'CUST-05', name: 'Harbor Freight Tech', industry: 'Industrial SaaS', status: 'Active', mrr: 10800 }
+    ];
+
+    let contacts = __rmSeed.contacts || [
+      { id: 'CONT-01', name: 'Maria Jones', title: 'CEO', customerId: 'CUST-01', email: 'maria@bluerock.io', status: 'Active', initials: 'MJ', color: 'bg-amber-400' },
+      { id: 'CONT-02', name: 'Daniel Brooks', title: 'VP Operations', customerId: 'CUST-01', email: 'dbrooks@bluerock.io', status: 'Active', initials: 'DB', color: 'bg-sky-400' },
+      { id: 'CONT-03', name: 'David Chen', title: 'Head of Product', customerId: 'CUST-02', email: 'david@northstar.ai', status: 'Active', initials: 'DC', color: 'bg-emerald-400' },
+      { id: 'CONT-04', name: 'Priya Patel', title: 'RevOps Lead', customerId: 'CUST-02', email: 'priya@northstar.ai', status: 'Active', initials: 'PP', color: 'bg-violet-400' },
+      { id: 'CONT-05', name: 'Sarah Al-Mansoor', title: 'Founder', customerId: 'CUST-03', email: 'sarah@verdestudio.co', status: 'Active', initials: 'SA', color: 'bg-rose-400' },
+      { id: 'CONT-06', name: 'Marcus Reid', title: 'Director of IT', customerId: 'CUST-04', email: 'mreid@meridianhealth.org', status: 'Prospect', initials: 'MR', color: 'bg-cyan-400' },
+      { id: 'CONT-07', name: 'Elena Gomez', title: 'CFO', customerId: 'CUST-04', email: 'egomez@meridianhealth.org', status: 'Active', initials: 'EG', color: 'bg-orange-400' },
+      { id: 'CONT-08', name: 'Lucas Meyer', title: 'Sales Director', customerId: 'CUST-05', email: 'lucas@harbortech.com', status: 'Active', initials: 'LM', color: 'bg-lime-400' }
+    ];
+
+    let deals = __rmSeed.deals || [
+      { id: 'DEAL-427', title: 'CRM Rollout & Automation', customerId: 'CUST-01', contactId: 'CONT-01', value: 53154, stage: 'Proposal', closeDate: '2026-12-28', notes: 'Executive brief approved; finalizing Notion AI rollout scope.' },
+      { id: 'DEAL-404', title: 'Enterprise Data Sync', customerId: 'CUST-02', contactId: 'CONT-03', value: 80770, stage: 'Negotiation', closeDate: '2026-12-30', notes: 'Legal reviewing annual SLA and linked workspace permissions.' },
+      { id: 'DEAL-426', title: 'Brand Retainer Expansion', customerId: 'CUST-03', contactId: 'CONT-05', value: 27114, stage: 'Closed Won', closeDate: '2026-12-12', notes: 'Signed! Kickoff scheduled for first week of January.' },
+      { id: 'DEAL-424', title: 'Clinical Ops Portal', customerId: 'CUST-04', contactId: 'CONT-06', value: 61223, stage: 'Qualified', closeDate: '2027-01-19', notes: 'Discovery call completed; IT security checklist sent.' },
+      { id: 'DEAL-417', title: 'Warehouse Analytics Suite', customerId: 'CUST-05', contactId: 'CONT-08', value: 42311, stage: 'Proposal', closeDate: '2027-01-08', notes: 'Demoed two-way linked dashboards to Sales Director.' },
+      { id: 'DEAL-431', title: 'Q1 Pipeline Migration', customerId: 'CUST-01', contactId: 'CONT-02', value: 19400, stage: 'Closed Won', closeDate: '2026-12-05', notes: 'Completed CSV import and contact relationship mapping.' }
+    ];
+
+    const DEAL_STAGES = ['Qualified', 'Proposal', 'Negotiation', 'Closed Won'];
+
+    let activeTab = 'deals'; // 'customers' | 'contacts' | 'deals' | 'guide'
+    let subFilter = 'all';
+    let selectedId = 'DEAL-427';
+    let companyFilter = 'all';
+    let stageFilter = 'all';
+    let searchTerm = '';
+
+    // Helpers
+    const formatMoney = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const getCustomer = id => customers.find(c => c.id === id);
+    const getContact = id => contacts.find(c => c.id === id);
+    const getDeal = id => deals.find(d => d.id === id);
+
+    function persistSharedRmProjection() {
+      try {
+        const current = JSON.parse(localStorage.getItem('workspace_pro_relationship_management_v1') || '{}');
+        localStorage.setItem('workspace_pro_relationship_management_v1', JSON.stringify({
+          ...current,
+          dashboard: { customers, contacts, deals },
+          updatedAt: new Date().toISOString()
+        }));
+      } catch (_) {}
+    }
+
+    window.addEventListener('message', event => {
+      if (event.origin !== window.location.origin || event.data?.type !== 'slate-account-brief-context') return;
+      const accountId = String(event.data.accountId || '');
+      const customer = customers.find(row => String(row.id) === accountId || String(row.name).toLowerCase() === String(event.data.accountName || '').toLowerCase());
+      if (customer) {
+        activeTab = 'customers';
+        selectedId = customer.id;
+        renderAll();
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2500);
+    }
+
+    function copyTextById(id, msg) {
+      const text = document.getElementById(id).textContent.trim();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+
+    // Navigation
+    function switchTab(tab, targetId = null) {
+      activeTab = tab;
+      subFilter = 'all';
+      stageFilter = 'all';
+
+      // Update top pill nav
+      document.querySelectorAll('.top-nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.navTab === tab;
+        const label = { customers: 'Customers', contacts: 'Contacts', deals: 'Deals', guide: 'Mission Guide' }[btn.dataset.navTab];
+        if (isCurrent) {
+          btn.className = 'top-nav-btn px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-[#8ff41a] text-[#0d1013] shadow-sm';
+          btn.textContent = `• ${label}`;
+        } else {
+          btn.className = 'top-nav-btn px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-[#13171b]';
+          btn.textContent = label;
+        }
+      });
+
+      const titles = { customers: 'Customers', contacts: 'Contacts', deals: 'Deals', guide: 'Mission Guide' };
+      document.getElementById('heroTitle').textContent = titles[tab];
+
+      if (tab === 'guide') {
+        document.getElementById('crmView').classList.add('hidden');
+        document.getElementById('guideView').classList.remove('hidden');
+        document.getElementById('schemaCustCount').textContent = `${customers.length} records`;
+        document.getElementById('schemaContCount').textContent = `${contacts.length} records`;
+        document.getElementById('schemaDealCount').textContent = `${deals.length} records`;
+        return;
+      }
+
+      document.getElementById('crmView').classList.remove('hidden');
+      document.getElementById('guideView').classList.add('hidden');
+
+      if (targetId) {
+        selectedId = targetId;
+      } else {
+        const arr = tab === 'customers' ? customers : (tab === 'contacts' ? contacts : deals);
+        selectedId = arr[0]?.id || null;
+      }
+
+      populateFilterDropdowns();
+      renderAll();
+    }
+
+    // Bind top nav clicks
+    document.querySelectorAll('.top-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.navTab));
+    });
+
+    function populateFilterDropdowns() {
+      const compSel = document.getElementById('filterCompany');
+      compSel.innerHTML = `<option value="all">All customers</option>` +
+        customers.map(c => `<option value="${c.id}" ${companyFilter === c.id ? 'selected' : ''}>${c.name}</option>`).join('');
+
+      const stageSel = document.getElementById('filterStage');
+      if (activeTab === 'deals') {
+        stageSel.innerHTML = `<option value="all">All stages</option>` +
+          DEAL_STAGES.map(s => `<option value="${s}" ${stageFilter === s ? 'selected' : ''}>${s}</option>`).join('');
+      } else {
+        stageSel.innerHTML = `<option value="all">All statuses</option>
+          <option value="Active" ${stageFilter === 'Active' ? 'selected' : ''}>Active</option>
+          <option value="Prospect" ${stageFilter === 'Prospect' ? 'selected' : ''}>Prospect</option>`;
+      }
+    }
+
+    function handleFilterChange() {
+      companyFilter = document.getElementById('filterCompany').value;
+      stageFilter = document.getElementById('filterStage').value;
+      searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+      renderAll();
+    }
+
+    function resetAllFilters() {
+      companyFilter = 'all';
+      stageFilter = 'all';
+      searchTerm = '';
+      subFilter = 'all';
+      document.getElementById('searchInput').value = '';
+      populateFilterDropdowns();
+      renderAll();
+      showToast('Filters cleared');
+    }
+
+    // Master Render Function
+    function renderAll() {
+      renderTopBento();
+      renderSubFilterTabs();
+      renderMasterDetail();
+    }
+
+    function renderTopBento() {
+      const openDeals = deals.filter(d => d.stage !== 'Closed Won');
+      const openPipeline = openDeals.reduce((sum, d) => sum + Number(d.value), 0);
+      const closingSoon = openDeals.filter(d => d.stage === 'Proposal' || d.stage === 'Negotiation').reduce((sum, d) => sum + Number(d.value), 0);
+      const totalValue = deals.reduce((sum, d) => sum + Number(d.value), 0);
+
+      document.getElementById('metricOpenPipeline').textContent = formatMoney(openPipeline);
+      document.getElementById('metricClosingSoon').textContent = formatMoney(closingSoon);
+      document.getElementById('metricCrmTotal').textContent = formatMoney(totalValue);
+
+      // Active filter count badge
+      let fCount = 0;
+      if (companyFilter !== 'all') fCount++;
+      if (stageFilter !== 'all') fCount++;
+      if (searchTerm) fCount++;
+      document.getElementById('activeFilterCount').textContent = fCount;
+      document.getElementById('clearFiltersBtn').classList.toggle('hidden', fCount === 0);
+
+      // Timeline avatars
+      const groups = [contacts.slice(0, 3), contacts.slice(3, 5), contacts.slice(5, 7), contacts.slice(7, 8)];
+      document.getElementById('timelineAvatars').innerHTML = groups.map(grp => `
+        <div class="flex -space-x-2">
+          ${grp.map(c => `<div title="${c.name}" class="w-7 h-7 rounded-full ${c.color} text-[#0d1013] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#191e23]">${c.initials}</div>`).join('')}
+        </div>
+      `).join('');
+
+      // 3 Vertical Database Mini-Cards
+      const cards = [
+        { key: 'customers', label: 'Customers', count: customers.length, sub: 'Companies' },
+        { key: 'contacts', label: 'Contacts', count: contacts.length, sub: 'People' },
+        { key: 'deals', label: 'Deals', count: deals.length, sub: 'Pipeline' }
+      ];
+      document.getElementById('dbMiniCards').innerHTML = cards.map(c => {
+        const isActive = activeTab === c.key;
+        return `
+          <button onclick="switchTab('${c.key}')" class="rounded-2xl p-3 text-left flex flex-col justify-between min-h-[96px] transition ${
+            isActive
+              ? 'bg-[#8ff41a] text-[#0d1013] lime-glow'
+              : 'bg-[#1f252c] text-white border border-white/[0.06] hover:border-white/20'
+          }">
+            <span class="text-xs font-bold tabular-nums opacity-80">${c.count} rec</span>
+            <div>
+              <p class="text-xs sm:text-sm font-bold leading-tight">${c.label}</p>
+              <p class="text-[10px] ${isActive ? 'text-[#0d1013]/70' : 'text-slate-400'}">${c.sub}</p>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function renderSubFilterTabs() {
+      let tabs = [];
+      if (activeTab === 'deals') {
+        tabs = [
+          { key: 'all', label: 'All Deals', count: deals.length },
+          { key: 'open', label: 'Open', count: deals.filter(d => d.stage !== 'Closed Won').length },
+          { key: 'won', label: 'Closed Won', count: deals.filter(d => d.stage === 'Closed Won').length }
+        ];
+      } else if (activeTab === 'customers') {
+        tabs = [
+          { key: 'all', label: 'All Customers', count: customers.length },
+          { key: 'Active', label: 'Active', count: customers.filter(c => c.status === 'Active').length },
+          { key: 'Prospect', label: 'Prospect', count: customers.filter(c => c.status === 'Prospect').length }
+        ];
+      } else {
+        tabs = [
+          { key: 'all', label: 'All Contacts', count: contacts.length },
+          { key: 'Active', label: 'Active', count: contacts.filter(c => c.status === 'Active').length },
+          { key: 'Prospect', label: 'Prospect', count: contacts.filter(c => c.status === 'Prospect').length }
+        ];
+      }
+
+      document.getElementById('subFilterTabs').innerHTML = tabs.map(t => {
+        const active = subFilter === t.key;
+        return `
+          <button onclick="subFilter='${t.key}'; renderAll();" class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${
+            active ? 'bg-[#8ff41a] text-[#0d1013]' : 'text-slate-300 hover:text-white'
+          }">
+            <span>${t.label}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-[#0d1013]/15 text-[#0d1013]' : 'bg-white/10 text-slate-300'}">${t.count}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function getFilteredRecords() {
+      if (activeTab === 'deals') {
+        return deals.filter(d => {
+          if (subFilter === 'open' && d.stage === 'Closed Won') return false;
+          if (subFilter === 'won' && d.stage !== 'Closed Won') return false;
+          if (companyFilter !== 'all' && d.customerId !== companyFilter) return false;
+          if (stageFilter !== 'all' && d.stage !== stageFilter) return false;
+          if (searchTerm) {
+            const cust = getCustomer(d.customerId)?.name || '';
+            return `${d.id} ${d.title} ${cust} ${d.stage}`.toLowerCase().includes(searchTerm);
+          }
+          return true;
+        });
+      }
+      if (activeTab === 'customers') {
+        return customers.filter(c => {
+          if (subFilter !== 'all' && c.status !== subFilter) return false;
+          if (companyFilter !== 'all' && c.id !== companyFilter) return false;
+          if (stageFilter !== 'all' && c.status !== stageFilter) return false;
+          if (searchTerm) return `${c.id} ${c.name} ${c.industry}`.toLowerCase().includes(searchTerm);
+          return true;
+        });
+      }
+      return contacts.filter(c => {
+        if (subFilter !== 'all' && c.status !== subFilter) return false;
+        if (companyFilter !== 'all' && c.customerId !== companyFilter) return false;
+        if (stageFilter !== 'all' && c.status !== stageFilter) return false;
+        if (searchTerm) {
+          const cust = getCustomer(c.customerId)?.name || '';
+          return `${c.id} ${c.name} ${c.title} ${cust}`.toLowerCase().includes(searchTerm);
+        }
+        return true;
+      });
+    }
+
+    function renderMasterDetail() {
+      const list = getFilteredRecords();
+      const labelMap = { deals: 'Deals', customers: 'Customers', contacts: 'Contacts' };
+      document.getElementById('listHeading').textContent = `Active ${labelMap[activeTab]}`;
+      document.getElementById('listMetaCount').textContent = `${list.length} records`;
+
+      if (!list.find(i => i.id === selectedId)) {
+        selectedId = list[0]?.id || null;
+      }
+
+      const listEl = document.getElementById('recordList');
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 rounded-2xl border border-dashed border-slate-300">No matching records found.</div>`;
+        document.getElementById('detailCard').innerHTML = `<div class="m-auto text-sm text-slate-400">Select or create a record to inspect linked relations.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = list.map(item => {
+        const isSel = item.id === selectedId;
+        if (activeTab === 'deals') {
+          const contact = getContact(item.contactId);
+          return `
+            <button onclick="selectedId='${item.id}'; renderMasterDetail();" class="w-full text-left px-4 py-3 rounded-full flex items-center justify-between gap-3 transition ${
+              isSel ? 'bg-[#14181c] text-white shadow-lg' : 'hover:bg-slate-200/70 text-[#13171b]'
+            }">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full ${contact?.color || 'bg-slate-300'} text-[#0d1013] text-xs font-bold flex items-center justify-center shrink-0">${contact?.initials || 'DL'}</div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold truncate">${item.id} • ${item.title}</p>
+                  <p class="text-[11px] ${isSel ? 'text-slate-400' : 'text-slate-500'} truncate">Due ${item.closeDate}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="hidden sm:inline px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isSel ? 'bg-white text-[#14181c]' : 'bg-slate-200 text-slate-700'}">${item.stage}</span>
+                <span class="text-xs font-bold tabular-nums">${formatMoney(item.value)}</span>
+              </div>
+            </button>`;
+        }
+        if (activeTab === 'customers') {
+          const dealSum = deals.filter(d => d.customerId === item.id).reduce((s, d) => s + Number(d.value), 0);
+          return `
+            <button onclick="selectedId='${item.id}'; renderMasterDetail();" class="w-full text-left px-4 py-3 rounded-full flex items-center justify-between gap-3 transition ${
+              isSel ? 'bg-[#14181c] text-white shadow-lg' : 'hover:bg-slate-200/70 text-[#13171b]'
+            }">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full ${isSel ? 'bg-[#8ff41a] text-[#0d1013]' : 'bg-[#14181c] text-white'} text-xs font-bold flex items-center justify-center shrink-0">${item.name.slice(0,2).toUpperCase()}</div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold truncate">${item.name}</p>
+                  <p class="text-[11px] ${isSel ? 'text-slate-400' : 'text-slate-500'} truncate">${item.industry}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="hidden sm:inline px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isSel ? 'bg-white text-[#14181c]' : 'bg-slate-200 text-slate-700'}">${item.status}</span>
+                <span class="text-xs font-bold tabular-nums">${formatMoney(dealSum)}</span>
+              </div>
+            </button>`;
+        }
+        const cust = getCustomer(item.customerId);
+        return `
+          <button onclick="selectedId='${item.id}'; renderMasterDetail();" class="w-full text-left px-4 py-3 rounded-full flex items-center justify-between gap-3 transition ${
+            isSel ? 'bg-[#14181c] text-white shadow-lg' : 'hover:bg-slate-200/70 text-[#13171b]'
+          }">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-full ${item.color} text-[#0d1013] text-xs font-bold flex items-center justify-center shrink-0">${item.initials}</div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold truncate">${item.name}</p>
+                <p class="text-[11px] ${isSel ? 'text-slate-400' : 'text-slate-500'} truncate">${item.title} • ${cust?.name || 'Unlinked'}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isSel ? 'bg-white text-[#14181c]' : 'bg-slate-200 text-slate-700'}">${item.status}</span>
+          </button>`;
+      }).join('');
+
+      renderDetailCard();
+    }
+
+    function renderDetailCard() {
+      const card = document.getElementById('detailCard');
+      if (activeTab === 'deals') {
+        const d = getDeal(selectedId);
+        if (!d) return;
+        const cust = getCustomer(d.customerId);
+        const cont = getContact(d.contactId);
+        const nextIdx = (DEAL_STAGES.indexOf(d.stage) + 1) % DEAL_STAGES.length;
+        const nextStage = DEAL_STAGES[nextIdx];
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <p class="text-[11px] text-slate-400 uppercase tracking-wider">Deal details</p>
+              <div class="flex items-center gap-2.5 mt-1 flex-wrap">
+                <h3 class="text-2xl sm:text-3xl font-medium tracking-tight tabular-nums">${d.id}</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-white/10 text-xs font-semibold">${d.stage}</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">${d.title}</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400 uppercase tracking-wider">Company</p>
+              <button onclick="switchTab('customers','${cust?.id || ''}')" class="text-base font-bold text-white hover:text-[#8ff41a] transition mt-1 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-[#8ff41a]" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2l6 6-6 10L4 8l6-6z"/></svg>
+                ${cust?.name || 'Unlinked'}
+              </button>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400 uppercase tracking-wider">Primary Contact</p>
+              <button onclick="switchTab('contacts','${cont?.id || ''}')" class="flex items-center gap-2 mt-1 group text-left">
+                <div class="w-8 h-8 rounded-full ${cont?.color || 'bg-slate-400'} text-[#0d1013] text-xs font-bold flex items-center justify-center">${cont?.initials || '?'}</div>
+                <div>
+                  <p class="text-xs font-bold text-white group-hover:text-[#8ff41a] transition">${cont?.name || 'Unlinked'}</p>
+                  <p class="text-[10px] text-slate-400">${cont?.title || ''}</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button onclick="switchTab('customers','${cust?.id || ''}')" class="bg-[#1f252c] hover:border-[#8ff41a] border border-white/[0.06] rounded-2xl p-4 text-left transition">
+              <div class="flex justify-between text-[11px] text-slate-400"><span>Company</span><span>↗</span></div>
+              <p class="text-sm font-bold text-white mt-3 truncate">${cust?.name || 'None'}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${cust?.industry || ''}</p>
+            </button>
+            <button onclick="switchTab('contacts','${cont?.id || ''}')" class="bg-[#1f252c] hover:border-[#8ff41a] border border-white/[0.06] rounded-2xl p-4 text-left transition">
+              <div class="flex justify-between text-[11px] text-slate-400"><span>Contact</span><span>↗</span></div>
+              <p class="text-sm font-bold text-white mt-3 truncate">${cont?.name || 'None'}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${cont?.title || ''}</p>
+            </button>
+            <div class="bg-[#1f252c] border border-white/[0.06] rounded-2xl p-4 text-left">
+              <div class="flex justify-between text-[11px] text-slate-400"><span>Notes</span><span>Close ${d.closeDate}</span></div>
+              <p class="text-xs text-slate-200 mt-2.5 line-clamp-3 leading-relaxed">${d.notes}</p>
+            </div>
+            <button onclick="openRecordModal('contacts','${d.customerId}')" class="rounded-2xl border border-dashed border-white/20 hover:border-[#8ff41a] hover:text-[#8ff41a] p-4 flex flex-col items-center justify-center text-slate-400 transition min-h-[104px]">
+              <span class="text-xl font-light">+</span>
+              <span class="text-[11px] font-medium mt-1">Link Contact</span>
+            </button>
+          </div>
+
+          <div class="mt-auto pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-6 flex-wrap">
+              <div><p class="text-[10px] text-slate-400">Deal Value</p><p class="text-lg font-bold tabular-nums">${formatMoney(d.value)}</p></div>
+              <div><p class="text-[10px] text-slate-400">Linked</p><p class="text-lg font-bold tabular-nums">2 Records</p></div>
+              <div><p class="text-[10px] text-slate-400">Stage</p><p class="text-lg font-bold">${d.stage}</p></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="deleteCurrentRecord('deals','${d.id}')" title="Delete Deal" class="w-9 h-9 rounded-full bg-[#1f252c] hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+              <button onclick="advanceDealStage('${d.id}')" class="px-5 py-2.5 rounded-full bg-[#8ff41a] hover:bg-[#a2ff38] text-[#0d1013] text-xs font-bold transition lime-glow">
+                Advance to ${nextStage}
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (activeTab === 'customers') {
+        const c = getCustomer(selectedId);
+        if (!c) return;
+        const linkedContacts = contacts.filter(ct => ct.customerId === c.id);
+        const linkedDeals = deals.filter(dl => dl.customerId === c.id);
+        const totalPipe = linkedDeals.reduce((s, d) => s + Number(d.value), 0);
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <p class="text-[11px] text-slate-400 uppercase tracking-wider">Customer record</p>
+              <div class="flex items-center gap-2.5 mt-1">
+                <h3 class="text-2xl sm:text-3xl font-medium tracking-tight">${c.name}</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-white/10 text-xs font-semibold">${c.status}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">${c.id} • ${c.industry}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-slate-400 uppercase tracking-wider">Monthly Retainer</p>
+              <p class="text-xl font-bold text-[#8ff41a] tabular-nums mt-1">${formatMoney(c.mrr)}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${linkedContacts.slice(0, 2).map(ct => `
+              <button onclick="switchTab('contacts','${ct.id}')" class="bg-[#1f252c] hover:border-[#8ff41a] border border-white/[0.06] rounded-2xl p-4 text-left transition">
+                <div class="flex justify-between text-[11px] text-slate-400"><span>Contact</span><span>↗</span></div>
+                <p class="text-sm font-bold text-white mt-3 truncate">${ct.name}</p>
+                <p class="text-[11px] text-slate-400 truncate">${ct.title}</p>
+              </button>
+            `).join('')}
+            ${linkedDeals.slice(0, 1).map(dl => `
+              <button onclick="switchTab('deals','${dl.id}')" class="bg-[#1f252c] hover:border-[#8ff41a] border border-white/[0.06] rounded-2xl p-4 text-left transition">
+                <div class="flex justify-between text-[11px] text-slate-400"><span>Deal • ${dl.stage}</span><span>↗</span></div>
+                <p class="text-sm font-bold text-[#8ff41a] mt-3 tabular-nums">${formatMoney(dl.value)}</p>
+                <p class="text-[11px] text-slate-400 truncate">${dl.title}</p>
+              </button>
+            `).join('')}
+            <button onclick="openRecordModal('deals','${c.id}')" class="rounded-2xl border border-dashed border-white/20 hover:border-[#8ff41a] hover:text-[#8ff41a] p-4 flex flex-col items-center justify-center text-slate-400 transition min-h-[104px]">
+              <span class="text-xl font-light">+</span>
+              <span class="text-[11px] font-medium mt-1">New Linked Deal</span>
+            </button>
+          </div>
+
+          <div class="mt-auto pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-6 flex-wrap">
+              <div><p class="text-[10px] text-slate-400">Total Deals Value</p><p class="text-lg font-bold tabular-nums">${formatMoney(totalPipe)}</p></div>
+              <div><p class="text-[10px] text-slate-400">Contacts</p><p class="text-lg font-bold tabular-nums">${linkedContacts.length}</p></div>
+              <div><p class="text-[10px] text-slate-400">Deals</p><p class="text-lg font-bold tabular-nums">${linkedDeals.length}</p></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="deleteCurrentRecord('customers','${c.id}')" class="w-9 h-9 rounded-full bg-[#1f252c] hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+              <button onclick="openPromptModal()" class="px-5 py-2.5 rounded-full bg-[#8ff41a] hover:bg-[#a2ff38] text-[#0d1013] text-xs font-bold transition lime-glow">
+                Copy AI Prompt
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        const ct = getContact(selectedId);
+        if (!ct) return;
+        const cust = getCustomer(ct.customerId);
+        const linkedDeals = deals.filter(dl => dl.contactId === ct.id);
+        const totalPipe = linkedDeals.reduce((s, d) => s + Number(d.value), 0);
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-full ${ct.color} text-[#0d1013] text-base font-bold flex items-center justify-center">${ct.initials}</div>
+              <div>
+                <h3 class="text-2xl font-medium tracking-tight">${ct.name}</h3>
+                <p class="text-xs text-slate-400">${ct.title} • ${ct.email}</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white/[0.08] border border-white/10 text-xs font-semibold">${ct.status}</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button onclick="switchTab('customers','${cust?.id || ''}')" class="bg-[#1f252c] hover:border-[#8ff41a] border border-white/[0.06] rounded-2xl p-4 text-left transition">
+              <div class="flex justify-between text-[11px] text-slate-400"><span>Company</span><span>↗</span></div>
+              <p class="text-sm font-bold text-white mt-3 truncate">${cust?.name || 'Unlinked'}</p>
+              <p class="text-[11px] text-slate-400">${cust?.industry || ''}</p>
+            </button>
+            ${linkedDeals.slice(0, 2).map(dl => `
+              <button onclick="switchTab('deals','${dl.id}')" class="bg-[#1f252c] hover:border-[#8ff41a] border border-white/[0.06] rounded-2xl p-4 text-left transition">
+                <div class="flex justify-between text-[11px] text-slate-400"><span>Deal</span><span>↗</span></div>
+                <p class="text-sm font-bold text-[#8ff41a] mt-3 tabular-nums">${formatMoney(dl.value)}</p>
+                <p class="text-[11px] text-slate-400 truncate">${dl.title}</p>
+              </button>
+            `).join('')}
+            <button onclick="openRecordModal('deals','${ct.customerId}')" class="rounded-2xl border border-dashed border-white/20 hover:border-[#8ff41a] hover:text-[#8ff41a] p-4 flex flex-col items-center justify-center text-slate-400 transition min-h-[104px]">
+              <span class="text-xl font-light">+</span>
+              <span class="text-[11px] font-medium mt-1">New Deal</span>
+            </button>
+          </div>
+
+          <div class="mt-auto pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-6">
+              <div><p class="text-[10px] text-slate-400">Deal Pipeline</p><p class="text-lg font-bold tabular-nums">${formatMoney(totalPipe)}</p></div>
+              <div><p class="text-[10px] text-slate-400">Linked Deals</p><p class="text-lg font-bold tabular-nums">${linkedDeals.length}</p></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="deleteCurrentRecord('contacts','${ct.id}')" class="w-9 h-9 rounded-full bg-[#1f252c] hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+              <button onclick="openPromptModal()" class="px-5 py-2.5 rounded-full bg-[#8ff41a] hover:bg-[#a2ff38] text-[#0d1013] text-xs font-bold transition lime-glow">
+                Copy AI Prompt
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function advanceDealStage(dealId) {
+      const d = getDeal(dealId);
+      if (!d) return;
+      const nextIdx = (DEAL_STAGES.indexOf(d.stage) + 1) % DEAL_STAGES.length;
+      d.stage = DEAL_STAGES[nextIdx];
+      persistSharedRmProjection();
+      renderAll();
+      showToast(`${d.id} moved to ${d.stage}`);
+    }
+
+    function deleteCurrentRecord(type, id) {
+      if (type === 'deals') deals = deals.filter(d => d.id !== id);
+      if (type === 'customers') customers = customers.filter(c => c.id !== id);
+      if (type === 'contacts') contacts = contacts.filter(c => c.id !== id);
+      selectedId = null;
+      persistSharedRmProjection();
+      populateFilterDropdowns();
+      renderAll();
+      showToast(`Deleted ${id}`);
+    }
+
+    // Modal Functions
+    function openRecordModal(defaultType = null, prefillCustId = null) {
+      const t = defaultType || (activeTab === 'guide' ? 'deals' : activeTab);
+      document.getElementById('modalType').value = t;
+      renderModalFields(prefillCustId);
+      document.getElementById('recordModal').classList.remove('hidden');
+    }
+
+    function closeRecordModal() {
+      document.getElementById('recordModal').classList.add('hidden');
+    }
+
+    function openPromptModal() {
+      document.getElementById('promptModal').classList.remove('hidden');
+    }
+
+    function closePromptModal() {
+      document.getElementById('promptModal').classList.add('hidden');
+    }
+
+    function renderModalFields(prefillCustId = null) {
+      const type = document.getElementById('modalType').value;
+      const form = document.getElementById('modalForm');
+      const custOptions = customers.map(c => `<option value="${c.id}" ${prefillCustId === c.id ? 'selected' : ''}>${c.name}</option>`).join('');
+      const contOptions = contacts.map(c => `<option value="${c.id}">${c.name} (${getCustomer(c.customerId)?.name || ''})</option>`).join('');
+
+      if (type === 'deals') {
+        form.innerHTML = `
+          <input required name="title" placeholder="Deal title (e.g. Annual CRM Upgrade)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]" />
+          <div class="grid grid-cols-2 gap-3">
+            <input required name="value" type="number" min="0" placeholder="Value ($)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]" />
+            <select name="stage" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]">
+              ${DEAL_STAGES.map(s => `<option value="${s}">${s}</option>`).join('')}
+            </select>
+          </div>
+          <select name="customerId" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]">${custOptions}</select>
+          <select name="contactId" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]">${contOptions}</select>
+          <textarea name="notes" rows="2" placeholder="Deal notes..." class="w-full px-3.5 py-2 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-[#8ff41a] hover:bg-[#a2ff38] text-[#0d1013] text-sm font-bold transition lime-glow">Save Deal</button>
+        `;
+      } else if (type === 'customers') {
+        form.innerHTML = `
+          <input required name="name" placeholder="Company name" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]" />
+          <input required name="industry" placeholder="Industry (e.g. SaaS)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]" />
+          <div class="grid grid-cols-2 gap-3">
+            <input name="mrr" type="number" min="0" placeholder="Monthly MRR ($)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]" />
+            <select name="status" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]">
+              <option value="Active">Active</option>
+              <option value="Prospect">Prospect</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-[#8ff41a] hover:bg-[#a2ff38] text-[#0d1013] text-sm font-bold transition lime-glow">Save Customer</button>
+        `;
+      } else {
+        form.innerHTML = `
+          <input required name="name" placeholder="Full name" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]" />
+          <input required name="title" placeholder="Job title (e.g. CEO)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]" />
+          <input required name="email" type="email" placeholder="Email address" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]" />
+          <select name="customerId" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f252c] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8ff41a]">${custOptions}</select>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-[#8ff41a] hover:bg-[#a2ff38] text-[#0d1013] text-sm font-bold transition lime-glow">Save Contact</button>
+        `;
+      }
+    }
+
+    function submitRecordForm(e) {
+      e.preventDefault();
+      const type = document.getElementById('modalType').value;
+      const fd = new FormData(e.target);
+
+      if (type === 'deals') {
+        const newId = `DEAL-${Math.floor(450 + Math.random() * 500)}`;
+        deals.unshift({
+          id: newId,
+          title: fd.get('title'),
+          value: Number(fd.get('value') || 0),
+          stage: fd.get('stage'),
+          customerId: fd.get('customerId'),
+          contactId: fd.get('contactId'),
+          closeDate: '2027-01-30',
+          notes: fd.get('notes') || 'Newly created linked deal.'
+        });
+        persistSharedRmProjection();
+        closeRecordModal();
+        switchTab('deals', newId);
+        showToast(`Created ${newId}`);
+      } else if (type === 'customers') {
+        const newId = `CUST-${String(customers.length + 1).padStart(2, '0')}`;
+        customers.unshift({
+          id: newId,
+          name: fd.get('name'),
+          industry: fd.get('industry'),
+          mrr: Number(fd.get('mrr') || 0),
+          status: fd.get('status')
+        });
+        persistSharedRmProjection();
+        closeRecordModal();
+        switchTab('customers', newId);
+        showToast(`Created ${fd.get('name')}`);
+      } else {
+        const name = fd.get('name');
+        const initials = name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+        const newId = `CONT-${String(contacts.length + 1).padStart(2, '0')}`;
+        contacts.unshift({
+          id: newId,
+          name,
+          title: fd.get('title'),
+          email: fd.get('email'),
+          customerId: fd.get('customerId'),
+          status: 'Active',
+          initials,
+          color: 'bg-[#8ff41a]'
+        });
+        persistSharedRmProjection();
+        closeRecordModal();
+        switchTab('contacts', newId);
+        showToast(`Created ${name}`);
+      }
+    }
+
+    // Initial render
+    populateFilterDropdowns();
+    renderAll();
+  </script>
+</body>
+</html>

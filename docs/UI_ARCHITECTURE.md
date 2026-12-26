@@ -12,6 +12,8 @@ Slate Workspace Pro
 │   └── Global controls
 │       ├── Session Log — activates Notes view
 │       └── Settings — opens settings modal/prototype
+├── Home route — first button in #workspace-pro-dept-bar
+│   └── #workspace-pro-application-host → home/ui_wireframe_dashboard_in_center.html
 ├── Left Target Settings panel — .ce-panel-left
 ├── Center workspace — main.ce-body > section.flex-1
 │   ├── Native Career Engine content
@@ -47,6 +49,8 @@ Settings (topbar control)
 - Frames use sandbox attributes including `allow-scripts`, `allow-same-origin`, `allow-forms`, `allow-modals`, and `allow-downloads`; they are same-origin sandboxed frames, not cross-origin-isolated applications.
 - Visited frames are hidden rather than destroyed and are reused on return. Target Settings and additional-frame state preservation were verified in the Phase 2 matrix.
 - Shopify Control uses the same persistent host inside the existing Shopify tab; it does not create another navigation button.
+- Home uses the same persistent center host as framed applications and is the default route. It is a shell route, not a department or registered application, so the existing nine departments and 34 application tabs remain unchanged.
+- The Home HTML is preserved as the supplied source document. Its own internal iframe/srcdoc panels and overlays remain inside the Home frame; the shell bridge only handles explicit handoffs to existing registered applications.
 - `local-only.js` blocks API/cross-origin fetch/XHR, WebSocket, EventSource, and beacons. Plain CDN script/link requests can still occur in legacy HTML tools. The copied Portfolio Site HTML has its external map iframe replaced with a local-unavailable panel.
 
 ## Per-tab interface structures
