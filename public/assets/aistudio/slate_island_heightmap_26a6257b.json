@@ -1,0 +1,17 @@
+{
+  "width": 1206,
+  "height": 1305,
+  "format": "PNG grayscale unsigned 16-bit",
+  "minimum_elevation_m": 0,
+  "maximum_elevation_m": 1400,
+  "elevation_decode": "height_m = pixel_uint16 / 65535 * 1400",
+  "water_value": 0,
+  "land_mask": "slate_island_land_mask.png",
+  "land_mask_values": {
+    "land": 255,
+    "water": 0
+  },
+  "orientation": "north at top; matches original 1206 x 1305 map pixel coordinates",
+  "source": "Fictional Slate Island territorial masterplan; coastline and water mask derived from map colors; terrain elevation synthesized, not measured.",
+  "horizontal_scale": "Unspecified. Set world dimensions in engine; preserve source aspect ratio 1206:1305."
+}

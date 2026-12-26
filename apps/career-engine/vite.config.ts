@@ -43,6 +43,12 @@ export default defineConfig(() => {
       // Career Engine copies instead of installing duplicate runtime packages.
       dedupe: ['react', 'react-dom', 'motion', 'lucide-react'],
     },
+    optimizeDeps: {
+      // Only scan the app's own entry HTML files; prebuilt static iframe bundles
+      // under public/frames/ (such as slate-os) are served as-is and contain
+      // optional try/catch requires (e.g. @emotion/is-prop-valid).
+      entries: ['index.html', 'index.editable.html'],
+    },
     server: {
       host: '0.0.0.0',
       port: 3000,

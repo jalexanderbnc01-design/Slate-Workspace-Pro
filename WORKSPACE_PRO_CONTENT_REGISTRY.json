@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-12-26",
+  "brand": "Workspace Pro",
+  "sourceFile": "apps/career-engine/public/apps/career-engine/home/ui_wireframe_dashboard_in_center.html",
+  "catalogFile": "apps/career-engine/public/apps/career-engine/home/dashboard-workspace-ext.js",
+  "contentProfile": "apps/career-engine/public/apps/career-engine/home/workspace-pro-content-profile.js",
+  "legacyTemplatesManifest": "apps/career-engine/public/apps/career-engine/home/templates-legacy/README.json",
+  "untouchedSystems": [
+    {
+      "name": "Slate Vision",
+      "componentId": "#cameraFrame",
+      "status": "unchanged-by-requirement"
+    },
+    {
+      "name": "Slate Island",
+      "componentPath": "apps/career-engine/public/apps/career-engine/home/slate-island/",
+      "status": "unchanged-by-requirement"
+    },
+    {
+      "name": "Studio Sphere",
+      "componentId": "#bottomProfileTray",
+      "status": "unchanged-by-requirement"
+    },
+    {
+      "name": "Countdown",
+      "componentId": "#countdownSidecar",
+      "status": "unchanged-by-requirement"
+    }
+  ],
+  "entries": [
+    {
+      "id": "nav-workspace-brand",
+      "originalIdentity": "Mintify Bites",
+      "professionalReplacement": "Workspace Pro",
+      "owningComponent": "#panel-l-menu .dm-workspace",
+      "department": "COMMAND CENTER",
+      "dataSourceStatus": "configured-profile"
+    },
+    {
+      "id": "nav-user-account",
+      "originalIdentity": "Rico Oktananda / rico.oktananda1@gmail.com",
+      "professionalReplacement": "Active Workspace Pro account (resolved from business-profiles contract)",
+      "owningComponent": "#panel-l-menu .dm-profile",
+      "department": "PERSONNEL & PROFESSIONAL DEVELOPMENT",
+      "dataSourceStatus": "local-storage-resolved"
+    },
+    {
+      "id": "nav-fav-companies",
+      "originalIdentity": "UK & EU Companies",
+      "professionalReplacement": "Key Organizations",
+      "owningComponent": "#panel-l-menu Favorites",
+      "department": "BUSINESS DEVELOPMENT",
+      "dataSourceStatus": "registered-app-link"
+    },
+    {
+      "id": "nav-fav-relationship",
+      "originalIdentity": "B2B Relationship Building",
+      "professionalReplacement": "Relationship Management",
+      "owningComponent": "#panel-l-menu Favorites",
+      "department": "BUSINESS DEVELOPMENT",
+      "dataSourceStatus": "registered-app-link"
+    },
+    {
+      "id": "nav-fav-partnership",
+      "originalIdentity": "Potential Partnership",
+      "professionalReplacement": "Business Opportunities",
+      "owningComponent": "#panel-l-menu Favorites",
+      "department": "BUSINESS DEVELOPMENT",
+      "dataSourceStatus": "registered-app-link"
+    },
+    {
+      "id": "nav-fav-crm",
+      "originalIdentity": "CRM for BlackFriday 24",
+      "professionalReplacement": "Saved CRM Workspaces",
+      "owningComponent": "#panel-l-menu Favorites",
+      "department": "BUSINESS DEVELOPMENT",
+      "dataSourceStatus": "registered-app-link"
+    },
+    {
+      "id": "nav-records-all",
+      "originalIdentity": "All records / Company / People",
+      "professionalReplacement": "Workspace Records / Organizations / Contacts & Personnel",
+      "owningComponent": "#panel-l-menu Records",
+      "department": "RESOURCES & DATA",
+      "dataSourceStatus": "configured-profile"
+    },
+    {
+      "id": "nav-footer-accounts",
+      "originalIdentity": "Sub accounts / Billing / Availability",
+      "professionalReplacement": "Organization Accounts / Billing (hidden or gated until active) / Professional Availability",
+      "owningComponent": "#panel-l-menu .dm-footer",
+      "department": "SYSTEMS & SECURITY",
+      "dataSourceStatus": "local-state-gated"
+    },
+    {
+      "id": "tabs-top-bar",
+      "originalIdentity": "Market research / Historical research / Country comparison",
+      "professionalReplacement": "Business Intelligence / Activity History / Business & Project Comparison",
+      "owningComponent": "#layoutTabs & #dashFrame presets4",
+      "department": "COMMAND CENTER",
+      "dataSourceStatus": "configured-profile"
+    },
+    {
+      "id": "atlas-registry",
+      "originalIdentity": "Entity registry / All entities / All countries / Fictional Sample Sources / Data Lab / Spatial Analytics",
+      "professionalReplacement": "Workspace Record Registry / Workspace Records / Department or Location Filter / Connected Data Sources (with Optional Demo Data toggle) / Data Analysis / Geographic & Project Intelligence",
+      "owningComponent": "#dashFrame",
+      "department": "RESOURCES & DATA",
+      "dataSourceStatus": "optional-demonstration-dataset"
+    },
+    {
+      "id": "launcher-trinity",
+      "originalIdentity": "Trinity Finance — My Apps",
+      "professionalReplacement": "Workspace Pro — App Launcher (Registered apps, Project tools, Business tools, Document & knowledge tools, Communication tools, Authorized external websites, Saved shortcuts; legacy shortcuts preserved inactive)",
+      "owningComponent": "#toolsPanelFrame",
+      "department": "COMMAND CENTER",
+      "dataSourceStatus": "registered-app-catalog",
+      "preservedTemplate": "apps/career-engine/public/apps/career-engine/home/templates-legacy/trinity-finance-launcher-original.html"
+    },
+    {
+      "id": "work-hub-shell",
+      "originalIdentity": "CarPlay Education",
+      "professionalReplacement": "Work Hub",
+      "owningComponent": "#eduWin",
+      "department": "PROJECT MANAGEMENT",
+      "dataSourceStatus": "configured-profile",
+      "preservedTemplate": "apps/career-engine/public/apps/career-engine/home/templates-legacy/carplay-education-original.html"
+    },
+    {
+      "id": "work-hub-institution",
+      "originalIdentity": "Institution Page / Columbus State Hub / Academic Advising / STEM Tutoring Center / Student Organizations",
+      "professionalReplacement": "Organization Overview / Workspace Pro Hub / Professional Development / Training & Support / Teams & Organizations",
+      "owningComponent": "#eduWin (#centerInstitutionView, #centerOrganizationsView)",
+      "department": "PERSONNEL & PROFESSIONAL DEVELOPMENT",
+      "dataSourceStatus": "configured-profile"
+    },
+    {
+      "id": "work-hub-courses",
+      "originalIdentity": "My Courses / CS-304, MATH-240, PHYS-210 / Archived Classes / BIO-101, ENG-202",
+      "professionalReplacement": "My Projects (PRJ-CORE, PM-SHEETS, BD-OPP or live Slate Asset Vault projects) / Archived Projects",
+      "owningComponent": "#eduWin (#centerHomeView, #centerArchivedView)",
+      "department": "PROJECT MANAGEMENT",
+      "dataSourceStatus": "local-vault-or-configured-slots"
+    },
+    {
+      "id": "work-hub-metrics",
+      "originalIdentity": "Student Account / Course Grades / GPA / XP and Streak",
+      "professionalReplacement": "Professional Account / Work Performance / Review Summary / Professional Progress",
+      "owningComponent": "#eduWin (#ticketCard, #centerGradesView, #railClock)",
+      "department": "PERSONNEL & PROFESSIONAL DEVELOPMENT",
+      "dataSourceStatus": "local-state-resolved"
+    },
+    {
+      "id": "work-hub-tools-drive",
+      "originalIdentity": "Academic Tools / Course Drive / CSCC Library / Lesson Planner / Study Ecosystem / Share Markdown Study Note / Study Blocks / Mind Feed / Study Abroad posts",
+      "professionalReplacement": "Work Tools / Project Drive / Knowledge Library / Work Planner / Work Ecosystem / Share Work Update / Work Sessions / Workspace Activity Feed / Project & industry updates",
+      "owningComponent": "#eduWin (#centerToolsView, #centerAppsView, #centerCalendarView, #rightFeedSection)",
+      "department": "PRODUCTIVITY & KNOWLEDGE",
+      "dataSourceStatus": "local-state-and-configured-profile"
+    },
+    {
+      "id": "nested-planner",
+      "originalIdentity": "Universal Design Studio (New Lesson, Lesson Builder, UDL Review, Lesson Preview, Grade Level)",
+      "professionalReplacement": "Project Planning Studio (New Work Plan, Work Plan Builder, Plan Review, Plan Preview, Project Classification)",
+      "owningComponent": "#plannerFrame",
+      "department": "PROJECT MANAGEMENT",
+      "dataSourceStatus": "local-storage-persisted",
+      "preservedTemplate": "apps/career-engine/public/apps/career-engine/home/templates-legacy/universal-design-studio-original.html"
+    },
+    {
+      "id": "nested-choice",
+      "originalIdentity": "Choice Board — Learning Activity Survey",
+      "professionalReplacement": "Decision Board — Requirements & Options Survey",
+      "owningComponent": "#choiceFrame",
+      "department": "PROJECT MANAGEMENT",
+      "dataSourceStatus": "indexeddb-persisted",
+      "preservedTemplate": "apps/career-engine/public/apps/career-engine/home/templates-legacy/choice-board-original.html"
+    },
+    {
+      "id": "nested-essay",
+      "originalIdentity": "Essay to Slides (Paste essay, Reset sample deck, Sarah)",
+      "professionalReplacement": "Report to Presentation (Paste report, Reset demonstration deck, Workspace Author)",
+      "owningComponent": "#essayFrame",
+      "department": "PRODUCTIVITY & KNOWLEDGE",
+      "dataSourceStatus": "session-local",
+      "preservedTemplate": "apps/career-engine/public/apps/career-engine/home/templates-legacy/essay-to-slides-original.html"
+    },
+    {
+      "id": "nested-finals",
+      "originalIdentity": "Finals Study Guide (Exam Topic, Study Notes)",
+      "professionalReplacement": "Project Review Guide (Training Topic, Reference Notes)",
+      "owningComponent": "#finalsFrame",
+      "department": "PERSONNEL & PROFESSIONAL DEVELOPMENT",
+      "dataSourceStatus": "local-storage-persisted",
+      "preservedTemplate": "apps/career-engine/public/apps/career-engine/home/templates-legacy/finals-study-guide-original.html"
+    },
+    {
+      "id": "nested-flash",
+      "originalIdentity": "Digital Flashcards",
+      "professionalReplacement": "Professional Training Cards",
+      "owningComponent": "#flashFrame",
+      "department": "PERSONNEL & PROFESSIONAL DEVELOPMENT",
+      "dataSourceStatus": "local-storage-persisted",
+      "preservedTemplate": "apps/career-engine/public/apps/career-engine/home/templates-legacy/digital-flashcards-original.html"
+    },
+    {
+      "id": "nested-ai-chat",
+      "originalIdentity": "Embedded AI Chat (Fictional Linear Agent Project, SPEC-104/112/119)",
+      "professionalReplacement": "Workspace Pro AI Context Chat (Active app, selected project/profile, KB & Notes refs, work activity, live provider & Data Steward readiness; original Linear demo retained as optional Sample Demo Mode)",
+      "owningComponent": "#educationAIFrame",
+      "department": "COMMAND CENTER",
+      "dataSourceStatus": "verified-local-and-health-check",
+      "preservedTemplate": "apps/career-engine/public/apps/career-engine/home/templates-legacy/ai-chat-linear-demo-original.html"
+    },
+    {
+      "id": "kb-tree-module",
+      "originalIdentity": "General Knowledge / Subfolder 1 & 2 / Onboarding Design / Team Interviews / ARCH 2221 & 2230 Course Grades, Rubrics, Study Guides",
+      "professionalReplacement": "Workspace Knowledge / Project Standards & CAD Specs / Project & Design Standards / Meetings & Interviews / Work Assignments (PRJ-LIB, PM-SHEETS) with Project Resources, Review Criteria, Technical Reference Guides, Review Status",
+      "owningComponent": "#kbFrame & #workspace-src",
+      "department": "PRODUCTIVITY & KNOWLEDGE",
+      "dataSourceStatus": "local-storage-persisted",
+      "preservedTemplate": "apps/career-engine/public/apps/career-engine/home/templates-legacy/knowledge-base-academic-original.html"
+    },
+    {
+      "id": "kb-photo-gallery",
+      "originalIdentity": "Photo captions & favorites",
+      "professionalReplacement": "Project & asset descriptions / Saved visual references",
+      "owningComponent": "#kbFrame nested Photo gallery",
+      "department": "RESOURCES & DATA",
+      "dataSourceStatus": "session-local-upload-ready"
+    },
+    {
+      "id": "sessions-command-center",
+      "originalIdentity": "Interview Command Center (New Interview Session, Preparation, Live Interview, Technical Interview, Interview Canvas, Employer Answer, Interview Date, Interview Breakdown, Position, Interview Notebook)",
+      "professionalReplacement": "Meetings & Work Sessions (New Work Session, Meeting Preparation, Live Session, Technical Review, Workspace Canvas, Response, Session Date, Session Summary, Role or Subject, Session Notebook; Interview Mode preserved as selectable mode for Personnel & Professional Development)",
+      "owningComponent": "#toolsFrame (#panel-r-menu)",
+      "department": "PERSONNEL & PROFESSIONAL DEVELOPMENT",
+      "dataSourceStatus": "local-storage-persisted",
+      "preservedTemplate": "apps/career-engine/public/apps/career-engine/home/templates-legacy/interview-command-center-original.html"
+    },
+    {
+      "id": "profile-frame",
+      "originalIdentity": "Jaime A. Hernandez prototype identity, 84% sync, 9 Notion docs, 6/6 ONLINE, 86% Fit Score, Simulated AI Chat Update",
+      "professionalReplacement": "Active Workspace Pro Profile resolved from business-profiles contract, real local & /api/health connection states, honest unverified fit/sync indicators unless connected or sample mode enabled",
+      "owningComponent": "#profileFrame",
+      "department": "PERSONNEL & PROFESSIONAL DEVELOPMENT",
+      "dataSourceStatus": "live-local-and-health-verified"
+    },
+    {
+      "id": "settings-frame",
+      "originalIdentity": "Settings Prototype (Firestore disclaimer, Columbus job board prototype defaults)",
+      "professionalReplacement": "Workspace Pro Settings (Accurate local browser configuration & server proxy notes, Workspace & Opportunity Preferences)",
+      "owningComponent": "#settingsFrame",
+      "department": "SYSTEMS & SECURITY",
+      "dataSourceStatus": "local-storage-persisted"
+    },
+    {
+      "id": "dashboard-catalog",
+      "originalIdentity": "dashboard-workspace-ext.js (Home · Education, Study Tools, Course Cards, Mind Feed, CS-304)",
+      "professionalReplacement": "Workspace Pro Component Catalog (Home · Work Hub, Workspace Tools — Decision Board / Training Cards / Project Review Guide / Report to Presentation, Project Cards, Workspace Activity Feed)",
+      "owningComponent": "apps/career-engine/public/apps/career-engine/home/dashboard-workspace-ext.js",
+      "department": "COMMAND CENTER",
+      "dataSourceStatus": "configured-profile"
+    }
+  ]
+}
