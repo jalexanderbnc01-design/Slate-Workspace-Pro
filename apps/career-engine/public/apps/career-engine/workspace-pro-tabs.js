@@ -12,8 +12,23 @@
   const FOOTER_STATUS_ID = 'workspace-pro-footer-status';
   const LEFT_TOGGLE_BTN_ID = 'wp-toggle-left';
   const RIGHT_TOGGLE_BTN_ID = 'wp-toggle-right';
+  const TOPBAR_BREADCRUMB_ID = 'wp-topbar-breadcrumb';
+  const WORKSPACE_SWITCHER_BTN_ID = 'wp-workspace-switcher-btn';
+  const WORKSPACE_POPOVER_ID = 'wp-workspace-popover';
+  const TOPBAR_SEARCH_BTN_ID = 'wp-topbar-search-btn';
   const HOME_APP_ID = 'workspace-pro-home';
   const HOME_FRAME_SRC = './home/ui_wireframe_dashboard_in_center.html';
+  const DEFAULT_PINNED_APPS = [
+    'mainUi',
+    'jobs',
+    'clay',
+    'resume',
+    'work-orders',
+    'persona-messaging',
+    'fileBrowser',
+    'cusana-mail',
+    'settings-connections',
+  ];
 
   // Keep /frames/local-only.js intact while converting its expected 503 block on
   // read-only job feed lookups into truthful empty responses so the compiled
@@ -299,35 +314,90 @@
     return !app?.hiddenTab && !app?.hiddenInDepartments?.includes(dept.id);
   });
 
-  const loadLastAppByDepartment = () => {
-    const result = {};
+  const sanitizeAppIdList = (list, limit = 24) => {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const id of list) {
+      if (typeof id !== 'string' || seen.has(id) || !appById.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+      if (out.length >= limit) break;
+    }
+    return out;
+  };
+
+  const loadNavState = () => {
+    const fallback = {
+      lastAppByDepartment: {},
+      pinnedAppIds: DEFAULT_PINNED_APPS.filter((id) => appById.has(id)),
+      pinnedInitialized: true,
+      recentAppIds: [HOME_APP_ID],
+      openAppIds: [HOME_APP_ID],
+      showNavBars: false,
+    };
     try {
       const raw = window.localStorage ? window.localStorage.getItem(NAV_STORAGE_KEY) : null;
-      if (!raw) return result;
+      if (!raw) return fallback;
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object' && parsed.lastAppByDepartment && typeof parsed.lastAppByDepartment === 'object') {
+      if (!parsed || typeof parsed !== 'object') return fallback;
+
+      const lastAppByDepartment = {};
+      if (parsed.lastAppByDepartment && typeof parsed.lastAppByDepartment === 'object') {
         Object.entries(parsed.lastAppByDepartment).forEach(([deptId, appId]) => {
           const dept = departmentById.get(deptId);
           const app = appById.get(appId);
           if (dept && app && tabIds(dept).includes(appId) && !app.isModalTrigger) {
-            result[deptId] = appId;
+            lastAppByDepartment[deptId] = appId;
           }
         });
       }
+
+      const hasPinnedField = Array.isArray(parsed.pinnedAppIds);
+      const pinnedAppIds = hasPinnedField
+        ? sanitizeAppIdList(parsed.pinnedAppIds, 9)
+        : fallback.pinnedAppIds;
+      const pinnedInitialized = typeof parsed.pinnedInitialized === 'boolean'
+        ? parsed.pinnedInitialized
+        : hasPinnedField;
+      const recentAppIds = sanitizeAppIdList(parsed.recentAppIds, 18);
+      const openAppIds = sanitizeAppIdList(parsed.openAppIds, 24);
+
+      return {
+        lastAppByDepartment,
+        pinnedAppIds: pinnedInitialized ? pinnedAppIds : fallback.pinnedAppIds,
+        pinnedInitialized: true,
+        recentAppIds: recentAppIds.length ? recentAppIds : [HOME_APP_ID],
+        openAppIds: openAppIds.length ? openAppIds : [HOME_APP_ID],
+        showNavBars: false,
+      };
     } catch {
-      // Ignore storage access or parse errors; keep in-memory defaults.
+      return fallback;
     }
-    return result;
   };
 
-  const saveLastAppByDepartment = (map) => {
+  const saveNavState = () => {
     try {
       if (!window.localStorage) return;
-      window.localStorage.setItem(NAV_STORAGE_KEY, JSON.stringify({ lastAppByDepartment: map }));
+      window.localStorage.setItem(NAV_STORAGE_KEY, JSON.stringify({
+        lastAppByDepartment: state.lastAppByDepartment,
+        pinnedAppIds: state.pinnedAppIds,
+        pinnedInitialized: state.pinnedInitialized,
+        recentAppIds: state.recentAppIds,
+        openAppIds: state.openAppIds,
+        showNavBars: false,
+      }));
     } catch {
       // Ignore storage quota or security restrictions.
     }
   };
+
+  const saveLastAppByDepartment = (map) => {
+    state.lastAppByDepartment = map;
+    saveNavState();
+  };
+
+  const initialNavState = loadNavState();
 
   const loadPanelsByApp = () => {
     const result = {};
@@ -354,7 +424,17 @@
   const savePanelsByApp = (map) => {
     try {
       if (!window.localStorage) return;
-      window.localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify({ panelsByApp: map }));
+      let existing = {};
+      try {
+        const raw = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
+        if (raw) existing = JSON.parse(raw) || {};
+      } catch {
+        existing = {};
+      }
+      window.localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify({
+        ...existing,
+        panelsByApp: map,
+      }));
     } catch {
       // Ignore storage quota or security restrictions.
     }
@@ -376,7 +456,12 @@
   const state = {
     activeDepartmentId: null,
     activeAppId: HOME_APP_ID,
-    lastAppByDepartment: loadLastAppByDepartment(),
+    lastAppByDepartment: initialNavState.lastAppByDepartment,
+    pinnedAppIds: initialNavState.pinnedAppIds,
+    pinnedInitialized: initialNavState.pinnedInitialized,
+    recentAppIds: initialNavState.recentAppIds,
+    openAppIds: initialNavState.openAppIds,
+    showNavBars: initialNavState.showNavBars,
     panelsByApp: loadPanelsByApp(),
     activeFrameId: null,
     viewingNotionFromNotes: false,
@@ -394,6 +479,21 @@
     panelToggles: null,
     leftToggleBtn: null,
     rightToggleBtn: null,
+    topbarBreadcrumbEl: null,
+    workspaceSwitcherBtn: null,
+    activeTabCrumbEl: null,
+    topbarSearchBtn: null,
+    workspacePopoverEl: null,
+    switcherSearchInput: null,
+    switcherListEl: null,
+    switcherQuery: '',
+    switcherSelectedIndex: 0,
+    switcherOpen: false,
+    switcherReturnFocusEl: null,
+    expandedDepartments: new Set(['command-center']),
+    destinationSectionByApp: {},
+    lastWheelCycleAt: 0,
+    boundGlobalTopbarShortcuts: false,
     leftContextEl: null,
     rightContextEl: null,
     footerStatusEl: null,
@@ -514,44 +614,163 @@
 
   const createSvgIcon = (kind) => {
     const svgNS = 'http://www.w3.org/2000/svg';
-    if (typeof document.createElementNS === 'function') {
-      const svg = document.createElementNS(svgNS, 'svg');
-      svg.setAttribute('viewBox', kind === 'brand' ? '0 0 64 64' : '0 0 16 16');
-      svg.setAttribute('aria-hidden', 'true');
-      if (kind === 'brand') {
-        svg.setAttribute('width', '20');
-        svg.setAttribute('height', '20');
-        const r1 = document.createElementNS(svgNS, 'rect');
-        r1.setAttribute('x', '10'); r1.setAttribute('y', '12'); r1.setAttribute('width', '44'); r1.setAttribute('height', '12'); r1.setAttribute('rx', '4'); r1.setAttribute('fill', '#101113');
-        const r2 = document.createElementNS(svgNS, 'rect');
-        r2.setAttribute('x', '10'); r2.setAttribute('y', '29'); r2.setAttribute('width', '19'); r2.setAttribute('height', '23'); r2.setAttribute('rx', '4'); r2.setAttribute('fill', '#101113'); r2.setAttribute('opacity', '0.88');
-        const r3 = document.createElementNS(svgNS, 'rect');
-        r3.setAttribute('x', '34'); r3.setAttribute('y', '29'); r3.setAttribute('width', '20'); r3.setAttribute('height', '23'); r3.setAttribute('rx', '4'); r3.setAttribute('fill', '#101113'); r3.setAttribute('opacity', '0.72');
-        svg.appendChild(r1);
-        svg.appendChild(r2);
-        svg.appendChild(r3);
-        return svg;
-      }
-      svg.setAttribute('fill', 'none');
-      svg.setAttribute('stroke', 'currentColor');
-      svg.setAttribute('stroke-width', '1.4');
-      svg.setAttribute('stroke-linecap', 'round');
-      svg.setAttribute('stroke-linejoin', 'round');
-      const rect = document.createElementNS(svgNS, 'rect');
-      rect.setAttribute('x', '1.5'); rect.setAttribute('y', '2.5'); rect.setAttribute('width', '13'); rect.setAttribute('height', '11'); rect.setAttribute('rx', '1.5');
-      const line = document.createElementNS(svgNS, 'line');
-      if (kind === 'left') {
-        line.setAttribute('x1', '5.5'); line.setAttribute('y1', '2.5'); line.setAttribute('x2', '5.5'); line.setAttribute('y2', '13.5');
-      } else {
-        line.setAttribute('x1', '10.5'); line.setAttribute('y1', '2.5'); line.setAttribute('x2', '10.5'); line.setAttribute('y2', '13.5');
-      }
-      svg.appendChild(rect);
-      svg.appendChild(line);
+    if (typeof document.createElementNS !== 'function') {
+      const fallback = document.createElement('span');
+      fallback.textContent = kind === 'brand' ? 'SW' : (kind === 'left' ? '◧' : '◨');
+      return fallback;
+    }
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', kind === 'brand' ? '0 0 64 64' : '0 0 16 16');
+    svg.setAttribute('aria-hidden', 'true');
+    if (kind === 'brand') {
+      svg.setAttribute('width', '18');
+      svg.setAttribute('height', '18');
+      const r1 = document.createElementNS(svgNS, 'rect');
+      r1.setAttribute('x', '10'); r1.setAttribute('y', '12'); r1.setAttribute('width', '44'); r1.setAttribute('height', '12'); r1.setAttribute('rx', '4'); r1.setAttribute('fill', 'currentColor');
+      const r2 = document.createElementNS(svgNS, 'rect');
+      r2.setAttribute('x', '10'); r2.setAttribute('y', '29'); r2.setAttribute('width', '19'); r2.setAttribute('height', '23'); r2.setAttribute('rx', '4'); r2.setAttribute('fill', 'currentColor'); r2.setAttribute('opacity', '0.85');
+      const r3 = document.createElementNS(svgNS, 'rect');
+      r3.setAttribute('x', '34'); r3.setAttribute('y', '29'); r3.setAttribute('width', '20'); r3.setAttribute('height', '23'); r3.setAttribute('rx', '4'); r3.setAttribute('fill', 'currentColor'); r3.setAttribute('opacity', '0.68');
+      svg.appendChild(r1);
+      svg.appendChild(r2);
+      svg.appendChild(r3);
       return svg;
     }
-    const fallback = document.createElement('span');
-    fallback.textContent = kind === 'brand' ? 'SW' : (kind === 'left' ? '◧' : '◨');
-    return fallback;
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.4');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    const addPath = (tag, attrs) => {
+      const node = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+      svg.appendChild(node);
+    };
+    if (kind === 'left' || kind === 'right') {
+      addPath('rect', { x: '1.5', y: '2.5', width: '13', height: '11', rx: '1.5' });
+      addPath('line', kind === 'left' ? { x1: '5.5', y1: '2.5', x2: '5.5', y2: '13.5' } : { x1: '10.5', y1: '2.5', x2: '10.5', y2: '13.5' });
+    } else if (kind === 'search') {
+      addPath('circle', { cx: '7', cy: '7', r: '4.5' });
+      addPath('line', { x1: '10.3', y1: '10.3', x2: '14', y2: '14' });
+    } else if (kind === 'widgets') {
+      addPath('rect', { x: '2', y: '2', width: '5', height: '5', rx: '1' });
+      addPath('rect', { x: '9', y: '2', width: '5', height: '5', rx: '1' });
+      addPath('rect', { x: '2', y: '9', width: '5', height: '5', rx: '1' });
+      addPath('rect', { x: '9', y: '9', width: '5', height: '5', rx: '1' });
+    } else if (kind === 'contexts') {
+      addPath('polygon', { points: '8,2 14,5.5 8,9 2,5.5' });
+      addPath('polyline', { points: '2,8.5 8,12 14,8.5' });
+      addPath('polyline', { points: '2,11.5 8,15 14,11.5' });
+    } else if (kind === 'preview') {
+      addPath('rect', { x: '1.5', y: '2.5', width: '13', height: '11', rx: '1.5' });
+      addPath('polygon', { points: '6.5,5.5 11,8 6.5,10.5', fill: 'currentColor', stroke: 'none' });
+    } else if (kind === 'chevron') {
+      addPath('polyline', { points: '4.5,6 8,9.5 11.5,6' });
+    } else if (kind === 'pin' || kind === 'pinFilled') {
+      addPath('path', {
+        d: 'M9.8 2.2l4 4-1.3 1.3-.9-.5-2.6 2.6.4 2.1-1.1 1.1-2.2-2.2-3.2 3.2-.7-.7 3.2-3.2-2.2-2.2 1.1-1.1 2.1.4L9 4.4l-.5-.9 1.3-1.3z',
+        fill: kind === 'pinFilled' ? 'currentColor' : 'none',
+      });
+    } else if (kind === 'window') {
+      addPath('rect', { x: '2', y: '2.5', width: '12', height: '11', rx: '1.5' });
+      addPath('line', { x1: '2', y1: '5.5', x2: '14', y2: '5.5' });
+    } else if (kind === 'close') {
+      addPath('line', { x1: '4', y1: '4', x2: '12', y2: '12' });
+      addPath('line', { x1: '12', y1: '4', x2: '4', y2: '12' });
+    } else if (kind === 'bars') {
+      addPath('line', { x1: '2', y1: '4', x2: '14', y2: '4' });
+      addPath('line', { x1: '2', y1: '8', x2: '14', y2: '8' });
+      addPath('line', { x1: '2', y1: '12', x2: '10', y2: '12' });
+    }
+    return svg;
+  };
+
+  const getActiveTabBreadcrumbLabel = () => {
+    if (state.viewingNotionFromNotes) return 'Slate Notes — Notion';
+    const app = appById.get(state.activeAppId);
+    if (!app || state.activeAppId === HOME_APP_ID) return 'Home';
+    const activeDest = state.destinationSectionByApp[app.id];
+    const destMatch = activeDest && DEST_VIEWS[app.id]?.find(([sec]) => sec === activeDest);
+    if (destMatch) return `${app.label} · ${destMatch[1]}`;
+    if (app.id === 'mainUi' && state.overviewSubview === 'career-overview') return 'Overview · Career Overview';
+    if (app.id === 'profile' && state.profileSubview === 'professional-profile') return 'Profile · Professional Profile';
+    if (app.id === 'matchScore' && state.oaSubview === 'employment-matrix') return 'Opportunity Analysis · Match Matrix';
+    if (app.id === 'resume' && state.dsSubview === 'career-documents') return 'Document Studio · Career Docs';
+    if (app.id === 'resume' && state.dsSubview === 'opportunity-packets') return 'Document Studio · Packets';
+    if (app.id === 'jobs' && state.joSubview === 'employment-opportunities') return 'Contracts & Opportunities · Employment';
+    return app.label;
+  };
+
+  const recordVisitedApp = (appId) => {
+    if (!appId || !appById.has(appId)) return;
+    const app = appById.get(appId);
+    if (app && app.isModalTrigger) return;
+    state.recentAppIds = [appId, ...state.recentAppIds.filter((id) => id !== appId)].slice(0, 18);
+    if (!state.openAppIds.includes(appId)) {
+      state.openAppIds = [...state.openAppIds, appId].slice(-24);
+    }
+    const deptId = departmentFor(appId);
+    if (deptId) state.expandedDepartments.add(deptId);
+    saveNavState();
+  };
+
+  const togglePinnedApp = (appId) => {
+    if (!appId || !appById.has(appId)) return;
+    state.pinnedInitialized = true;
+    if (state.pinnedAppIds.includes(appId)) {
+      state.pinnedAppIds = state.pinnedAppIds.filter((id) => id !== appId);
+    } else if (state.pinnedAppIds.length < 9) {
+      state.pinnedAppIds = [...state.pinnedAppIds, appId];
+    } else {
+      state.pinnedAppIds = [...state.pinnedAppIds.slice(0, 8), appId];
+    }
+    saveNavState();
+    if (state.switcherOpen) renderWorkspacePopover();
+  };
+
+  const getCycleList = () => {
+    const validOpen = state.openAppIds.filter((id) => appById.has(id));
+    if (validOpen.length > 1) return validOpen;
+    const validRecent = state.recentAppIds.filter((id) => appById.has(id));
+    if (validRecent.length > 1) return validRecent;
+    const dept = departmentById.get(state.activeDepartmentId);
+    if (dept) {
+      const deptTabs = tabIds(dept);
+      if (deptTabs.length > 1) return [HOME_APP_ID, ...deptTabs];
+    }
+    const seeded = [HOME_APP_ID, ...state.pinnedAppIds.filter((id) => appById.has(id))];
+    return Array.from(new Set(seeded));
+  };
+
+  const cycleOpenTabs = (direction = 1) => {
+    const list = getCycleList();
+    if (!list.length) return;
+    const currentIndex = list.indexOf(state.activeAppId);
+    const nextIndex = currentIndex >= 0
+      ? (currentIndex + direction + list.length) % list.length
+      : 0;
+    const nextAppId = list[nextIndex];
+    if (!nextAppId) return;
+    activateApp(nextAppId, { scrollIntoView: true });
+  };
+
+  const applyNavBarsVisibility = () => {
+    state.showNavBars = false;
+    if (!state.shellNavContainer) return;
+    state.shellNavContainer.hidden = true;
+    state.shellNavContainer.style.display = 'none';
+    state.shellNavContainer.setAttribute('aria-hidden', 'true');
+    if (document.documentElement) {
+      document.documentElement.dataset.wpNavBars = 'hidden';
+    }
+    syncChromeMetrics();
+    dispatchLayoutResize();
+  };
+
+  const toggleNavBars = () => {
+    state.showNavBars = false;
+    saveNavState();
+    applyNavBarsVisibility();
   };
 
   const applyBranding = () => {
@@ -562,25 +781,30 @@
     if (!topbar) return;
 
     const badge = topbar.querySelector('.ce-logo-badge');
-    if (badge && badge.dataset.wpBranded !== 'true') {
+    if (badge) {
       badge.dataset.wpBranded = 'true';
-      badge.setAttribute('aria-label', SHELL_BRAND_NAME);
-      badge.setAttribute('title', SHELL_BRAND_NAME);
-      badge.innerHTML = '';
-      badge.appendChild(createSvgIcon('brand'));
+      badge.hidden = true;
+      badge.setAttribute('aria-hidden', 'true');
     }
 
     const heading = topbar.querySelector('h1');
-    if (heading && heading.textContent.trim() !== SHELL_BRAND_NAME) {
-      heading.textContent = SHELL_BRAND_NAME;
+    if (heading) {
+      if (heading.textContent.trim() !== SHELL_BRAND_NAME) {
+        heading.textContent = SHELL_BRAND_NAME;
+      }
       heading.classList.add('wp-brand-title');
+      heading.hidden = true;
+      heading.setAttribute('aria-hidden', 'true');
     }
   };
 
   const syncChromeMetrics = () => {
     const { topbar, footer } = findShell();
     const topH = topbar ? Math.round((topbar.getBoundingClientRect().height || topbar.offsetHeight || 48)) : 48;
-    const navH = state.shellNavContainer ? Math.round((state.shellNavContainer.getBoundingClientRect().height || state.shellNavContainer.offsetHeight || 66)) : 66;
+    const navVisible = Boolean(state.shellNavContainer && state.showNavBars && !state.shellNavContainer.hidden);
+    const navH = navVisible
+      ? Math.round((state.shellNavContainer.getBoundingClientRect().height || state.shellNavContainer.offsetHeight || 66))
+      : 0;
     const footH = footer ? Math.round((footer.getBoundingClientRect().height || footer.offsetHeight || 34)) : 34;
 
     if (state.shellNavContainer && topH > 0) {
@@ -604,7 +828,15 @@
     if (!topbar) return null;
     const buttons = topbar.querySelectorAll('button');
     for (const btn of buttons) {
-      if (btn.id === LEFT_TOGGLE_BTN_ID || btn.id === RIGHT_TOGGLE_BTN_ID) continue;
+      if (
+        btn.id === LEFT_TOGGLE_BTN_ID ||
+        btn.id === RIGHT_TOGGLE_BTN_ID ||
+        btn.id === TOPBAR_SEARCH_BTN_ID ||
+        btn.id === WORKSPACE_SWITCHER_BTN_ID ||
+        btn.closest(`#${TOPBAR_BREADCRUMB_ID}`)
+      ) {
+        continue;
+      }
       if ((btn.textContent || '').trim() === label || btn.getAttribute('aria-label') === label) {
         return btn;
       }
@@ -612,60 +844,303 @@
     return null;
   };
 
+  const renderTopbarBreadcrumb = () => {
+    const activeLabel = getActiveTabBreadcrumbLabel();
+    if (state.activeTabCrumbEl) {
+      if (state.activeTabCrumbEl.textContent !== activeLabel) {
+        state.activeTabCrumbEl.textContent = activeLabel;
+      }
+      state.activeTabCrumbEl.setAttribute('title', `Active tab: ${activeLabel}`);
+      state.activeTabCrumbEl.setAttribute('aria-label', `Active tab ${activeLabel}`);
+    }
+    if (state.workspaceSwitcherBtn) {
+      state.workspaceSwitcherBtn.setAttribute('aria-expanded', String(state.switcherOpen));
+    }
+  };
+
+  const decorateSingleButton = (btn, iconKind, labelText, tooltipText) => {
+    if (!btn) return;
+    if (tooltipText && btn.getAttribute('title') !== tooltipText) {
+      btn.setAttribute('title', tooltipText);
+    }
+    if (labelText && btn.getAttribute('aria-label') !== labelText) {
+      btn.setAttribute('aria-label', labelText);
+    }
+    if (btn.dataset.wpTopbarDecorated === 'true') return;
+    btn.dataset.wpTopbarDecorated = 'true';
+    btn.classList.add('wp-shell-btn');
+    btn.removeAttribute('style');
+    const existingSvg = btn.querySelector('svg');
+    const existingSpan = btn.querySelector('span');
+    if (existingSvg && existingSpan) {
+      existingSpan.classList.add('wp-btn-label');
+      existingSpan.classList.remove('hidden', 'sm:inline');
+      return;
+    }
+    btn.textContent = '';
+    if (iconKind) btn.appendChild(createSvgIcon(iconKind));
+    const span = document.createElement('span');
+    span.className = 'wp-btn-label';
+    span.textContent = labelText;
+    btn.appendChild(span);
+  };
+
+  const decorateTopbarControls = () => {
+    const { topbar } = findShell();
+    if (!topbar) return;
+
+    const widgetBtn = document.getElementById('swpWidgetLibraryButton');
+    decorateSingleButton(widgetBtn, 'widgets', 'Widget Library', 'Widget Library — open workspace widgets');
+
+    const ctxBar = document.getElementById('swpContextBar');
+    if (ctxBar) ctxBar.classList.add('wp-context-bar-group');
+
+    const ctxSelect = document.getElementById('swpContextSelect');
+    if (ctxSelect && ctxSelect.dataset.wpTopbarDecorated !== 'true') {
+      ctxSelect.dataset.wpTopbarDecorated = 'true';
+      ctxSelect.classList.add('wp-shell-select');
+      ctxSelect.removeAttribute('style');
+      ctxSelect.setAttribute('title', 'Switch active work context');
+    }
+
+    const ctxManage = document.getElementById('swpContextManage');
+    decorateSingleButton(ctxManage, 'contexts', 'Contexts', 'Manage work contexts');
+
+    const previewBtn = document.getElementById('swpMediaPreview');
+    decorateSingleButton(previewBtn, 'preview', 'Preview', 'Open media preview panel');
+
+    const sessionBtn = findTopbarButton('Session Log');
+    if (sessionBtn) {
+      sessionBtn.classList.add('wp-shell-btn');
+      sessionBtn.setAttribute('title', 'Open Session Log');
+      sessionBtn.setAttribute('aria-label', 'Session Log');
+      const sSpan = sessionBtn.querySelector('span');
+      if (sSpan) sSpan.classList.add('wp-btn-label');
+    }
+
+    const settingsBtn = findTopbarButton('Settings');
+    if (settingsBtn) {
+      settingsBtn.classList.add('wp-shell-btn');
+      settingsBtn.setAttribute('title', 'Workspace Settings');
+      settingsBtn.setAttribute('aria-label', 'Settings');
+      const stSpan = settingsBtn.querySelector('span');
+      if (stSpan) {
+        stSpan.classList.add('wp-btn-label');
+        stSpan.classList.remove('hidden', 'sm:inline');
+      }
+    }
+  };
+
+  const ensureTopbarBreadcrumb = () => {
+    const { topbar } = findShell();
+    if (!topbar) return;
+    if (state.topbarBreadcrumbEl && state.topbarBreadcrumbEl.isConnected) {
+      renderTopbarBreadcrumb();
+      return;
+    }
+
+    const existing = document.getElementById(TOPBAR_BREADCRUMB_ID);
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+    const legacyBrandWrap = topbar.firstElementChild;
+    const nav = document.createElement('nav');
+    nav.id = TOPBAR_BREADCRUMB_ID;
+    nav.className = 'wp-topbar-breadcrumb';
+    nav.setAttribute('aria-label', 'Workspace breadcrumb and switcher');
+
+    const brandBtn = document.createElement('button');
+    brandBtn.type = 'button';
+    brandBtn.id = 'wp-brand-home-btn';
+    brandBtn.className = 'wp-crumb-btn wp-crumb-brand';
+    brandBtn.setAttribute('title', 'Slate Workspace Pro — Home');
+    brandBtn.setAttribute('aria-label', 'Slate Home');
+    const brandIconWrap = document.createElement('span');
+    brandIconWrap.className = 'wp-crumb-brand-mark';
+    brandIconWrap.appendChild(createSvgIcon('brand'));
+    const brandText = document.createElement('span');
+    brandText.textContent = 'Slate';
+    brandBtn.appendChild(brandIconWrap);
+    brandBtn.appendChild(brandText);
+    brandBtn.addEventListener('click', () => {
+      closeWorkspaceSwitcher();
+      activateHome({ focusHome: false });
+    });
+
+    const sep1 = document.createElement('span');
+    sep1.className = 'wp-crumb-sep';
+    sep1.setAttribute('aria-hidden', 'true');
+    sep1.textContent = '/';
+
+    const switcherBtn = document.createElement('button');
+    switcherBtn.type = 'button';
+    switcherBtn.id = WORKSPACE_SWITCHER_BTN_ID;
+    switcherBtn.className = 'wp-crumb-btn wp-workspace-trigger';
+    switcherBtn.setAttribute('aria-haspopup', 'dialog');
+    switcherBtn.setAttribute('aria-expanded', 'false');
+    switcherBtn.setAttribute('aria-controls', WORKSPACE_POPOVER_ID);
+    switcherBtn.setAttribute('title', 'Main Workspace — open switcher (Ctrl/Cmd+K) or scroll wheel to cycle tabs');
+    const wsLabel = document.createElement('span');
+    wsLabel.className = 'wp-workspace-label';
+    wsLabel.textContent = 'Main Workspace';
+    switcherBtn.appendChild(wsLabel);
+    switcherBtn.appendChild(createSvgIcon('chevron'));
+    switcherBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      toggleWorkspaceSwitcher({ focusSearch: false, triggerEl: switcherBtn });
+    });
+    switcherBtn.addEventListener('wheel', (event) => {
+      if (Math.abs(event.deltaY) < 2 && Math.abs(event.deltaX) < 2) return;
+      event.preventDefault();
+      const now = Date.now();
+      if (now - state.lastWheelCycleAt < 140) return;
+      state.lastWheelCycleAt = now;
+      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      cycleOpenTabs(delta > 0 ? 1 : -1);
+    }, { passive: false });
+
+    const sep2 = document.createElement('span');
+    sep2.className = 'wp-crumb-sep';
+    sep2.setAttribute('aria-hidden', 'true');
+    sep2.textContent = '/';
+
+    const activeCrumbBtn = document.createElement('button');
+    activeCrumbBtn.type = 'button';
+    activeCrumbBtn.id = 'wp-active-tab-crumb';
+    activeCrumbBtn.className = 'wp-crumb-btn wp-crumb-active';
+    activeCrumbBtn.textContent = getActiveTabBreadcrumbLabel();
+    activeCrumbBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      toggleWorkspaceSwitcher({ focusSearch: true, triggerEl: activeCrumbBtn });
+    });
+
+    nav.appendChild(brandBtn);
+    nav.appendChild(sep1);
+    nav.appendChild(switcherBtn);
+    nav.appendChild(sep2);
+    nav.appendChild(activeCrumbBtn);
+
+    if (legacyBrandWrap) {
+      legacyBrandWrap.classList.add('wp-legacy-brand-wrap');
+      legacyBrandWrap.insertAdjacentElement('afterend', nav);
+    } else {
+      topbar.insertBefore(nav, topbar.firstChild);
+    }
+
+    state.topbarBreadcrumbEl = nav;
+    state.workspaceSwitcherBtn = switcherBtn;
+    state.activeTabCrumbEl = activeCrumbBtn;
+    renderTopbarBreadcrumb();
+  };
+
   const ensurePanelToggleButtons = () => {
     const { topbar } = findShell();
     if (!topbar) return;
-    if (state.panelToggles && state.panelToggles.isConnected) {
-      syncPanelToggleButtons();
-      return;
-    }
 
     const sessionBtn = findTopbarButton('Session Log');
     const rightGroup = sessionBtn ? sessionBtn.parentNode : topbar;
     if (!rightGroup) return;
+    rightGroup.classList.add('wp-topbar-right');
 
-    const existing = document.getElementById(PANEL_TOGGLES_ID);
-    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-
-    const wrap = document.createElement('div');
-    wrap.id = PANEL_TOGGLES_ID;
-    wrap.className = 'wp-panel-toggles';
-    wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', 'Workspace panel visibility');
-
-    const makeToggle = (side, id, labelText) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = id;
-      btn.className = 'wp-shell-btn';
-      btn.dataset.wpPanelToggle = side;
-      btn.setAttribute('aria-pressed', 'false');
-      btn.setAttribute('aria-label', labelText);
-      btn.appendChild(createSvgIcon(side));
-      const span = document.createElement('span');
-      span.className = 'wp-btn-label';
-      span.textContent = labelText;
-      btn.appendChild(span);
-      btn.addEventListener('click', () => {
-        togglePanel(side);
+    if (!state.topbarSearchBtn || !state.topbarSearchBtn.isConnected) {
+      const existingSearch = document.getElementById(TOPBAR_SEARCH_BTN_ID);
+      if (existingSearch && existingSearch.parentNode) existingSearch.parentNode.removeChild(existingSearch);
+      const searchBtn = document.createElement('button');
+      searchBtn.type = 'button';
+      searchBtn.id = TOPBAR_SEARCH_BTN_ID;
+      searchBtn.className = 'wp-shell-btn wp-search-trigger';
+      searchBtn.setAttribute('aria-label', 'Search tabs (Ctrl/Cmd + K)');
+      searchBtn.setAttribute('title', 'Search all tabs (Ctrl/Cmd + K)');
+      searchBtn.setAttribute('aria-haspopup', 'dialog');
+      searchBtn.appendChild(createSvgIcon('search'));
+      const searchSpan = document.createElement('span');
+      searchSpan.className = 'wp-btn-label';
+      searchSpan.textContent = 'Search';
+      const kbdHint = document.createElement('kbd');
+      kbdHint.className = 'wp-kbd-hint';
+      kbdHint.textContent = '⌘K';
+      searchBtn.appendChild(searchSpan);
+      searchBtn.appendChild(kbdHint);
+      searchBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        openWorkspaceSwitcher({ focusSearch: true, triggerEl: searchBtn });
       });
-      return btn;
-    };
-
-    const leftBtn = makeToggle('left', LEFT_TOGGLE_BTN_ID, 'Left Panel');
-    const rightBtn = makeToggle('right', RIGHT_TOGGLE_BTN_ID, 'Right Panel');
-    wrap.appendChild(leftBtn);
-    wrap.appendChild(rightBtn);
-
-    if (sessionBtn && sessionBtn.parentNode === rightGroup) {
-      rightGroup.insertBefore(wrap, sessionBtn);
-    } else {
-      rightGroup.appendChild(wrap);
+      if (sessionBtn && sessionBtn.parentNode === rightGroup) {
+        rightGroup.insertBefore(searchBtn, sessionBtn);
+      } else {
+        rightGroup.appendChild(searchBtn);
+      }
+      state.topbarSearchBtn = searchBtn;
     }
 
-    state.panelToggles = wrap;
-    state.leftToggleBtn = leftBtn;
-    state.rightToggleBtn = rightBtn;
+    if (!state.panelToggles || !state.panelToggles.isConnected) {
+      const existing = document.getElementById(PANEL_TOGGLES_ID);
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+      const wrap = document.createElement('div');
+      wrap.id = PANEL_TOGGLES_ID;
+      wrap.className = 'wp-panel-toggles';
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-label', 'Workspace panel visibility');
+
+      const makeToggle = (side, id, labelText) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = id;
+        btn.className = 'wp-shell-btn';
+        btn.dataset.wpPanelToggle = side;
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('aria-label', labelText);
+        btn.appendChild(createSvgIcon(side));
+        const span = document.createElement('span');
+        span.className = 'wp-btn-label';
+        span.textContent = labelText;
+        btn.appendChild(span);
+        btn.addEventListener('click', () => {
+          togglePanel(side);
+        });
+        return btn;
+      };
+
+      const leftBtn = makeToggle('left', LEFT_TOGGLE_BTN_ID, 'Left Panel');
+      const rightBtn = makeToggle('right', RIGHT_TOGGLE_BTN_ID, 'Right Panel');
+      wrap.appendChild(leftBtn);
+      wrap.appendChild(rightBtn);
+
+      if (sessionBtn && sessionBtn.parentNode === rightGroup) {
+        rightGroup.insertBefore(wrap, sessionBtn);
+      } else {
+        rightGroup.appendChild(wrap);
+      }
+
+      state.panelToggles = wrap;
+      state.leftToggleBtn = leftBtn;
+      state.rightToggleBtn = rightBtn;
+    }
+
+    // Preserve exact required right-side order:
+    // Search · Widget Library · Left Panel · Right Panel · All Work · Contexts · Preview · Session Log · Settings
+    const ctxBar = document.getElementById('swpContextBar');
+    if (ctxBar && ctxBar.parentNode === rightGroup) {
+      if (state.panelToggles && state.panelToggles.nextElementSibling !== ctxBar) {
+        rightGroup.insertBefore(state.panelToggles, ctxBar);
+      }
+      if (sessionBtn && ctxBar.nextElementSibling !== sessionBtn) {
+        rightGroup.insertBefore(ctxBar, sessionBtn);
+      }
+    } else if (sessionBtn && state.panelToggles && state.panelToggles.nextElementSibling !== sessionBtn) {
+      rightGroup.insertBefore(state.panelToggles, sessionBtn);
+    }
+
+    if (
+      state.topbarSearchBtn &&
+      state.panelToggles &&
+      state.topbarSearchBtn.parentNode === rightGroup &&
+      state.topbarSearchBtn.nextElementSibling !== state.panelToggles
+    ) {
+      rightGroup.insertBefore(state.topbarSearchBtn, state.panelToggles);
+    }
+
+    decorateTopbarControls();
     syncPanelToggleButtons();
   };
 
@@ -679,6 +1154,655 @@
       state.rightToggleBtn.setAttribute('aria-pressed', String(prefs.right));
       state.rightToggleBtn.setAttribute('title', prefs.right ? 'Collapse Right Panel' : 'Expand Right Panel');
     }
+  };
+
+  const getOpenWindowsAndPanelsSnapshot = () => {
+    const items = [];
+    const prefs = getEffectivePanels();
+    items.push({
+      key: 'panel:left',
+      label: 'Left Context Panel',
+      meta: prefs.left ? 'Expanded' : 'Collapsed',
+      active: prefs.left,
+      run: () => togglePanel('left'),
+    });
+    items.push({
+      key: 'panel:right',
+      label: 'Right Operations Panel',
+      meta: prefs.right ? 'Expanded' : 'Collapsed',
+      active: prefs.right,
+      run: () => togglePanel('right'),
+    });
+    const previewPanel = document.getElementById('swpPreviewPanel');
+    const previewOpen = Boolean(previewPanel && previewPanel.style.display !== 'none');
+    if (document.getElementById('swpMediaPreview')) {
+      items.push({
+        key: 'panel:preview',
+        label: 'Media Preview Panel',
+        meta: previewOpen ? 'Open' : 'Closed',
+        active: previewOpen,
+        run: () => {
+          document.getElementById('swpMediaPreview')?.click();
+        },
+      });
+    }
+
+    const mv = window.__SWP_MULTIVIEW__;
+    const liveExternalKeys = new Set();
+    if (mv && typeof mv.getOpenViewsSnapshot === 'function') {
+      mv.getOpenViewsSnapshot().forEach((entry) => {
+        if (entry.key) liveExternalKeys.add(entry.key);
+        items.push(entry);
+      });
+    }
+
+    try {
+      const rawArr = window.localStorage ? window.localStorage.getItem('workspace_pro_window_arrangement_v1') : null;
+      if (rawArr) {
+        const parsed = JSON.parse(rawArr);
+        const contextKey = window.localStorage.getItem('workspace_pro_active_work_context_v1') || 'all';
+        const activeViews = { ...(parsed?.contexts?.[contextKey] || {}), ...(parsed?.pins || {}) };
+        Object.entries(activeViews).forEach(([appId, entry]) => {
+          const app = appById.get(appId);
+          if (!app || !entry || !entry.mode) return;
+          if (liveExternalKeys.has(`ext:${appId}`)) return;
+          items.push({
+            key: `window:${appId}`,
+            label: app.label,
+            meta: `Window · ${entry.mode}`,
+            active: true,
+            run: () => activateApp(appId, { scrollIntoView: true }),
+          });
+        });
+      }
+    } catch {
+      // Ignore arrangement read errors.
+    }
+
+    state.frames.forEach((record, frameId) => {
+      const app = appById.get(frameId);
+      if (!app || frameId === HOME_APP_ID) return;
+      const isPlaced = record.wrapper?.dataset?.swpMvPlaced === 'true';
+      items.push({
+        key: `frame:${frameId}`,
+        label: app.label,
+        meta: isPlaced ? 'In Center Layout' : frameId === state.activeFrameId ? 'Active Frame' : 'Mounted Tab',
+        active: isPlaced || frameId === state.activeFrameId,
+        run: () => activateApp(app.id, { scrollIntoView: true }),
+      });
+    });
+
+    return items;
+  };
+
+  const ensureWorkspacePopover = () => {
+    if (state.workspacePopoverEl && state.workspacePopoverEl.isConnected) {
+      return state.workspacePopoverEl;
+    }
+    const existing = document.getElementById(WORKSPACE_POPOVER_ID);
+    if (existing) existing.remove();
+
+    const pop = document.createElement('div');
+    pop.id = WORKSPACE_POPOVER_ID;
+    pop.className = 'wp-switcher-popover';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Workspace switcher and tab search');
+    pop.hidden = true;
+
+    const header = document.createElement('div');
+    header.className = 'wp-switcher-head';
+
+    const searchWrap = document.createElement('div');
+    searchWrap.className = 'wp-switcher-search-wrap';
+    searchWrap.appendChild(createSvgIcon('search'));
+
+    const searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.id = 'wp-switcher-search-input';
+    searchInput.className = 'wp-switcher-search';
+    searchInput.placeholder = 'Search all tabs, departments, or panels…';
+    searchInput.setAttribute('aria-label', 'Search all tabs');
+    searchInput.addEventListener('input', () => {
+      state.switcherQuery = searchInput.value;
+      state.switcherSelectedIndex = 0;
+      renderWorkspacePopoverList();
+    });
+    searchWrap.appendChild(searchInput);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'wp-switcher-close-btn';
+    closeBtn.setAttribute('aria-label', 'Close workspace menu');
+    closeBtn.setAttribute('title', 'Close (Esc)');
+    closeBtn.appendChild(createSvgIcon('close'));
+    closeBtn.addEventListener('click', () => closeWorkspaceSwitcher());
+
+    header.appendChild(searchWrap);
+    header.appendChild(closeBtn);
+
+    const body = document.createElement('div');
+    body.className = 'wp-switcher-body';
+    body.setAttribute('role', 'listbox');
+    body.setAttribute('aria-label', 'Registered workspace routes');
+
+    const footerHint = document.createElement('div');
+    footerHint.className = 'wp-switcher-foot';
+    footerHint.textContent = 'Enter Open · ↑↓ Navigate · Alt+1–9 Pinned · Ctrl/Cmd+Tab Cycle · Esc Close';
+
+    pop.appendChild(header);
+    pop.appendChild(body);
+    pop.appendChild(footerHint);
+
+    pop.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeWorkspaceSwitcher();
+        return;
+      }
+      const rows = Array.from(body.querySelectorAll('[data-wp-switcher-item="true"]'));
+      if (!rows.length) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        state.switcherSelectedIndex = (state.switcherSelectedIndex + 1) % rows.length;
+        syncSwitcherSelection(rows);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        state.switcherSelectedIndex = (state.switcherSelectedIndex - 1 + rows.length) % rows.length;
+        syncSwitcherSelection(rows);
+      } else if (event.key === 'Enter' && document.activeElement !== closeBtn) {
+        const activeBtn = document.activeElement;
+        if (activeBtn && activeBtn.dataset && (activeBtn.dataset.wpPinToggle || activeBtn.dataset.wpDeptExpand)) return;
+        event.preventDefault();
+        const chosen = rows[state.switcherSelectedIndex] || rows[0];
+        if (chosen) chosen.click();
+      }
+    });
+
+    document.body.appendChild(pop);
+    state.workspacePopoverEl = pop;
+    state.switcherSearchInput = searchInput;
+    state.switcherListEl = body;
+    return pop;
+  };
+
+  const syncSwitcherSelection = (rows) => {
+    rows.forEach((row, idx) => {
+      const selected = idx === state.switcherSelectedIndex;
+      row.classList.toggle('is-selected', selected);
+      row.setAttribute('aria-selected', String(selected));
+      if (selected && typeof row.scrollIntoView === 'function') {
+        row.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  };
+
+  const buildSwitcherRow = ({
+    label,
+    meta,
+    appId = null,
+    deptId = null,
+    shortcut = '',
+    isActive = false,
+    allowPin = false,
+    onActivate,
+  }) => {
+    const row = document.createElement('div');
+    row.className = 'wp-switcher-row' + (isActive ? ' is-active' : '');
+
+    const mainBtn = document.createElement('button');
+    mainBtn.type = 'button';
+    mainBtn.className = 'wp-switcher-item';
+    mainBtn.dataset.wpSwitcherItem = 'true';
+    mainBtn.setAttribute('role', 'option');
+    mainBtn.setAttribute('aria-selected', 'false');
+
+    const titleWrap = document.createElement('span');
+    titleWrap.className = 'wp-switcher-item-text';
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'wp-switcher-item-title';
+    titleSpan.textContent = label;
+    titleWrap.appendChild(titleSpan);
+    if (meta) {
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'wp-switcher-item-meta';
+      metaSpan.textContent = meta;
+      titleWrap.appendChild(metaSpan);
+    }
+    mainBtn.appendChild(titleWrap);
+
+    if (shortcut) {
+      const kbd = document.createElement('kbd');
+      kbd.className = 'wp-switcher-shortcut';
+      kbd.textContent = shortcut;
+      mainBtn.appendChild(kbd);
+    }
+    if (isActive) {
+      const activeTag = document.createElement('span');
+      activeTag.className = 'wp-switcher-active-tag';
+      activeTag.textContent = 'Active';
+      mainBtn.appendChild(activeTag);
+    }
+
+    mainBtn.addEventListener('click', () => {
+      closeWorkspaceSwitcher({ restoreFocus: false });
+      if (typeof onActivate === 'function') {
+        onActivate();
+      } else if (appId) {
+        activateApp(appId, { departmentId: deptId || undefined, scrollIntoView: true });
+      }
+    });
+
+    row.appendChild(mainBtn);
+
+    if (allowPin && appId) {
+      const isPinned = state.pinnedAppIds.includes(appId);
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = 'wp-switcher-pin-btn' + (isPinned ? ' is-pinned' : '');
+      pinBtn.dataset.wpPinToggle = appId;
+      pinBtn.setAttribute('aria-pressed', String(isPinned));
+      pinBtn.setAttribute('aria-label', isPinned ? `Unpin ${label}` : `Pin ${label}`);
+      pinBtn.setAttribute('title', isPinned ? `Unpin ${label}` : `Pin ${label} (Alt+1–9)`);
+      pinBtn.appendChild(createSvgIcon(isPinned ? 'pinFilled' : 'pin'));
+      pinBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        togglePinnedApp(appId);
+      });
+      row.appendChild(pinBtn);
+    }
+
+    return row;
+  };
+
+  const renderSectionHeader = (titleText, countText = '') => {
+    const hd = document.createElement('div');
+    hd.className = 'wp-switcher-section-head';
+    const title = document.createElement('span');
+    title.textContent = titleText;
+    hd.appendChild(title);
+    if (countText) {
+      const count = document.createElement('span');
+      count.className = 'wp-switcher-section-count';
+      count.textContent = countText;
+      hd.appendChild(count);
+    }
+    return hd;
+  };
+
+  const renderWorkspacePopoverList = () => {
+    const body = state.switcherListEl;
+    if (!body) return;
+    body.innerHTML = '';
+
+    const q = state.switcherQuery.trim().toLowerCase();
+    if (q) {
+      const deptMatches = departments.filter((dept) => dept.label.toLowerCase().includes(q));
+      const allApps = [homeApp, ...appRegistry];
+      const matches = allApps.filter((app) => {
+        const deptId = app.id === HOME_APP_ID ? null : departmentFor(app.id);
+        const deptLabel = deptId ? (departmentById.get(deptId)?.label || '') : 'Home';
+        return (
+          app.label.toLowerCase().includes(q) ||
+          (app.ceTabLabel && app.ceTabLabel.toLowerCase().includes(q)) ||
+          app.id.toLowerCase().includes(q) ||
+          deptLabel.toLowerCase().includes(q)
+        );
+      });
+
+      const totalCount = deptMatches.length + matches.length;
+      body.appendChild(renderSectionHeader('Search Results', `${totalCount}`));
+      if (!totalCount) {
+        const empty = document.createElement('div');
+        empty.className = 'wp-switcher-empty';
+        empty.textContent = `No registered tabs or departments match "${state.switcherQuery.trim()}".`;
+        body.appendChild(empty);
+      } else {
+        deptMatches.forEach((dept) => {
+          body.appendChild(buildSwitcherRow({
+            label: dept.label,
+            meta: `Department · ${tabIds(dept).length} apps`,
+            isActive: state.activeDepartmentId === dept.id,
+            allowPin: false,
+            onActivate: () => activateDepartment(dept.id, { scrollIntoView: true }),
+          }));
+        });
+        matches.forEach((app) => {
+          const deptId = app.id === HOME_APP_ID ? null : departmentFor(app.id);
+          const deptLabel = deptId ? (departmentById.get(deptId)?.label || '') : 'Shell Route';
+          const pinIdx = state.pinnedAppIds.indexOf(app.id);
+          body.appendChild(buildSwitcherRow({
+            label: app.label,
+            meta: deptLabel,
+            appId: app.id,
+            deptId,
+            shortcut: pinIdx >= 0 ? `Alt+${pinIdx + 1}` : '',
+            isActive: state.activeAppId === app.id,
+            allowPin: true,
+          }));
+        });
+      }
+      const rows = Array.from(body.querySelectorAll('[data-wp-switcher-item="true"]'));
+      if (state.switcherSelectedIndex >= rows.length) state.switcherSelectedIndex = 0;
+      syncSwitcherSelection(rows);
+      return;
+    }
+
+    // 1. Contextual Destination Views (if active application exposes nested views)
+    const currentApp = appById.get(state.activeAppId);
+    const activeDestViews = currentApp && DEST_VIEWS[currentApp.id];
+    if (activeDestViews && activeDestViews.length) {
+      const currentSection = state.destinationSectionByApp[currentApp.id] || '';
+      body.appendChild(renderSectionHeader(`${currentApp.label} Views`, `${activeDestViews.length + 1}`));
+      [['', currentApp.label], ...activeDestViews].forEach(([section, label]) => {
+        body.appendChild(buildSwitcherRow({
+          label,
+          meta: section ? 'Destination View' : 'Default View',
+          isActive: currentSection === (section || ''),
+          allowPin: false,
+          onActivate: () => showDestinationView(currentApp, section),
+        }));
+      });
+    }
+
+    // 2. Pinned Tabs
+    body.appendChild(renderSectionHeader('Pinned Tabs', 'Alt+1–9'));
+    if (!state.pinnedAppIds.length) {
+      const emptyPins = document.createElement('div');
+      emptyPins.className = 'wp-switcher-empty';
+      emptyPins.textContent = 'No pinned tabs. Click the pin icon on any tab below to pin it.';
+      body.appendChild(emptyPins);
+    } else {
+      state.pinnedAppIds.forEach((appId, idx) => {
+        const app = appById.get(appId);
+        if (!app) return;
+        const deptId = appId === HOME_APP_ID ? null : departmentFor(appId);
+        const deptLabel = deptId ? (departmentById.get(deptId)?.label || '') : 'Home';
+        body.appendChild(buildSwitcherRow({
+          label: app.label,
+          meta: deptLabel,
+          appId: app.id,
+          deptId,
+          shortcut: `Alt+${idx + 1}`,
+          isActive: state.activeAppId === app.id,
+          allowPin: true,
+        }));
+      });
+    }
+
+    // 3. Recent Tabs
+    const recents = state.recentAppIds
+      .map((id) => appById.get(id))
+      .filter(Boolean)
+      .slice(0, 6);
+    if (recents.length) {
+      body.appendChild(renderSectionHeader('Recent Tabs', `${recents.length}`));
+      recents.forEach((app) => {
+        const deptId = app.id === HOME_APP_ID ? null : departmentFor(app.id);
+        const deptLabel = deptId ? (departmentById.get(deptId)?.label || '') : 'Home';
+        body.appendChild(buildSwitcherRow({
+          label: app.label,
+          meta: deptLabel,
+          appId: app.id,
+          deptId,
+          isActive: state.activeAppId === app.id,
+          allowPin: true,
+        }));
+      });
+    }
+
+    // 4. Home & All Departments (click department label -> activate route; click chevron -> expand/collapse inline)
+    body.appendChild(renderSectionHeader('Home & Departments', `${departments.length}`));
+    body.appendChild(buildSwitcherRow({
+      label: 'Home',
+      meta: 'Workspace Orbit Hub',
+      appId: HOME_APP_ID,
+      isActive: state.activeAppId === HOME_APP_ID,
+      allowPin: true,
+    }));
+
+    departments.forEach((dept) => {
+      const visibleIds = tabIds(dept);
+      const isExpanded = state.expandedDepartments.has(dept.id);
+      const isDeptActive = dept.id === state.activeDepartmentId;
+      const deptGroup = document.createElement('div');
+      deptGroup.className = 'wp-switcher-dept-group';
+
+      const deptHeaderRow = document.createElement('div');
+      deptHeaderRow.className = 'wp-switcher-dept-row' + (isDeptActive ? ' is-active' : '');
+
+      const deptRouteBtn = document.createElement('button');
+      deptRouteBtn.type = 'button';
+      deptRouteBtn.className = 'wp-switcher-dept-route';
+      deptRouteBtn.dataset.wpSwitcherItem = 'true';
+      deptRouteBtn.dataset.wpDeptRoute = dept.id;
+      deptRouteBtn.setAttribute('role', 'option');
+      deptRouteBtn.setAttribute('aria-selected', String(isDeptActive));
+      deptRouteBtn.setAttribute('title', `Open ${dept.label}`);
+      const deptName = document.createElement('span');
+      deptName.className = 'wp-switcher-dept-label';
+      deptName.textContent = dept.label;
+      const deptCount = document.createElement('span');
+      deptCount.className = 'wp-switcher-dept-count';
+      deptCount.textContent = `${visibleIds.length}`;
+      deptRouteBtn.appendChild(deptName);
+      deptRouteBtn.appendChild(deptCount);
+      deptRouteBtn.addEventListener('click', () => {
+        closeWorkspaceSwitcher({ restoreFocus: false });
+        activateDepartment(dept.id, { scrollIntoView: true });
+      });
+
+      const deptExpandBtn = document.createElement('button');
+      deptExpandBtn.type = 'button';
+      deptExpandBtn.className = 'wp-switcher-dept-chevron' + (isExpanded ? ' is-expanded' : '');
+      deptExpandBtn.dataset.wpDeptExpand = dept.id;
+      deptExpandBtn.setAttribute('aria-expanded', String(isExpanded));
+      deptExpandBtn.setAttribute('aria-label', `${isExpanded ? 'Collapse' : 'Expand'} ${dept.label} applications`);
+      deptExpandBtn.setAttribute('title', isExpanded ? `Collapse ${dept.label}` : `Expand ${dept.label}`);
+      deptExpandBtn.appendChild(createSvgIcon('chevron'));
+      deptExpandBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (state.expandedDepartments.has(dept.id)) {
+          state.expandedDepartments.delete(dept.id);
+        } else {
+          state.expandedDepartments.add(dept.id);
+        }
+        renderWorkspacePopoverList();
+      });
+
+      deptHeaderRow.appendChild(deptRouteBtn);
+      deptHeaderRow.appendChild(deptExpandBtn);
+      deptGroup.appendChild(deptHeaderRow);
+
+      if (isExpanded) {
+        const listWrap = document.createElement('div');
+        listWrap.className = 'wp-switcher-dept-apps';
+        visibleIds.forEach((appId) => {
+          const app = appById.get(appId);
+          if (!app) return;
+          listWrap.appendChild(buildSwitcherRow({
+            label: app.label,
+            appId: app.id,
+            deptId: dept.id,
+            isActive: state.activeAppId === app.id && state.activeDepartmentId === dept.id,
+            allowPin: true,
+          }));
+        });
+        deptGroup.appendChild(listWrap);
+      }
+
+      body.appendChild(deptGroup);
+    });
+
+    // 4b. Center Multi-Panel Layout controls (active tab)
+    const mv = window.__SWP_MULTIVIEW__;
+    if (mv && typeof mv.getActiveLayout === 'function') {
+      const activeLayout = mv.getActiveLayout();
+      const layoutLabel = mv.isMultiPanelActive?.(state.activeAppId) ? (activeLayout?.name || 'Multi-Panel') : 'Single';
+      body.appendChild(renderSectionHeader('Center Layout', layoutLabel));
+      const bar = document.createElement('div');
+      bar.className = 'wp-switcher-layout-bar';
+      [['1', 'Single'], ['2', 'Side by side'], ['vertical', 'Stacked'], ['3', 'Three views'], ['4', 'Quad 2×2'], ['six', 'Six 2×3']].forEach(([presetKey, label]) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'wp-switcher-layout-chip' + ((activeLayout?.preset === presetKey && (presetKey === '1' ? !activeLayout.active : activeLayout.active)) ? ' is-active' : '');
+        chip.textContent = label;
+        chip.addEventListener('click', () => {
+          mv.applyPreset(presetKey, state.activeAppId);
+          closeWorkspaceSwitcher({ restoreFocus: false });
+        });
+        bar.appendChild(chip);
+      });
+      body.appendChild(bar);
+    }
+
+    // 5. Open Windows and Panels
+    const openItems = getOpenWindowsAndPanelsSnapshot();
+    body.appendChild(renderSectionHeader('Open Windows & Panels', `${openItems.length}`));
+    openItems.forEach((item) => {
+      body.appendChild(buildSwitcherRow({
+        label: item.label,
+        meta: item.meta,
+        isActive: item.active,
+        allowPin: false,
+        onActivate: item.run,
+      }));
+    });
+
+    const rows = Array.from(body.querySelectorAll('[data-wp-switcher-item="true"]'));
+    if (state.switcherSelectedIndex >= rows.length) state.switcherSelectedIndex = 0;
+    syncSwitcherSelection(rows);
+  };
+
+  const renderWorkspacePopover = () => {
+    const pop = ensureWorkspacePopover();
+    if (!pop) return;
+    if (state.switcherSearchInput && state.switcherSearchInput.value !== state.switcherQuery) {
+      state.switcherSearchInput.value = state.switcherQuery;
+    }
+    const anchor = state.workspaceSwitcherBtn || state.topbarBreadcrumbEl || findShell().topbar;
+    if (anchor) {
+      const rect = anchor.getBoundingClientRect();
+      const top = Math.round(rect.bottom + 6);
+      const maxLeft = Math.max(12, window.innerWidth - 540);
+      const left = Math.max(12, Math.min(Math.round(rect.left), maxLeft));
+      pop.style.top = `${top}px`;
+      pop.style.left = `${left}px`;
+    }
+    renderWorkspacePopoverList();
+  };
+
+  const openWorkspaceSwitcher = (options = {}) => {
+    const { focusSearch = true, triggerEl = null } = options;
+    state.switcherReturnFocusEl = triggerEl || document.activeElement;
+    state.switcherOpen = true;
+    state.switcherSelectedIndex = 0;
+    const pop = ensureWorkspacePopover();
+    pop.hidden = false;
+    renderWorkspacePopover();
+    renderTopbarBreadcrumb();
+    if (focusSearch && state.switcherSearchInput) {
+      window.setTimeout(() => {
+        state.switcherSearchInput?.focus();
+        state.switcherSearchInput?.select();
+      }, 0);
+    }
+  };
+
+  const closeWorkspaceSwitcher = (options = {}) => {
+    const { restoreFocus = true } = options;
+    if (!state.switcherOpen && (!state.workspacePopoverEl || state.workspacePopoverEl.hidden)) return;
+    state.switcherOpen = false;
+    state.switcherQuery = '';
+    if (state.workspacePopoverEl) {
+      state.workspacePopoverEl.hidden = true;
+    }
+    if (state.switcherSearchInput) {
+      state.switcherSearchInput.value = '';
+    }
+    renderTopbarBreadcrumb();
+    if (restoreFocus && state.switcherReturnFocusEl && state.switcherReturnFocusEl.isConnected) {
+      state.switcherReturnFocusEl.focus();
+    }
+  };
+
+  const toggleWorkspaceSwitcher = (options = {}) => {
+    if (state.switcherOpen) {
+      closeWorkspaceSwitcher();
+    } else {
+      openWorkspaceSwitcher(options);
+    }
+  };
+
+  const isTextInputFocused = (target) => {
+    if (!target) return false;
+    const tag = (target.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(target.isContentEditable);
+  };
+
+  const handleGlobalKeydown = (event) => {
+    const key = String(event.key || '');
+    const lower = key.toLowerCase();
+
+    if (key === 'Escape' && state.switcherOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeWorkspaceSwitcher();
+      return;
+    }
+
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && lower === 'k') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (state.switcherOpen && document.activeElement === state.switcherSearchInput) {
+        closeWorkspaceSwitcher();
+      } else {
+        openWorkspaceSwitcher({ focusSearch: true });
+      }
+      return;
+    }
+
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && key === 'Tab') {
+      event.preventDefault();
+      event.stopPropagation();
+      cycleOpenTabs(event.shiftKey ? -1 : 1);
+      return;
+    }
+
+    if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      const digitMatch = /^Digit([1-9])$/.exec(event.code || '') || /^([1-9])$/.exec(key);
+      if (digitMatch && !isTextInputFocused(event.target)) {
+        const idx = Number(digitMatch[1]) - 1;
+        const targetAppId = state.pinnedAppIds[idx];
+        if (targetAppId && appById.has(targetAppId)) {
+          event.preventDefault();
+          event.stopPropagation();
+          closeWorkspaceSwitcher({ restoreFocus: false });
+          activateApp(targetAppId, { scrollIntoView: true });
+        }
+      }
+    }
+  };
+
+  const bindGlobalTopbarShortcuts = () => {
+    if (state.boundGlobalTopbarShortcuts) return;
+    state.boundGlobalTopbarShortcuts = true;
+
+    document.addEventListener('pointerdown', (event) => {
+      if (!state.switcherOpen || !state.workspacePopoverEl) return;
+      const target = event.target;
+      if (
+        state.workspacePopoverEl.contains(target) ||
+        state.workspaceSwitcherBtn?.contains(target) ||
+        state.activeTabCrumbEl?.contains(target) ||
+        state.topbarSearchBtn?.contains(target)
+      ) {
+        return;
+      }
+      closeWorkspaceSwitcher({ restoreFocus: false });
+    });
+
+    window.addEventListener('keydown', handleGlobalKeydown, true);
   };
 
   const buildContextCard = (label, value) => {
@@ -936,6 +2060,7 @@
     renderContextPanels();
     syncPanelToggleButtons();
     syncChromeMetrics();
+    window.__SWP_MULTIVIEW__?.scheduleLayout?.();
     if (notifyResize) dispatchLayoutResize();
   };
 
@@ -975,6 +2100,7 @@
       delete center.dataset.wpFramedActive;
     }
     syncChromeMetrics();
+    window.__SWP_MULTIVIEW__?.scheduleLayout?.();
   };
 
   const renderFooterStatus = () => {
@@ -1218,7 +2344,10 @@
         child.id === 'workspace-pro-opportunities-host' ||
         child.id === 'workspace-pro-opportunities-subview-bar' ||
         child.id === 'workspace-pro-application-host' ||
-        child.id === 'workspace-pro-notion-return-bar'
+        child.id === 'workspace-pro-notion-return-bar' ||
+        child.id === 'swp-mv-strip' ||
+        child.id === 'swp-mv-chrome-layer' ||
+        child.id === 'swp-mv-manager'
       ) {
         return;
       }
@@ -1247,6 +2376,7 @@
     }
     syncOverviewSubview(true);
     applyPanelLayout({ notifyResize: true });
+    renderTopbarBreadcrumb();
     renderFooterStatus();
   };
 
@@ -1378,7 +2508,10 @@
         child.id === 'workspace-pro-opportunities-host' ||
         child.id === 'workspace-pro-opportunities-subview-bar' ||
         child.id === 'workspace-pro-application-host' ||
-        child.id === 'workspace-pro-notion-return-bar'
+        child.id === 'workspace-pro-notion-return-bar' ||
+        child.id === 'swp-mv-strip' ||
+        child.id === 'swp-mv-chrome-layer' ||
+        child.id === 'swp-mv-manager'
       ) {
         return;
       }
@@ -1412,6 +2545,7 @@
     }
     syncProfileSubview(true);
     applyPanelLayout({ notifyResize: true });
+    renderTopbarBreadcrumb();
     renderFooterStatus();
   };
 
@@ -1539,7 +2673,10 @@
         child.id === 'workspace-pro-overview-host' ||
         child.id === 'workspace-pro-career-overview-bar' ||
         child.id === 'workspace-pro-application-host' ||
-        child.id === 'workspace-pro-notion-return-bar'
+        child.id === 'workspace-pro-notion-return-bar' ||
+        child.id === 'swp-mv-strip' ||
+        child.id === 'swp-mv-chrome-layer' ||
+        child.id === 'swp-mv-manager'
       ) {
         return;
       }
@@ -1573,6 +2710,7 @@
     }
     syncOpportunitySubview(true);
     applyPanelLayout({ notifyResize: true });
+    renderTopbarBreadcrumb();
     renderFooterStatus();
   };
 
@@ -1702,7 +2840,10 @@
         child.id === 'workspace-pro-opportunity-host' ||
         child.id === 'workspace-pro-opportunity-subview-bar' ||
         child.id === 'workspace-pro-application-host' ||
-        child.id === 'workspace-pro-notion-return-bar'
+        child.id === 'workspace-pro-notion-return-bar' ||
+        child.id === 'swp-mv-strip' ||
+        child.id === 'swp-mv-chrome-layer' ||
+        child.id === 'swp-mv-manager'
       ) {
         return;
       }
@@ -1734,6 +2875,7 @@
     }
     syncDocumentStudioSubview(true);
     applyPanelLayout({ notifyResize: true });
+    renderTopbarBreadcrumb();
     renderFooterStatus();
   };
 
@@ -1866,7 +3008,10 @@
         child.id === 'workspace-pro-opportunities-host' ||
         child.id === 'workspace-pro-opportunities-subview-bar' ||
         child.id === 'workspace-pro-application-host' ||
-        child.id === 'workspace-pro-notion-return-bar'
+        child.id === 'workspace-pro-notion-return-bar' ||
+        child.id === 'swp-mv-strip' ||
+        child.id === 'swp-mv-chrome-layer' ||
+        child.id === 'swp-mv-manager'
       ) {
         return;
       }
@@ -1896,6 +3041,7 @@
     }
     syncOpportunitiesSubview(true);
     applyPanelLayout({ notifyResize: true });
+    renderTopbarBreadcrumb();
     renderFooterStatus();
   };
 
@@ -2173,6 +3319,17 @@
         }, true);
       });
     }
+    // Forward top-bar keyboard shortcuts from same-origin embedded frames.
+    frame.addEventListener('load', () => {
+      try {
+        const doc = frame.contentDocument;
+        if (!doc || doc.documentElement?.dataset.wpShortcutBridge === 'true') return;
+        if (doc.documentElement) doc.documentElement.dataset.wpShortcutBridge = 'true';
+        doc.addEventListener('keydown', (event) => handleGlobalKeydown(event), true);
+      } catch {
+        // Cross-origin frame; skip safely.
+      }
+    });
     wrapper.appendChild(frame);
     host.appendChild(wrapper);
     const record = { wrapper, frame };
@@ -2332,6 +3489,7 @@
   };
 
   const showDestinationView = (app, section) => {
+    state.destinationSectionByApp[app.id] = section || '';
     if (app.id === 'fileBrowser') {
       if (section) showFileBrowserDestination(section);
       else showFileBrowserBase();
@@ -2354,6 +3512,8 @@
       button.style.background = chosen ? '#2a313a' : 'transparent';
       button.style.color = chosen ? '#f2f4f7' : '#aeb6c2';
     });
+    renderTopbarBreadcrumb();
+    renderFooterStatus();
   };
   const drawViews = () => {
     const bar = state.viewBar;
@@ -2384,6 +3544,82 @@
   // The buttons still use showDestinationView(), so they reuse the existing
   // Workspace UIs and routing rather than creating copies of those screens.
   let fileBrowserViewBridgeObserver = null;
+  const FILE_BROWSER_MIME_BY_EXT = {
+    PDF: 'application/pdf',
+    PNG: 'image/png',
+    JPG: 'image/jpeg',
+    JPEG: 'image/jpeg',
+    WEBP: 'image/webp',
+    GIF: 'image/gif',
+    SVG: 'image/svg+xml',
+    TXT: 'text/plain',
+    MD: 'text/markdown',
+    CSV: 'text/csv',
+    TSV: 'text/tab-separated-values',
+    JSON: 'application/json',
+    HTML: 'text/html',
+    HTM: 'text/html',
+    MP3: 'audio/mpeg',
+    WAV: 'audio/wav',
+    MP4: 'video/mp4',
+    WEBM: 'video/webm',
+    DOCX: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    XLSX: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    PPTX: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    EXE: 'application/vnd.microsoft.portable-executable',
+    BIN: 'application/octet-stream',
+  };
+
+  const buildLocalFileDescriptor = (doc, row, uploadedMap) => {
+    const testId = row?.getAttribute('data-testid') || '';
+    const detailName = doc.querySelector('.detail-name')?.textContent?.trim();
+    const rowName = row?.querySelector('.file-name-text')?.textContent?.trim()
+      || (testId.startsWith('local-file-') ? testId.slice('local-file-'.length) : '');
+    const name = detailName || rowName || 'Untitled';
+    const ext = (name.includes('.') ? name.split('.').pop() : row?.children?.[1]?.textContent || '').trim().toUpperCase();
+    const mimeType = FILE_BROWSER_MIME_BY_EXT[ext] || 'application/octet-stream';
+    const sizeText = (row?.children?.[2]?.textContent || doc.querySelector('.detail-meta')?.textContent?.split('·')?.[1] || '').trim();
+    const downloadLink = doc.querySelector('a.drive-download[href]');
+    const driveOpenLink = doc.querySelector('a.drive-open-link[href]');
+    const textPreviewEl = doc.querySelector('.drive-text-preview pre');
+    const href = downloadLink?.getAttribute('href') || '';
+    const rawHref = downloadLink?.href || '';
+
+    // Check if Knowledge Base row is actually a Google Drive item vs local
+    const isDriveItem = Boolean(driveOpenLink) && !testId.startsWith('local-file-');
+    const uploadedFile = uploadedMap?.get(name);
+    let filePromise = Promise.resolve(uploadedFile || null);
+    if (!uploadedFile) {
+      if (rawHref && (rawHref.startsWith('blob:') || (href && !href.startsWith('/api/google')))) {
+        filePromise = fetch(rawHref)
+          .then((res) => (res.ok ? res.blob() : null))
+          .then((blob) => (blob ? new File([blob], name, { type: mimeType !== 'application/octet-stream' ? mimeType : (blob.type || 'application/octet-stream'), lastModified: Date.now() }) : null))
+          .catch(() => null);
+      } else if (textPreviewEl?.textContent) {
+        filePromise = Promise.resolve(new File([textPreviewEl.textContent], name, { type: 'text/plain', lastModified: Date.now() }));
+      }
+    }
+
+    const descriptor = {
+      id: testId || ('local-' + name),
+      name,
+      mimeType,
+      sizeLabel: sizeText || undefined,
+      modifiedAt: Date.now(),
+      sourceType: isDriveItem ? 'google-drive' : 'local',
+      isRemote: isDriveItem,
+      localPath: href && href.startsWith('/') && !href.startsWith('/api/google') ? href : undefined,
+      webViewLink: driveOpenLink?.href || undefined,
+      permissions: {
+        canOpen: true,
+        canPreview: true,
+        canDownload: Boolean(uploadedFile || rawHref || textPreviewEl?.textContent),
+        canEdit: !isDriveItem,
+      },
+    };
+    return { descriptor, filePromise };
+  };
+
   const installFileBrowserViewBridge = () => {
     if (!fileBrowserViewBridgeObserver && document.body) {
       fileBrowserViewBridgeObserver = new MutationObserver(() => {
@@ -2400,6 +3636,8 @@
       const sidebar = doc?.querySelector('.workspace > aside.sidebar:nth-of-type(2)');
       const header = sidebar?.querySelector('.sidebar-head');
       if (!doc || !sidebar || !header) return;
+
+      if (!frame._swpUploadedFiles) frame._swpUploadedFiles = new Map();
 
       let nav = sidebar.querySelector('[data-slate-file-browser-views]');
       if (!nav) {
@@ -2430,6 +3668,67 @@
         });
       }
       nav.hidden = state.activeAppId !== 'fileBrowser';
+
+      const syncInspectorPreviewButton = () => {
+        const detailHeading = doc.querySelector('.detail-name');
+        const detailAside = detailHeading?.closest('aside');
+        if (!detailHeading || !detailAside) return;
+        let btn = detailAside.querySelector('[data-testid="file-browser-open-preview"]');
+        if (!btn) {
+          btn = doc.createElement('button');
+          btn.type = 'button';
+          btn.className = 'secondary-button';
+          btn.dataset.testid = 'file-browser-open-preview';
+          btn.textContent = 'Open in Preview';
+          btn.style.cssText = 'width:100%;margin-top:8px;justify-content:center;';
+          btn.addEventListener('click', async () => {
+            const activeRow = doc.querySelector('tr.active[data-testid^="local-file-"], tr.active[data-testid^="row-file-"]');
+            const { descriptor, filePromise } = buildLocalFileDescriptor(doc, activeRow, frame._swpUploadedFiles);
+            const fileObj = await filePromise;
+            window.__SWP_PREVIEW_HOST__?.openPreview(descriptor, fileObj);
+          });
+          const anchorBtn = [...detailAside.querySelectorAll('button.secondary-button')]
+            .find((b) => b.textContent?.includes('More file actions'));
+          if (anchorBtn) anchorBtn.insertAdjacentElement('beforebegin', btn);
+          else detailAside.appendChild(btn);
+        }
+      };
+
+      if (doc.body && doc.body.dataset.swpPreviewFileBridge !== 'true') {
+        doc.body.dataset.swpPreviewFileBridge = 'true';
+        doc.addEventListener('change', (ev) => {
+          const target = ev.target;
+          if (target?.matches?.('input[type="file"]') && target.files?.length) {
+            Array.from(target.files).forEach((f) => frame._swpUploadedFiles.set(f.name, f));
+          }
+        }, true);
+
+        doc.addEventListener('click', (ev) => {
+          const row = ev.target?.closest?.('tr[data-testid^="local-file-"], tr[data-testid^="row-file-"]');
+          if (!row) return;
+          window.setTimeout(async () => {
+            syncInspectorPreviewButton();
+            const { descriptor, filePromise } = buildLocalFileDescriptor(doc, row, frame._swpUploadedFiles);
+            const fileObj = await filePromise;
+            window.__SWP_PREVIEW_HOST__?.selectFile(descriptor, fileObj);
+          }, 50);
+        }, true);
+
+        doc.addEventListener('dblclick', (ev) => {
+          const row = ev.target?.closest?.('tr[data-testid^="local-file-"], tr[data-testid^="row-file-"]');
+          if (!row) return;
+          window.setTimeout(async () => {
+            syncInspectorPreviewButton();
+            const { descriptor, filePromise } = buildLocalFileDescriptor(doc, row, frame._swpUploadedFiles);
+            const fileObj = await filePromise;
+            window.__SWP_PREVIEW_HOST__?.openPreview(descriptor, fileObj);
+          }, 50);
+        }, true);
+
+        new doc.defaultView.MutationObserver(() => syncInspectorPreviewButton())
+          .observe(doc.body, { childList: true, subtree: true });
+      }
+      syncInspectorPreviewButton();
     };
 
     if (frame.dataset.wpFileBrowserViewBridge !== 'true') {
@@ -2555,6 +3854,11 @@
       offerPlanPlace(frameRecord, app.inDestination ? null : app.workspaceSection);
       showWorkspaceSection(frameRecord.frame);
     }
+    if (window.__SWP_MULTIVIEW__?.isMultiPanelActive?.(app.id)) {
+      window.__SWP_MULTIVIEW__.scheduleLayout();
+      updateCenterFrameSizing();
+      return;
+    }
     state.frames.forEach((record, id) => {
       const isActive = id === frameId;
       record.wrapper.hidden = !isActive;
@@ -2633,9 +3937,11 @@
       state.lastAppByDepartment['productivity-knowledge'] = 'slate-notes';
       saveLastAppByDepartment(state.lastAppByDepartment);
       showNotionReturnBar();
+      recordVisitedApp('slate-notes');
       renderDepartmentBar();
       renderAppBar();
       applyPanelLayout({ notifyResize: true });
+      renderTopbarBreadcrumb();
       renderFooterStatus();
     } finally {
       window.setTimeout(() => {
@@ -2660,6 +3966,7 @@
     hideNotionReturnBar();
     state.activeDepartmentId = null;
     state.activeAppId = HOME_APP_ID;
+    if (record) recordVisitedApp(HOME_APP_ID);
     tellShell(HOME_APP_ID);
     showFrame(homeApp);
     renderDepartmentBar();
@@ -2670,9 +3977,11 @@
     syncDocumentStudioSubview(false);
     syncOpportunitiesSubview(false);
     applyPanelLayout({ notifyResize: true });
+    renderTopbarBreadcrumb();
     renderFooterStatus();
     syncTitlesInRoot(findShell().center);
     if (record) recordActivity('navigate', 'Opened Home', HOME_APP_ID);
+    window.dispatchEvent(new CustomEvent('swp-workspace-app-activated', { detail: { appId: HOME_APP_ID } }));
     if (focusHome) state.homeButton?.focus();
   };
 
@@ -2782,8 +4091,9 @@
     hideNotionReturnBar();
     state.activeDepartmentId = deptId;
     state.activeAppId = app.id;
+    state.destinationSectionByApp[app.id] = '';
     state.lastAppByDepartment[deptId] = app.id;
-    saveLastAppByDepartment(state.lastAppByDepartment);
+    recordVisitedApp(app.id);
 
     if (app.kind === 'framed') {
       showFrame(app);
@@ -2837,6 +4147,7 @@
     syncDocumentStudioSubview(app.id === 'resume');
     syncOpportunitiesSubview(app.id === 'jobs');
     applyPanelLayout({ notifyResize: true });
+    renderTopbarBreadcrumb();
     renderFooterStatus();
     syncTitlesInRoot(findShell().center);
     window.dispatchEvent(new CustomEvent('swp-workspace-app-activated', { detail: { appId: app.id } }));
@@ -3144,6 +4455,7 @@
       state.resizeObserver.observe(container);
     }
 
+    applyNavBarsVisibility();
     syncChromeMetrics();
     renderDepartmentBar();
     renderAppBar();
@@ -3196,7 +4508,7 @@
     state.activeAppId = app.id;
     if (!app.isModalTrigger) {
       state.lastAppByDepartment[deptId] = app.id;
-      saveLastAppByDepartment(state.lastAppByDepartment);
+      recordVisitedApp(app.id);
     }
 
     if (app.kind === 'hosted') {
@@ -3213,6 +4525,7 @@
     syncDocumentStudioSubview(app.id === 'resume');
     syncOpportunitiesSubview(app.id === 'jobs');
     applyPanelLayout({ notifyResize: true });
+    renderTopbarBreadcrumb();
     renderFooterStatus();
   };
 
@@ -3259,6 +4572,7 @@
       if (el.closest('#workspace-pro-opportunities-host')) return;
       if (el.closest('#workspace-pro-opportunities-subview-bar')) return;
       if (el.closest('#workspace-pro-notion-return-bar')) return;
+      if (el.closest('#swp-mv-strip, #swp-mv-chrome-layer, #swp-mv-manager')) return;
       if (el.closest('#workspace-pro-nav')) return;
       if (el.closest('#wp-left-context-panel')) return;
       if (el.closest('#wp-right-context-panel')) return;
@@ -3315,7 +4629,9 @@
       applyNativeNavTransforms();
       cleanDuplicateOuterWindowTabs();
       ensureTwoLevelNav();
+      ensureTopbarBreadcrumb();
       ensurePanelToggleButtons();
+      bindGlobalTopbarShortcuts();
       bindNativePanelCollapseInterceptors();
       if (
         !state.boundTargetContextListener &&
@@ -3390,7 +4706,13 @@
     if (state.observer) state.observer.disconnect();
     const root = document.getElementById('root');
     if (root) {
-      state.observer = new MutationObserver(() => {
+      state.observer = new MutationObserver((mutations) => {
+        const isOnlyMultiviewChrome = mutations.length > 0 && mutations.every((m) => {
+          const t = m.target;
+          if (!t || typeof t.closest !== 'function') return false;
+          return Boolean(t.closest('#swp-mv-strip, #swp-mv-chrome-layer, #swp-mv-manager'));
+        });
+        if (isOnlyMultiviewChrome) return;
         scheduleMount();
       });
       state.observer.observe(root, { childList: true, subtree: true });
@@ -3444,6 +4766,49 @@
     setOpportunitiesSubview,
     setPanelOpen,
     getEffectivePanels,
+    openWorkspaceSwitcher,
+    closeWorkspaceSwitcher,
+    toggleNavBars,
+    cycleOpenTabs,
+    getAppRegistry: () => [homeApp, ...appRegistry],
+    ensureFrameForApp: (app) => ensureFrame(app),
+    openFullUniversalPreview: (descriptor, fileRef, rendererId) => {
+      activateApp('universal-preview', { scrollIntoView: true });
+      const app = appById.get('universal-preview');
+      if (!app) return;
+      const frameRecord = state.frames.get(getFrameId(app)) || ensureFrame(app);
+      const targetFrame = frameRecord?.frame;
+      if (!targetFrame) return;
+
+      const send = (tries = 30) => {
+        const win = targetFrame.contentWindow;
+        if (win?.SlatePreviewBridge?.openDescriptor) {
+          if (descriptor) {
+            const payload = {
+              ...descriptor,
+              file: fileRef instanceof File ? fileRef : undefined
+            };
+            void win.SlatePreviewBridge.openDescriptor(payload, {
+              quickPreview: false,
+              rendererId: rendererId || undefined
+            });
+          }
+          return;
+        }
+        if (tries > 0) window.setTimeout(() => send(tries - 1), 100);
+      };
+      if (targetFrame.contentDocument?.readyState === 'complete') send();
+      else targetFrame.addEventListener('load', () => send(), { once: true });
+    },
+    getNavState: () => ({
+      activeAppId: state.activeAppId,
+      activeDepartmentId: state.activeDepartmentId,
+      lastAppByDepartment: { ...state.lastAppByDepartment },
+      pinnedAppIds: state.pinnedAppIds.slice(),
+      recentAppIds: state.recentAppIds.slice(),
+      openAppIds: state.openAppIds.slice(),
+      showNavBars: state.showNavBars,
+    }),
   };
 
   if (document.readyState === 'loading') {

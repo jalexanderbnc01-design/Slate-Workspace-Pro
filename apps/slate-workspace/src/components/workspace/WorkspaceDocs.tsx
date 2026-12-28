@@ -16,12 +16,14 @@ import {
   ExternalLink,
   RefreshCw,
   FileDown,
+  Eye,
 } from 'lucide-react';
 import { DriveItem, GoogleServicePermissions } from '../../types/slate';
 import { GoogleDocEmbedView } from './GoogleDocEmbedView';
 import { isDocExplorerItem, getFileTypeMeta } from '../../services/GoogleDriveFileRouter';
 import { ServiceErrorCard } from './ServiceErrorCard';
 import { GoogleExportManager } from '../../services/GoogleExportManager';
+import { emitRemoteFileOpenPreview, emitRemoteFileSelected } from '../../services/PreviewHandoff';
 
 interface WorkspaceDocsProps {
   files: DriveItem[];
@@ -147,6 +149,19 @@ export const WorkspaceDocs: React.FC<WorkspaceDocsProps> = ({
             </button>
           )}
 
+          {selectedDoc && (
+            <button
+              type="button"
+              data-testid="docs-open-preview-btn"
+              onClick={() => emitRemoteFileOpenPreview(selectedDoc, 'google-docs')}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full bg-[#282a2d] hover:bg-[#383b40] text-[#c2e7ff] border border-[#444746] transition cursor-pointer"
+              title="Open selected Google Doc in Universal Preview"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Preview</span>
+            </button>
+          )}
+
           <a
             href="https://docs.new"
             target="_blank"
@@ -204,7 +219,11 @@ export const WorkspaceDocs: React.FC<WorkspaceDocsProps> = ({
                   return (
                     <div
                       key={doc.id}
-                      onClick={() => setSelectedDoc(doc)}
+                      onClick={() => {
+                        setSelectedDoc(doc);
+                        emitRemoteFileSelected(doc, 'google-docs');
+                      }}
+                      onDoubleClick={() => emitRemoteFileOpenPreview(doc, 'google-docs')}
                       className={`p-3 rounded-2xl border transition cursor-pointer ${
                         isSelected
                           ? 'bg-[#282a2d] border-[#a8c7fa] text-white shadow-md'

@@ -1,20 +1,8 @@
 /**
  * WorkspaceGoogleServicesPanel.tsx
  *
- * Phase 2 §2/§3/§6 — Backend-driven Google service registry panel for the
- * APIs & Services Hub catalog tab. All state comes from the authoritative
- * Slate backend (127.0.0.1:3002):
- *
- *   GET  /api/google/services              — registry summary (4-state model)
- *   GET  /api/google/discovery/directory   — Google API Discovery Service directory
- *   POST /api/google/services/discover     — cache a discovery doc + register DISCOVERED
- *   POST /api/google/services/activate     — install google.api.<serviceId> capability
- *   POST /api/google/services/deactivate   — uninstall + back to DISCOVERED
- *   POST /api/google/services/verify       — scope + safe live probe verification
- *   GET  /api/google/api-activity          — sanitized executor request history
- *
- * Tokens never flow through this component; the backend injects credentials
- * server-side.
+ * Backend-driven Google service registry panel for the APIs & Services Hub catalog tab.
+ * All requests route through same-origin slateFetch + slateApiUrl with explicit accountId.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -22,15 +10,24 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Info,
   Loader2,
   RefreshCw,
   Search,
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
+import { slateApiUrl, slateFetch } from '../../services/GoogleOAuthManager';
 
-const BACKEND = 'http://127.0.0.1:3002';
+export interface WorkspaceGoogleServicesPanelProps {
+  accountId?: string | null;
+  onConfirmAction?: (config: {
+    title: string;
+    description: string;
+    confirmLabel: string;
+    destructive?: boolean;
+    onConfirm: () => Promise<void> | void;
+  }) => void;
+}
 
 interface BackendService {
   serviceId: string;
@@ -77,7 +74,18 @@ const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
 
 const STATUS_BADGE_FALLBACK = { label: 'Unknown', cls: 'bg-[#282a2d] text-[#c4c7c5] border-[#444746]' };
 
-export const WorkspaceGoogleServicesPanel: React.FC = () => {
+function describeStatusError(status: number, payload: any, fallback: string): string {
+  if (payload?.error) return payload.error;
+  if (status === 503) return 'Google backend route is unavailable on this local-only host (503).';
+  if (status === 401) return 'Google authorization expired or missing (401).';
+  if (status === 403) return 'Permission denied by Google service authority (403).';
+  return fallback;
+}
+
+export const WorkspaceGoogleServicesPanel: React.FC<WorkspaceGoogleServicesPanelProps> = ({
+  accountId = null,
+  onConfirmAction,
+}) => {
   const [services, setServices] = useState<BackendService[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -96,53 +104,66 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
 
   const loadServices = useCallback(async () => {
     try {
-      const res = await fetch(`${BACKEND}/api/google/services`);
-      const json = await res.json();
-      if (json.ok) setServices(json.services || []);
-      else setError(json.error || 'Failed to load service registry');
-      setError(null);
+      const res = await slateFetch(slateApiUrl('/api/google/services'), undefined, { accountId });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.ok) {
+        setServices(json.services || []);
+        setError(null);
+      } else {
+        setError(describeStatusError(res.status, json, 'Failed to load service registry'));
+      }
     } catch {
-      setError('Slate backend unreachable on 127.0.0.1:3002');
+      setError('Google service registry route is unreachable on this host.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [accountId]);
 
   const loadActivity = useCallback(async () => {
     try {
-      const res = await fetch(`${BACKEND}/api/google/api-activity?limit=12`);
-      const json = await res.json();
-      if (json.ok) {
+      const res = await slateFetch(slateApiUrl('/api/google/api-activity?limit=12'), undefined, { accountId });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.ok) {
         setActivity(json.activity || []);
         setStats(json.stats || null);
       }
     } catch {
       // Activity is best-effort telemetry.
     }
-  }, []);
+  }, [accountId]);
 
   useEffect(() => {
     loadServices();
     loadActivity();
-    const t = setInterval(() => { loadServices(); loadActivity(); }, 20000);
+    const t = setInterval(() => {
+      loadServices();
+      loadActivity();
+    }, 20000);
     return () => clearInterval(t);
   }, [loadServices, loadActivity]);
 
   const postServiceAction = async (
     action: 'discover' | 'activate' | 'deactivate' | 'verify',
     serviceId: string,
-    version?: string,
+    version?: string
   ) => {
     setBusyKey(`${action}:${serviceId}`);
     try {
-      const res = await fetch(`${BACKEND}/api/google/services/${action}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceId, version }),
-      });
-      const json = await res.json();
-      if (!json.ok) setError(json.error || `Service ${action} failed`);
-      else setError(null);
+      const res = await slateFetch(
+        slateApiUrl(`/api/google/services/${action}`),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ serviceId, version, accountId }),
+        },
+        { accountId }
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        setError(describeStatusError(res.status, json, `Service ${action} failed`));
+      } else {
+        setError(null);
+      }
       await Promise.all([loadServices(), loadActivity()]);
     } catch (err: any) {
       setError(err?.message || `Service ${action} failed`);
@@ -151,17 +172,36 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
     }
   };
 
+  const handleDeactivateClick = (svc: BackendService) => {
+    const run = () => postServiceAction('deactivate', svc.serviceId, svc.version);
+    if (onConfirmAction) {
+      onConfirmAction({
+        title: `Deactivate ${svc.serviceName}?`,
+        description: `This removes the active backend capability for ${svc.serviceId}@${svc.version} and reverts it to Discovered state.`,
+        confirmLabel: 'Confirm Deactivate',
+        destructive: true,
+        onConfirm: run,
+      });
+    } else {
+      run();
+    }
+  };
+
   const searchDirectory = async () => {
     setDirLoading(true);
     setDirError(null);
     try {
-      const res = await fetch(`${BACKEND}/api/google/discovery/directory?query=${encodeURIComponent(dirQuery)}`);
-      const json = await res.json();
-      if (json.ok) {
+      const res = await slateFetch(
+        slateApiUrl(`/api/google/discovery/directory?query=${encodeURIComponent(dirQuery)}`),
+        undefined,
+        { accountId }
+      );
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.ok) {
         setDirResults((json.apis || json.directory || json.items || []).slice(0, 40));
         setDirError(null);
       } else {
-        setDirError(json.error || 'Directory lookup failed');
+        setDirError(describeStatusError(res.status, json, 'Directory lookup failed'));
       }
     } catch (err: any) {
       setDirError(err?.message || 'Directory lookup failed');
@@ -173,7 +213,10 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
   return (
     <div className="rounded-2xl bg-[#1e2022] border border-[#444746] overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 p-4 cursor-pointer select-none" onClick={() => setExpanded((v) => !v)}>
+      <div
+        className="flex items-center justify-between gap-2 p-4 cursor-pointer select-none"
+        onClick={() => setExpanded((v) => !v)}
+      >
         <div className="flex items-center gap-2 min-w-0">
           <ShieldCheck className="w-4 h-4 text-[#a8c7fa] shrink-0" />
           <h3 className="text-sm font-bold text-white tracking-tight">
@@ -185,7 +228,11 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={(e) => { e.stopPropagation(); loadServices(); loadActivity(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              loadServices();
+              loadActivity();
+            }}
             className="p-1.5 rounded-lg bg-[#282a2d] hover:bg-[#333538] text-[#c4c7c5] transition cursor-pointer"
             title="Refresh registry"
           >
@@ -200,7 +247,7 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
           {error && (
             <div className="text-[11px] text-[#ffb4ab] bg-[#3f191b]/60 border border-[#602528] rounded-xl px-3 py-2 flex items-center gap-2">
               <XCircle className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{error}</span>
+              <span className="break-words">{error}</span>
             </div>
           )}
 
@@ -209,7 +256,15 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono text-[#8e918f]">
               <span className="px-2 py-0.5 rounded-full bg-[#16181a] border border-[#333538]">in-flight: {stats.inFlight}</span>
               <span className="px-2 py-0.5 rounded-full bg-[#16181a] border border-[#333538]">1h: {stats.requestsLastHour} req</span>
-              <span className={`px-2 py-0.5 rounded-full border ${stats.errorsLastHour ? 'bg-[#3f191b]/60 border-[#602528] text-[#ffb4ab]' : 'bg-[#16181a] border-[#333538]'}`}>{stats.errorsLastHour} errors</span>
+              <span
+                className={`px-2 py-0.5 rounded-full border ${
+                  stats.errorsLastHour
+                    ? 'bg-[#3f191b]/60 border-[#602528] text-[#ffb4ab]'
+                    : 'bg-[#16181a] border-[#333538]'
+                }`}
+              >
+                {stats.errorsLastHour} errors
+              </span>
             </div>
           )}
 
@@ -220,20 +275,21 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
             </div>
           ) : services.length === 0 ? (
             <p className="text-[11px] text-[#8e918f] px-1">
-              No APIs registered yet. Search Google's API Discovery directory below to register a service.
+              No backend APIs registered yet. When a Google host is connected, search Google&apos;s API Discovery directory below to register a service.
             </p>
           ) : (
             <div className="space-y-2">
               {services.map((svc) => {
                 const badge = STATUS_BADGE[svc.connectionStatus] || STATUS_BADGE_FALLBACK;
-                const key = svc.serviceId;
                 return (
                   <div key={`${svc.serviceId}@${svc.version}`} className="rounded-xl bg-[#16181a] border border-[#333538] p-3 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs font-bold text-white">{svc.serviceName}</span>
-                          <span className="text-[10px] font-mono px-1.5 rounded bg-[#282a2d] text-[#a8c7fa] border border-[#444746]">{svc.serviceId}@{svc.version}</span>
+                          <span className="text-[10px] font-mono px-1.5 rounded bg-[#282a2d] text-[#a8c7fa] border border-[#444746]">
+                            {svc.serviceId}@{svc.version}
+                          </span>
                         </div>
                         <div className="flex items-center gap-2 mt-1 text-[10px] text-[#8e918f] font-mono">
                           <span>{svc.operationCount} ops</span>
@@ -263,7 +319,7 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
                         </button>
                       ) : (
                         <button
-                          onClick={() => postServiceAction('deactivate', svc.serviceId, svc.version)}
+                          onClick={() => handleDeactivateClick(svc)}
                           disabled={busyKey === `deactivate:${svc.serviceId}`}
                           className="px-2.5 py-1 rounded-lg bg-[#282a2d] hover:bg-[#333538] text-[#c4c7c5] text-[10px] font-bold transition cursor-pointer disabled:opacity-50 flex items-center gap-1"
                         >
@@ -296,8 +352,10 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
                 type="text"
                 value={dirQuery}
                 onChange={(e) => setDirQuery(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') searchDirectory(); }}
-                placeholder="e.g. drive, docs, calendar, sheets…"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') searchDirectory();
+                }}
+                placeholder="e.g. drive, docs, calendar, meet, sheets…"
                 className="flex-1 bg-[#1e2022] border border-[#444746] rounded-xl px-3 py-1.5 text-xs text-white placeholder-[#8e918f] focus:outline-none focus:border-[#a8c7fa]"
               />
               <button
@@ -319,12 +377,16 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
                     <div key={api.id} className="flex items-center justify-between gap-2 rounded-lg bg-[#1e2022] border border-[#333538] px-2.5 py-1.5">
                       <div className="min-w-0">
                         <span className="text-[11px] font-semibold text-white truncate block">{api.title || api.name}</span>
-                        <span className="text-[9px] font-mono text-[#8e918f]">{api.id} {api.version ? `v${api.version}` : ''}</span>
+                        <span className="text-[9px] font-mono text-[#8e918f]">
+                          {api.id} {api.version ? `v${api.version}` : ''}
+                        </span>
                       </div>
                       <button
                         onClick={() => postServiceAction('discover', api.id, api.version)}
                         disabled={busyKey === `discover:${api.id}`}
-                        className={`shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold transition cursor-pointer disabled:opacity-50 ${already ? 'bg-[#282a2d] text-[#8e918f]' : 'bg-[#004a77] hover:bg-[#005b94] text-[#c2e7ff]'}`}
+                        className={`shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold transition cursor-pointer disabled:opacity-50 ${
+                          already ? 'bg-[#282a2d] text-[#8e918f]' : 'bg-[#004a77] hover:bg-[#005b94] text-[#c2e7ff]'
+                        }`}
                       >
                         {busyKey === `discover:${api.id}` ? '…' : already ? 'Re-fetch' : 'Register'}
                       </button>
@@ -342,7 +404,10 @@ export const WorkspaceGoogleServicesPanel: React.FC = () => {
               <div className="space-y-1">
                 {activity.slice(0, 8).map((row) => (
                   <div key={row.seq} className="flex items-center justify-between gap-2 text-[10px] font-mono">
-                    <span className="text-[#c4c7c5] truncate">{row.capabilityId}{row.method ? ` · ${row.method}` : ''}</span>
+                    <span className="text-[#c4c7c5] truncate">
+                      {row.capabilityId}
+                      {row.method ? ` · ${row.method}` : ''}
+                    </span>
                     <span className="flex items-center gap-2 shrink-0">
                       {row.httpStatus ? <span className="text-[#8e918f]">{row.httpStatus}</span> : null}
                       {row.latencyMs != null && <span className="text-[#8e918f]">{row.latencyMs}ms</span>}

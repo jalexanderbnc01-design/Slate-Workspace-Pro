@@ -55,6 +55,8 @@ export interface OAuthState {
   clientId: string;
   hasValidToken: boolean;
   serverConnected: boolean;
+  lastError: string | null;
+  lastCheckedAt: number | null;
   // Authoritative multi-account registry served (token-free) by the root host
   activeAccountId: string | null;
   accounts: BackendGoogleAccount[];
@@ -62,10 +64,21 @@ export interface OAuthState {
 
 type AuthListener = (state: OAuthState) => void;
 
-const SLATE_API_BASE = ((import.meta as any).env?.VITE_SLATE_API_BASE || 'http://127.0.0.1:3002').replace(/\/$/, '');
-const slateApiUrl = (path: string) => `${SLATE_API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+import type { CoreGoogleServiceId } from '../types/slate';
+import { GoogleConnectionProgress } from './GoogleConnectionProgress';
 
-export const GOOGLE_SERVICE_SCOPES: Record<string, string[]> = {
+const RAW_SLATE_API_BASE = (import.meta as any).env?.VITE_SLATE_API_BASE;
+export const SLATE_API_BASE = typeof RAW_SLATE_API_BASE === 'string' ? RAW_SLATE_API_BASE.trim().replace(/\/$/, '') : '';
+export const slateApiUrl = (path: string) => {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return SLATE_API_BASE ? `${SLATE_API_BASE}${normalized}` : normalized;
+};
+export const resolveSlateApiUrlObject = (path: string): URL => {
+  const target = slateApiUrl(path);
+  return new URL(target, typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1');
+};
+
+export const GOOGLE_SERVICE_SCOPES: Record<CoreGoogleServiceId, string[]> = {
   gmail: ['https://www.googleapis.com/auth/gmail.readonly'],
   calendar: [
     'https://www.googleapis.com/auth/calendar.readonly',
@@ -76,7 +89,114 @@ export const GOOGLE_SERVICE_SCOPES: Record<string, string[]> = {
   sheets: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
   tasks: ['https://www.googleapis.com/auth/tasks.readonly'],
   contacts: ['https://www.googleapis.com/auth/contacts.readonly'],
+  meet: [
+    'https://www.googleapis.com/auth/meetings.space.readonly',
+    'https://www.googleapis.com/auth/meetings.space.created',
+  ],
 };
+
+export interface CoreGoogleServiceDefinition {
+  id: CoreGoogleServiceId;
+  name: string;
+  description: string;
+  destination: string;
+  destinationNote: string;
+  catalogId: string;
+  backendServiceId: string;
+  readScopes: string[];
+  writeScopes: string[];
+}
+
+export const CORE_GOOGLE_SERVICES: CoreGoogleServiceDefinition[] = [
+  {
+    id: 'drive',
+    name: 'Google Drive',
+    description: 'Browse, search, and inspect Drive files, folders, and quotas.',
+    destination: 'File Browser',
+    destinationNote: 'File work remains in File Browser.',
+    catalogId: 'drive',
+    backendServiceId: 'drive',
+    readScopes: ['https://www.googleapis.com/auth/drive.readonly'],
+    writeScopes: ['https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/drive'],
+  },
+  {
+    id: 'docs',
+    name: 'Google Docs',
+    description: 'Read and update Google Docs content through authorized proxy routes.',
+    destination: 'File Browser',
+    destinationNote: 'Document work remains in File Browser.',
+    catalogId: 'docs',
+    backendServiceId: 'docs',
+    readScopes: ['https://www.googleapis.com/auth/documents.readonly'],
+    writeScopes: ['https://www.googleapis.com/auth/documents'],
+  },
+  {
+    id: 'sheets',
+    name: 'Google Sheets',
+    description: 'Read spreadsheet metadata and edit ranges with explicit approval.',
+    destination: 'File Browser',
+    destinationNote: 'Spreadsheet work remains in File Browser.',
+    catalogId: 'sheets',
+    backendServiceId: 'sheets',
+    readScopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+    writeScopes: ['https://www.googleapis.com/auth/spreadsheets'],
+  },
+  {
+    id: 'calendar',
+    name: 'Google Calendar',
+    description: 'Manage calendar events and schedules. Calendar owns event records.',
+    destination: 'Calendar',
+    destinationNote: 'Events remain in Calendar (no Meet interview workflows here).',
+    catalogId: 'calendar',
+    backendServiceId: 'calendar',
+    readScopes: ['https://www.googleapis.com/auth/calendar.readonly'],
+    writeScopes: ['https://www.googleapis.com/auth/calendar.events', 'https://www.googleapis.com/auth/calendar'],
+  },
+  {
+    id: 'meet',
+    name: 'Google Meet',
+    description: 'Inspect meeting spaces and create interview Meet spaces when authorized.',
+    destination: 'Interview Workspace',
+    destinationNote: 'Meet interview links and notes belong in Interview Workspace only.',
+    catalogId: 'meet',
+    backendServiceId: 'meet',
+    readScopes: ['https://www.googleapis.com/auth/meetings.space.readonly'],
+    writeScopes: ['https://www.googleapis.com/auth/meetings.space.created'],
+  },
+  {
+    id: 'contacts',
+    name: 'Google Contacts',
+    description: 'Read personal address book contacts via Google People API.',
+    destination: 'Contacts',
+    destinationNote: 'Contact management stays in Slate Contacts.',
+    catalogId: 'people',
+    backendServiceId: 'people',
+    readScopes: ['https://www.googleapis.com/auth/contacts.readonly'],
+    writeScopes: ['https://www.googleapis.com/auth/contacts'],
+  },
+  {
+    id: 'gmail',
+    name: 'Gmail',
+    description: 'Read messages, labels, and threads; send/modify requires explicit approval.',
+    destination: 'Mail',
+    destinationNote: 'Email work remains in Mail.',
+    catalogId: 'gmail',
+    backendServiceId: 'gmail',
+    readScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
+    writeScopes: ['https://www.googleapis.com/auth/gmail.send', 'https://www.googleapis.com/auth/gmail.modify'],
+  },
+  {
+    id: 'tasks',
+    name: 'Google Tasks',
+    description: 'Read task lists and sync checklist updates with explicit approval.',
+    destination: 'Regimen',
+    destinationNote: 'Task work remains in Regimen.',
+    catalogId: 'tasks',
+    backendServiceId: 'tasks',
+    readScopes: ['https://www.googleapis.com/auth/tasks.readonly'],
+    writeScopes: ['https://www.googleapis.com/auth/tasks'],
+  },
+];
 
 // URL Mapping Helper for Google API Proxy
 function mapGoogleUrlToProxy(url: string): string {
@@ -98,12 +218,58 @@ function mapGoogleUrlToProxy(url: string): string {
   if (url.startsWith('https://people.googleapis.com/')) {
     return slateApiUrl('/api/google/people/' + url.substring('https://people.googleapis.com/'.length));
   }
+  if (url.startsWith('https://meet.googleapis.com/')) {
+    return slateApiUrl('/api/google/meet/' + url.substring('https://meet.googleapis.com/'.length));
+  }
   return url;
 }
 
-// Global fetch interceptor (safe against getter-only or non-configurable window.fetch)
-const originalFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : window.fetch;
-const slateWrappedFetch = function (input: RequestInfo | URL, init?: RequestInit) {
+function appendAccountIdParam(url: string, accountId?: string | null): string {
+  if (!accountId || !url.includes('/api/google/')) return url;
+  try {
+    const resolved = new URL(url, typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1');
+    if (!resolved.searchParams.has('accountId')) {
+      resolved.searchParams.set('accountId', accountId);
+    }
+    return SLATE_API_BASE || url.startsWith('http://') || url.startsWith('https://')
+      ? resolved.toString()
+      : `${resolved.pathname}${resolved.search}${resolved.hash}`;
+  } catch {
+    return url;
+  }
+}
+
+function stripAuthorizationHeader(init?: RequestInit): RequestInit {
+  const newInit = init ? { ...init } : {};
+  if (newInit.headers) {
+    if (newInit.headers instanceof Headers) {
+      const cloned = new Headers(newInit.headers);
+      cloned.delete('Authorization');
+      cloned.delete('authorization');
+      newInit.headers = cloned;
+    } else if (Array.isArray(newInit.headers)) {
+      newInit.headers = newInit.headers.filter((h) => h[0].toLowerCase() !== 'authorization');
+    } else {
+      const newHeaders = { ...newInit.headers } as Record<string, string>;
+      delete newHeaders['Authorization'];
+      delete newHeaders['authorization'];
+      newInit.headers = newHeaders;
+    }
+  }
+  return newInit;
+}
+
+// Capture native fetch safely without mutating read-only/getter-only window.fetch
+export const originalFetch: typeof window.fetch =
+  typeof window !== 'undefined' && typeof window.fetch === 'function'
+    ? window.fetch.bind(window)
+    : ((() => Promise.reject(new Error('Fetch API is unavailable in this environment.'))) as typeof window.fetch);
+
+export const slateFetch = (
+  input: RequestInfo | URL,
+  init?: RequestInit,
+  options?: { accountId?: string | null }
+): Promise<Response> => {
   let url = '';
   if (typeof input === 'string') {
     url = input;
@@ -114,39 +280,33 @@ const slateWrappedFetch = function (input: RequestInfo | URL, init?: RequestInit
   }
 
   if (url.includes('googleapis.com')) {
-    const proxyUrl = mapGoogleUrlToProxy(url);
-    const newInit = init ? { ...init } : {};
-    
-    // Remove client-side Authorization header to let the backend proxy inject the fresh tokens
-    if (newInit.headers) {
-      if (newInit.headers instanceof Headers) {
-        newInit.headers.delete('Authorization');
-      } else if (Array.isArray(newInit.headers)) {
-        newInit.headers = newInit.headers.filter(h => h[0].toLowerCase() !== 'authorization');
-      } else {
-        const newHeaders = { ...newInit.headers } as Record<string, string>;
-        delete newHeaders['Authorization'];
-        delete newHeaders['authorization'];
-        newInit.headers = newHeaders;
-      }
-    }
-    
-    return originalFetch(proxyUrl, newInit);
+    const proxyUrl = appendAccountIdParam(mapGoogleUrlToProxy(url), options?.accountId);
+    return originalFetch(proxyUrl, stripAuthorizationHeader(init));
   }
-  
+
+  if (options?.accountId && url.includes('/api/google/')) {
+    const targetUrl = appendAccountIdParam(url, options.accountId);
+    return originalFetch(targetUrl, init);
+  }
+
   return originalFetch(input, init);
 };
-try {
-  Object.defineProperty(window, 'fetch', {
-    configurable: true,
-    writable: true,
-    value: slateWrappedFetch,
-  });
-} catch {
+
+// Install a global wrapper ONLY when window.fetch is explicitly writable or configurable.
+// Never assign directly to a getter-only window.fetch property.
+if (typeof window !== 'undefined' && typeof originalFetch === 'function') {
   try {
-    window.fetch = slateWrappedFetch;
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'fetch');
+    const canSafelyPatch = !descriptor || Boolean(descriptor.writable) || Boolean(descriptor.configurable);
+    if (canSafelyPatch) {
+      Object.defineProperty(window, 'fetch', {
+        configurable: true,
+        writable: true,
+        value: (input: RequestInfo | URL, init?: RequestInit) => slateFetch(input, init),
+      });
+    }
   } catch {
-    // window.fetch is read-only/non-configurable in this host
+    // Host exposes a read-only/non-configurable window.fetch; keep native fetch unchanged and use slateFetch.
   }
 }
 
@@ -157,6 +317,8 @@ export class GoogleOAuthManagerService {
   private expiresAt: number | null = null;
   private grantedScopes: string[] = [];
   private serverConnected = false;
+  private lastError: string | null = null;
+  private lastCheckedAt: number | null = null;
   private accounts: BackendGoogleAccount[] = [];
   private activeAccountId: string | null = null;
   private listeners: Set<AuthListener> = new Set();
@@ -192,9 +354,11 @@ export class GoogleOAuthManagerService {
     'https://www.googleapis.com/auth/spreadsheets',
     'https://www.googleapis.com/auth/tasks',
     'https://www.googleapis.com/auth/contacts.readonly',
+    'https://www.googleapis.com/auth/meetings.space.readonly',
+    'https://www.googleapis.com/auth/meetings.space.created',
   ];
 
-  public static readonly SCOPE_MAP: Record<string, string[]> = {
+  public static readonly SCOPE_MAP: Record<CoreGoogleServiceId, string[]> = {
     gmail: ['https://www.googleapis.com/auth/gmail.readonly'],
     calendar: [
       'https://www.googleapis.com/auth/calendar.readonly',
@@ -211,10 +375,15 @@ export class GoogleOAuthManagerService {
     ],
     tasks: ['https://www.googleapis.com/auth/tasks'],
     contacts: ['https://www.googleapis.com/auth/contacts.readonly'],
+    meet: [
+      'https://www.googleapis.com/auth/meetings.space.readonly',
+      'https://www.googleapis.com/auth/meetings.space.created',
+    ],
   };
 
   private constructor() {
-    this.restoreSessionToken();
+    // Purge any legacy browser-persisted access token immediately (credentials are memory/backend only).
+    this.clearLegacyStoredToken();
     this.syncWithBackend();
   }
 
@@ -270,14 +439,16 @@ export class GoogleOAuthManagerService {
   }
 
   public getState(): OAuthState {
-    const isExpired = this.expiresAt ? Date.now() >= this.expiresAt : true;
+    const isExpired = this.expiresAt ? Date.now() >= this.expiresAt : false;
     return {
       accessToken: this.accessToken,
       expiresAt: this.expiresAt,
       grantedScopes: [...this.grantedScopes],
       clientId: this.clientId,
-      hasValidToken: Boolean((this.accessToken && !isExpired) || this.serverConnected),
+      hasValidToken: Boolean((this.accessToken && !isExpired) || (this.serverConnected && !isExpired)),
       serverConnected: this.serverConnected,
+      lastError: this.lastError,
+      lastCheckedAt: this.lastCheckedAt,
       activeAccountId: this.activeAccountId,
       accounts: [...this.accounts],
     };
@@ -304,42 +475,67 @@ export class GoogleOAuthManagerService {
     return required.every((s) => this.grantedScopes.includes(s));
   }
 
-  public async syncWithBackend(): Promise<boolean> {
+  public async syncWithBackend(accountId?: string | null): Promise<boolean> {
+    const targetAccountId = accountId !== undefined ? accountId : this.activeAccountId;
+    this.lastCheckedAt = Date.now();
     try {
-      const res = await originalFetch(slateApiUrl('/api/google/status'));
+      const res = await slateFetch(slateApiUrl('/api/google/status'), undefined, {
+        accountId: targetAccountId,
+      });
       if (res.ok) {
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         this.pkceSupported = Boolean(data.pkceSupported);
         this.accounts = Array.isArray(data.accounts) ? data.accounts : [];
         this.activeAccountId = typeof data.activeAccountId === 'string' ? data.activeAccountId : null;
         if (data.status === 'CONNECTED') {
           this.serverConnected = true;
           this.expiresAt = data.expiresAt || null;
-          this.grantedScopes = data.scopes || [];
+          this.grantedScopes = Array.isArray(data.scopes) ? data.scopes : [];
+          this.lastError = null;
           this.notify();
           return true;
-        } else {
-          this.serverConnected = false;
-          this.accessToken = null;
-          this.expiresAt = null;
-          this.grantedScopes = [];
-          // Browser-session access tokens are intentionally not a fallback for
-          // a persistent Slate connection. The root host is the only OAuth
-          // authority and returns a refreshed status after restart.
-          try { sessionStorage.removeItem('slate_google_oauth'); } catch {}
-          this.notify();
         }
-      } else if (res.status === 503) {
-        this.pkceSupported = false;
         this.serverConnected = false;
         this.accessToken = null;
         this.expiresAt = null;
         this.grantedScopes = [];
-        try { sessionStorage.removeItem('slate_google_oauth'); } catch {}
+        this.lastError =
+          typeof data.error === 'string' && data.error
+            ? data.error
+            : data.status === 'TOKEN_EXPIRED'
+            ? 'Google authorization expired. Reconnect or refresh credentials.'
+            : null;
+        this.clearLegacyStoredToken();
         this.notify();
+        return false;
       }
-    } catch (err) {
-      console.warn('Failed to sync OAuth with backend:', err);
+
+      this.pkceSupported = false;
+      this.serverConnected = false;
+      this.accessToken = null;
+      this.expiresAt = null;
+      this.grantedScopes = [];
+      this.clearLegacyStoredToken();
+
+      if (res.status === 503) {
+        const payload = await res.json().catch(() => ({}));
+        this.lastError =
+          payload?.error || 'Google backend route is unavailable on this local-only Slate host (503).';
+      } else if (res.status === 401) {
+        this.lastError = 'Google authorization expired or missing (401). Please reconnect.';
+      } else if (res.status === 403) {
+        this.lastError = 'Permission denied by Google auth host (403). Check granted scopes.';
+      } else {
+        this.lastError = `Google status check returned HTTP ${res.status}.`;
+      }
+      this.notify();
+    } catch (err: any) {
+      this.serverConnected = false;
+      this.accessToken = null;
+      this.expiresAt = null;
+      this.grantedScopes = [];
+      this.lastError = err?.message || 'Unable to reach the Slate Google auth route.';
+      this.notify();
     }
     return false;
   }
@@ -351,17 +547,24 @@ export class GoogleOAuthManagerService {
 
   public async switchAccount(accountId: string): Promise<boolean> {
     try {
-      const res = await originalFetch(slateApiUrl('/api/google/accounts/switch'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accountId }),
-      });
+      const res = await slateFetch(
+        slateApiUrl('/api/google/accounts/switch'),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accountId }),
+        },
+        { accountId }
+      );
       if (res.ok) {
-        await this.syncWithBackend();
+        await this.syncWithBackend(accountId);
         return true;
       }
-    } catch (err) {
-      console.warn('Failed to switch account on backend:', err);
+      this.lastError = `Account switch rejected (HTTP ${res.status}).`;
+      this.notify();
+    } catch (err: any) {
+      this.lastError = err?.message || 'Failed to switch account on backend.';
+      this.notify();
     }
     return false;
   }
@@ -369,17 +572,24 @@ export class GoogleOAuthManagerService {
   public async disconnectAccount(accountId?: string): Promise<boolean> {
     try {
       const endpoint = accountId ? '/api/google/accounts/disconnect' : '/api/google/disconnect';
-      const res = await originalFetch(slateApiUrl(endpoint), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accountId }),
-      });
+      const res = await slateFetch(
+        slateApiUrl(endpoint),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accountId }),
+        },
+        { accountId: accountId || this.activeAccountId }
+      );
       if (res.ok) {
-        await this.syncWithBackend();
+        await this.syncWithBackend(null);
         return true;
       }
-    } catch (err) {
-      console.warn('Failed to disconnect account on backend:', err);
+      this.lastError = `Disconnect rejected (HTTP ${res.status}).`;
+      this.notify();
+    } catch (err: any) {
+      this.lastError = err?.message || 'Failed to disconnect account on backend.';
+      this.notify();
     }
     return false;
   }
@@ -400,31 +610,36 @@ export class GoogleOAuthManagerService {
       scope: scopes.join(' '),
       callback: async (tokenResponse: GoogleTokenResponse) => {
         if (tokenResponse.error) {
-          console.error('Google OAuth error:', tokenResponse.error);
+          this.lastError = tokenResponse.error_description || tokenResponse.error;
+          this.notify();
           return;
         }
-        
-        // Save token to client session
+
+        // Hold token strictly in memory for the current view; never persist to browser storage.
         const expiresAt = Date.now() + (Number(tokenResponse.expires_in) || 3599) * 1000;
         const scopesList = tokenResponse.scope ? tokenResponse.scope.split(' ') : [];
         this.setRestoredSession(tokenResponse.access_token, expiresAt, scopesList);
 
-        // Persist token to backend disk
+        // Persist token to backend authority only
         try {
-          await originalFetch(slateApiUrl('/api/google/save-token'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              access_token: tokenResponse.access_token,
-              expires_in: tokenResponse.expires_in,
-              scopes: scopesList
-            })
-          });
-          console.log('Saved token to backend.');
+          await slateFetch(
+            slateApiUrl('/api/google/save-token'),
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                access_token: tokenResponse.access_token,
+                expires_in: tokenResponse.expires_in,
+                scopes: scopesList,
+                accountId: this.activeAccountId,
+              }),
+            },
+            { accountId: this.activeAccountId }
+          );
         } catch (e) {
           console.warn('Failed to save token to backend:', e);
         }
-      }
+      },
     });
 
     return this.tokenClient;
@@ -435,26 +650,47 @@ export class GoogleOAuthManagerService {
     scopes?: string[];
     accountId?: string;
     loginHint?: string;
+    _attemptId?: string;
   }): Promise<string> {
+    const ownAttempt = !options?._attemptId;
+    const attemptId =
+      options?._attemptId ||
+      GoogleConnectionProgress.startAttempt(
+        options?.prompt === 'consent' ? 'reconnect' : 'connect',
+        options?.accountId || this.activeAccountId,
+        'Checking Slate Google authorization readiness…'
+      );
+
     // 1. Sync with backend first to check PKCE availability
-    await this.syncWithBackend();
+    await this.syncWithBackend(options?.accountId);
 
     const requestedScopes = options?.scopes || GoogleOAuthManagerService.DEFAULT_SCOPES;
 
     // 2. The root host owns the authorization-code + refresh-token flow.
-    // A Google Identity Services browser token expires when Slate closes and
-    // must never be shown as a durable Workspace connection.
     if (this.pkceSupported) {
-      console.log('Backend supports PKCE. Launching popup redirect.');
+      GoogleConnectionProgress.updateStep(
+        attemptId,
+        'starting_authorization',
+        'completed',
+        `Authorization request prepared (${requestedScopes.length} requested scope${requestedScopes.length === 1 ? '' : 's'}).`
+      );
+      GoogleConnectionProgress.updateStep(
+        attemptId,
+        'waiting_consent',
+        'active',
+        'Opening Google sign-in window. Waiting for Google consent…'
+      );
+
       const width = 500;
       const height = 650;
       const left = window.screen.width / 2 - width / 2;
       const top = window.screen.height / 2 - height / 2;
 
-      const url = new URL(slateApiUrl('/api/google/auth/start'));
+      const url = resolveSlateApiUrlObject('/api/google/auth/start');
       if (options?.prompt) url.searchParams.set('prompt', options.prompt);
       if (options?.accountId) url.searchParams.set('accountId', options.accountId);
       if (options?.loginHint) url.searchParams.set('login_hint', options.loginHint);
+      if (requestedScopes.length > 0) url.searchParams.set('scope', requestedScopes.join(' '));
 
       const popup = window.open(
         url.toString(),
@@ -463,95 +699,196 @@ export class GoogleOAuthManagerService {
       );
 
       if (!popup) {
-        throw new Error('Popup blocked. Please enable popups.');
+        const msg = 'Popup blocked. Please enable popups.';
+        GoogleConnectionProgress.completeFailed(attemptId, 'waiting_consent', msg);
+        throw new Error(msg);
       }
 
       return new Promise((resolve, reject) => {
         const timeout = setTimeout(() => {
           clearInterval(poll);
           try { popup.close(); } catch {}
-          reject(new Error('Google Authorization timed out. Please try again.'));
+          const msg = 'Google Authorization timed out. Please try again.';
+          GoogleConnectionProgress.completeFailed(attemptId, 'waiting_consent', msg);
+          reject(new Error(msg));
         }, 120000);
 
         const poll = setInterval(async () => {
-          const connected = await this.syncWithBackend();
+          const connected = await this.syncWithBackend(options?.accountId);
           if (connected) {
             clearTimeout(timeout);
             clearInterval(poll);
             try { popup.close(); } catch {}
+            GoogleConnectionProgress.updateStep(
+              attemptId,
+              'waiting_consent',
+              'completed',
+              'Google consent completed.'
+            );
+            GoogleConnectionProgress.updateStep(
+              attemptId,
+              'returning_to_slate',
+              'completed',
+              'Session returned to Slate backend authority.'
+            );
+            GoogleConnectionProgress.updateStep(
+              attemptId,
+              'checking_scopes',
+              'active',
+              `Verifying ${this.grantedScopes.length} granted OAuth scope${this.grantedScopes.length === 1 ? '' : 's'}…`
+            );
+            if (ownAttempt) {
+              GoogleConnectionProgress.completeSuccess(attemptId, {
+                accountId: this.activeAccountId,
+                grantedScopeCount: this.grantedScopes.length,
+                confirmedServices: [],
+              });
+            }
             resolve(this.accessToken || 'server-managed');
           } else if (popup.closed) {
             clearTimeout(timeout);
             clearInterval(poll);
-            reject(new Error('Sign-In popup closed.'));
+            const msg = 'Google authorization window was closed before completing consent.';
+            GoogleConnectionProgress.completeCancelled(attemptId, 'waiting_consent', msg);
+            const cancelErr: any = new Error(msg);
+            cancelErr.code = 'CONNECTION_CANCELLED';
+            reject(cancelErr);
           }
         }, 1000);
       });
     }
 
-    throw new Error('Persistent Google connection is not configured on this Slate host. Configure the server OAuth client, then reconnect.');
+    const configError =
+      this.lastError ||
+      'Persistent Google connection is not configured on this Slate host. Configure the server OAuth client, then reconnect.';
+    GoogleConnectionProgress.completeFailed(attemptId, 'starting_authorization', configError);
+    throw new Error(configError);
   }
 
-  public async requestAdditionalScopes(scopes: string[]): Promise<string> {
-    return this.requestAuthorization({
+  public async requestAdditionalScopes(
+    scopes: string[],
+    accountId?: string,
+    _attemptId?: string
+  ): Promise<string> {
+    const attemptId =
+      _attemptId ||
+      GoogleConnectionProgress.startAttempt(
+        'grant_scopes',
+        accountId || this.activeAccountId,
+        `Preparing scope authorization for ${scopes.length} requested scope${scopes.length === 1 ? '' : 's'}…`
+      );
+    const result = await this.requestAuthorization({
       prompt: 'consent',
       scopes,
+      accountId: accountId || this.activeAccountId || undefined,
+      _attemptId: attemptId,
     });
-  }
-
-  public async refreshToken(prompt: string = ''): Promise<string> {
-    const synced = await this.syncWithBackend();
-    if (synced && this.accessToken) {
-      return this.accessToken;
+    if (!_attemptId) {
+      GoogleConnectionProgress.updateStep(
+        attemptId,
+        'checking_scopes',
+        'completed',
+        `Confirmed ${this.grantedScopes.length} granted scope${this.grantedScopes.length === 1 ? '' : 's'}.`
+      );
+      GoogleConnectionProgress.updateStep(
+        attemptId,
+        'loading_services',
+        'completed',
+        'Updated authorized scopes on active account.'
+      );
+      GoogleConnectionProgress.completeSuccess(attemptId, {
+        accountId: this.activeAccountId,
+        grantedScopeCount: this.grantedScopes.length,
+        confirmedServices: [],
+      });
     }
-    return this.requestAuthorization({ prompt });
+    return result;
   }
 
+  public async refreshToken(prompt: string = '', accountId?: string, _attemptId?: string): Promise<string> {
+    const attemptId =
+      _attemptId ||
+      GoogleConnectionProgress.startAttempt(
+        'refresh',
+        accountId || this.activeAccountId,
+        'Checking existing server-managed Google authorization…'
+      );
+    const synced = await this.syncWithBackend(accountId);
+    if (synced && (this.accessToken || this.serverConnected)) {
+      GoogleConnectionProgress.updateStep(
+        attemptId,
+        'starting_authorization',
+        'completed',
+        'Existing server-managed Google session found.'
+      );
+      GoogleConnectionProgress.updateStep(
+        attemptId,
+        'waiting_consent',
+        'skipped',
+        'Consent not needed; active session already valid.'
+      );
+      GoogleConnectionProgress.updateStep(
+        attemptId,
+        'returning_to_slate',
+        'completed',
+        'Session revalidated with Slate backend.'
+      );
+      GoogleConnectionProgress.updateStep(
+        attemptId,
+        'checking_scopes',
+        'active',
+        `Checking ${this.grantedScopes.length} granted OAuth scope${this.grantedScopes.length === 1 ? '' : 's'}…`
+      );
+      if (!_attemptId) {
+        GoogleConnectionProgress.completeSuccess(attemptId, {
+          accountId: this.activeAccountId,
+          grantedScopeCount: this.grantedScopes.length,
+          confirmedServices: [],
+        });
+      }
+      return this.accessToken || 'server-managed';
+    }
+    return this.requestAuthorization({ prompt, accountId, _attemptId: attemptId });
+  }
+
+  /**
+   * Stores an active session token strictly in memory — never in localStorage or sessionStorage.
+   */
   public setRestoredSession(token: string, expiresAt: number, scopes: string[]) {
     this.accessToken = token;
     this.expiresAt = expiresAt;
     this.grantedScopes = [...scopes];
-    try {
-      sessionStorage.setItem(
-        'slate_google_oauth',
-        JSON.stringify({
-          token: this.accessToken,
-          expiresAt: this.expiresAt,
-          scopes: this.grantedScopes,
-        })
-      );
-    } catch {
-      // ignore
-    }
+    this.lastError = null;
+    this.lastCheckedAt = Date.now();
+    this.clearLegacyStoredToken();
     this.notify();
   }
 
-  private restoreSessionToken() {
+  /**
+   * Removes any legacy credential entries from browser storage.
+   */
+  private clearLegacyStoredToken() {
     try {
-      const raw = sessionStorage.getItem('slate_google_oauth');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object' && parsed.token && parsed.expiresAt && Date.now() < parsed.expiresAt) {
-          this.accessToken = parsed.token;
-          this.expiresAt = parsed.expiresAt;
-          this.grantedScopes = Array.isArray(parsed.scopes) ? parsed.scopes : [];
-        }
-      }
+      sessionStorage.removeItem('slate_google_oauth');
     } catch {
-      // Ignore
+      // ignore
+    }
+    try {
+      localStorage.removeItem('slate_google_oauth');
+    } catch {
+      // ignore
     }
   }
 
   public async disconnect(): Promise<void> {
+    const previousAccountId = this.activeAccountId;
     this.serverConnected = false;
     this.accessToken = null;
     this.expiresAt = null;
     this.grantedScopes = [];
-    try {
-      sessionStorage.removeItem('slate_google_oauth');
-    } catch {
-      // Ignore
-    }
+    this.lastError = null;
+    this.lastCheckedAt = Date.now();
+    this.clearLegacyStoredToken();
 
     if (this.tokenRefreshTimer) {
       clearTimeout(this.tokenRefreshTimer);
@@ -561,7 +898,11 @@ export class GoogleOAuthManagerService {
     this.notify();
 
     try {
-      await originalFetch(slateApiUrl('/api/google/disconnect'), { method: 'POST' });
+      await slateFetch(
+        slateApiUrl('/api/google/disconnect'),
+        { method: 'POST' },
+        { accountId: previousAccountId }
+      );
     } catch (err) {
       console.warn('Failed to notify backend of disconnect:', err);
     }

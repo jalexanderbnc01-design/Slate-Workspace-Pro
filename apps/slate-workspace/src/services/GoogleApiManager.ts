@@ -14,8 +14,28 @@ import {
   WorkspaceSearchResult,
 } from '../types/slate';
 import { GoogleAccountManager } from './GoogleAccountManager';
-import { GoogleOAuthManager } from './GoogleOAuthManager';
+import { GoogleOAuthManager, slateApiUrl, slateFetch } from './GoogleOAuthManager';
 import { GoogleLocalStore } from './GoogleLocalStore';
+
+export interface ApprovalRequiredDetails {
+  approvalId: string | null;
+  serviceId: string;
+  operationId: string;
+  accountId: string | null;
+  params: Record<string, any>;
+  body?: any;
+}
+
+export class ApprovalRequiredError extends Error {
+  public readonly code = 'APPROVAL_REQUIRED';
+  public readonly details: ApprovalRequiredDetails;
+
+  constructor(message: string, details: ApprovalRequiredDetails) {
+    super(message);
+    this.name = 'ApprovalRequiredError';
+    this.details = details;
+  }
+}
 
 class GoogleApiManagerService {
   private static instance: GoogleApiManagerService;
@@ -84,11 +104,16 @@ class GoogleApiManagerService {
 
   /** Curated read through the canonical backend (executor-direct). */
   private async prodRead<T = any>(serviceId: string, operationId: string, params: Record<string, any> = {}): Promise<T> {
-    const res = await fetch('/api/google/prod/op', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ serviceId, operationId, params, accountId: this.activeAccountId() }),
-    });
+    const accountId = this.activeAccountId();
+    const res = await slateFetch(
+      slateApiUrl('/api/google/prod/op'),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ serviceId, operationId, params, accountId }),
+      },
+      { accountId }
+    );
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err: any = new Error(json?.error || `Backend ${serviceId}.${operationId} failed (${res.status})`);
@@ -99,45 +124,88 @@ class GoogleApiManagerService {
     return (json.result?.data ?? json.result) as T;
   }
 
-  /** Curated write through the canonical backend with the approval round-trip.
-   * The capability runs at APPROVAL_REQUIRED policy: the first dispatch returns
-   * 202 + approvalId (recorded in the approvals queue / activity log); the
-   * operator's explicit click in the app is treated as the in-app approval
-   * gesture, so the helper decides APPROVE_ONCE and re-dispatches under the
-   * granted approval. Automation/programmatic callers will NOT auto-approve —
-   * they must go through the approvals queue. */
+  /** Curated write through the canonical backend.
+   * Requires explicit user approval whenever the backend returns 202 WAITING_APPROVAL.
+   * Silent auto-approval is intentionally prohibited; callers must surface the approval
+   * request to the user and invoke `approveAndRetryWrite` only after explicit confirmation. */
   private async prodWrite(serviceId: string, operationId: string, params: Record<string, any>, body?: any): Promise<any> {
-    const dispatch = (approvalId: string | null) =>
-      fetch('/api/google/prod/op', {
+    const accountId = this.activeAccountId();
+    const res = await slateFetch(
+      slateApiUrl('/api/google/prod/op'),
+      {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceId, operationId, params, body, accountId: this.activeAccountId(), approvalId }),
-      }).then(async (res) => ({ status: res.status, json: await res.json().catch(() => ({})) }));
-
-    let attempt = await dispatch(null);
-    if (attempt.status === 202 && attempt.json?.status === 'WAITING_APPROVAL') {
-      const approvalId = attempt.json.approvalId || attempt.json.route?.result?.approval?.approvalId || null;
-      if (!approvalId) throw new Error(`${serviceId}.${operationId} is waiting for approval but no approvalId was returned.`);
-      const decideRes = await fetch(`/api/openclaw/approvals/${encodeURIComponent(approvalId)}/decide`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision: 'APPROVE_ONCE' }),
-      });
-      if (!decideRes.ok) throw new Error(`Approval could not be granted (${decideRes.status}).`);
-      attempt = await dispatch(approvalId);
+        body: JSON.stringify({ serviceId, operationId, params, body, accountId, approvalId: null }),
+      },
+      { accountId }
+    );
+    const json = await res.json().catch(() => ({}));
+    if (res.status === 202 && json?.status === 'WAITING_APPROVAL') {
+      const approvalId = json.approvalId || json.route?.result?.approval?.approvalId || null;
+      throw new ApprovalRequiredError(
+        `${serviceId}.${operationId} requires explicit user approval before executing.`,
+        { approvalId, serviceId, operationId, accountId, params, body }
+      );
     }
-    if (!attempt.json?.ok) {
-      const err: any = new Error(attempt.json?.error || attempt.json?.result?.error || `${serviceId}.${operationId} failed (${attempt.status})`);
-      err.code = attempt.json?.code || null;
+    if (!res.ok || !json?.ok) {
+      const err: any = new Error(json?.error || json?.result?.error || `${serviceId}.${operationId} failed (${res.status})`);
+      err.code = json?.code || null;
       throw err;
     }
-    return attempt.json.result?.data ?? attempt.json.result;
+    return json.result?.data ?? json.result;
+  }
+
+  /** Executes a previously queued write only after explicit user confirmation. */
+  public async approveAndRetryWrite(
+    approvalId: string,
+    serviceId: string,
+    operationId: string,
+    params: Record<string, any> = {},
+    body?: any,
+    accountId?: string | null
+  ): Promise<any> {
+    const resolvedAccountId = accountId !== undefined ? accountId : this.activeAccountId();
+    const decideRes = await slateFetch(
+      slateApiUrl(`/api/openclaw/approvals/${encodeURIComponent(approvalId)}/decide`),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision: 'APPROVE_ONCE', accountId: resolvedAccountId }),
+      },
+      { accountId: resolvedAccountId }
+    );
+    if (!decideRes.ok) {
+      throw new Error(`Approval could not be granted (${decideRes.status}).`);
+    }
+    const retryRes = await slateFetch(
+      slateApiUrl('/api/google/prod/op'),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          serviceId,
+          operationId,
+          params,
+          body,
+          accountId: resolvedAccountId,
+          approvalId,
+        }),
+      },
+      { accountId: resolvedAccountId }
+    );
+    const json = await retryRes.json().catch(() => ({}));
+    if (!retryRes.ok || !json?.ok) {
+      const err: any = new Error(json?.error || json?.result?.error || `${serviceId}.${operationId} failed (${retryRes.status})`);
+      err.code = json?.code || null;
+      throw err;
+    }
+    return json.result?.data ?? json.result;
   }
 
   /** Binary passthrough (Drive export / media) via the canonical backend. */
   private async prodBlob(path: string, fallbackError: string): Promise<Blob> {
-    const params = new URLSearchParams({ ...(this.activeAccountId() ? { accountId: this.activeAccountId()! } : {}) });
-    const res = await fetch(`${path}${path.includes('?') ? '&' : '?'}${params.toString()}`);
+    const accountId = this.activeAccountId();
+    const res = await slateFetch(slateApiUrl(path), undefined, { accountId });
     if (!res.ok) {
       const errBody = await res.json().catch(() => ({}));
       const errorMsg = errBody?.error || fallbackError;
@@ -507,10 +575,12 @@ class GoogleApiManagerService {
     else if (mime === 'application/pdf') type = 'pdf';
     else if (mime === 'application/vnd.google-apps.folder') type = 'folder';
     else if (mime.startsWith('image/')) type = 'image';
+    const accId = this.activeAccountId();
     return {
       id: file.id,
       provider: 'google-drive',
       providerFileId: file.id,
+      accountId: accId,
       name: file.name || 'Untitled',
       mimeType: file.mimeType || 'application/octet-stream',
       type,
@@ -534,6 +604,7 @@ class GoogleApiManagerService {
         canEdit: Boolean(file.capabilities?.canEdit),
       },
       metadata: {
+        accountId: accId,
         driveCategory: file.driveCategory,
         thumbnailLink: file.thumbnailLink,
       },
@@ -636,6 +707,100 @@ class GoogleApiManagerService {
   }
 
   /**
+   * Fetches authorized preview bytes for a remote Google Drive/Docs/Sheets item
+   * via the Slate Google proxy (/api/google/prod/drive/*).
+   * Never fabricates content when offline, unauthorized, or unsupported.
+   */
+  public async fetchPreviewFileForDriveItem(item: DriveItem): Promise<{
+    remoteStatus: 'online' | 'offline' | 'unauthorized' | 'unsupported' | 'error';
+    file?: File;
+    message?: string;
+  }> {
+    if (item.type === 'folder') {
+      return {
+        remoteStatus: 'unsupported',
+        message: 'Google Drive folders cannot be rendered inside Universal Preview.',
+      };
+    }
+    if (item.capabilities?.canPreview === false) {
+      return {
+        remoteStatus: 'unsupported',
+        message: 'Remote file permissions restrict preview rendering.',
+      };
+    }
+
+    const accState = GoogleAccountManager.getState();
+    if (accState.status === 'OFFLINE' || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      return {
+        remoteStatus: 'offline',
+        message: 'Workspace is offline. Connect to load remote preview bytes.',
+      };
+    }
+    if (!this.isRealAccountConnected()) {
+      return {
+        remoteStatus: 'unauthorized',
+        message:
+          accState.status === 'TOKEN_EXPIRED'
+            ? 'Google authorization expired. Refresh or reconnect in Workspace APIs & Services.'
+            : 'Google account is not authorized. Connect in Workspace APIs & Services to fetch remote previews.',
+      };
+    }
+
+    const rawId = (item.providerFileId || item.id).replace(/^(doc-|sheet-|file-)/, '');
+    const mime = (item.mimeType || '').toLowerCase();
+    const baseName = item.name.replace(/\.[^/.]+$/, '') || item.name || 'remote-file';
+    const modifiedMs = item.modifiedTime ? new Date(item.modifiedTime).getTime() || Date.now() : Date.now();
+
+    try {
+      let blob: Blob;
+      let fileName = item.name;
+      let targetMime = item.mimeType || 'application/octet-stream';
+
+      if (mime === 'application/vnd.google-apps.document') {
+        targetMime = 'application/pdf';
+        fileName = `${baseName}.pdf`;
+        blob = await this.exportFileContent(rawId, targetMime);
+      } else if (mime === 'application/vnd.google-apps.spreadsheet') {
+        targetMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        fileName = `${baseName}.xlsx`;
+        blob = await this.exportFileContent(rawId, targetMime);
+      } else if (mime === 'application/vnd.google-apps.presentation') {
+        targetMime = 'application/pdf';
+        fileName = `${baseName}.pdf`;
+        blob = await this.exportFileContent(rawId, targetMime);
+      } else if (mime === 'application/vnd.google-apps.drawing') {
+        targetMime = 'image/png';
+        fileName = `${baseName}.png`;
+        blob = await this.exportFileContent(rawId, targetMime);
+      } else if (mime.startsWith('application/vnd.google-apps.')) {
+        return {
+          remoteStatus: 'unsupported',
+          message: `Google Workspace format (${item.mimeType}) cannot be converted to a local preview stream.`,
+        };
+      } else {
+        blob = await this.downloadFileContent(rawId);
+        targetMime = blob.type || targetMime;
+      }
+
+      const file = new File([blob], fileName, { type: targetMime, lastModified: modifiedMs });
+      return { remoteStatus: 'online', file };
+    } catch (err: any) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const lower = msg.toLowerCase();
+      if (lower.includes('permission') || lower.includes('401') || lower.includes('403') || lower.includes('unauthorized')) {
+        return { remoteStatus: 'unauthorized', message: msg };
+      }
+      if (lower.includes('offline') || lower.includes('503') || lower.includes('network') || lower.includes('failed to fetch')) {
+        return { remoteStatus: 'offline', message: msg };
+      }
+      if (lower.includes('unsupported') || lower.includes('conversion') || lower.includes('not supported')) {
+        return { remoteStatus: 'unsupported', message: msg };
+      }
+      return { remoteStatus: 'error', message: msg };
+    }
+  }
+
+  /**
    * Lists all direct children of a given Google Drive folder ID
    */
   public async listFolderContents(folderId: string): Promise<DriveItem[]> {
@@ -677,6 +842,9 @@ class GoogleApiManagerService {
       file: ch.file
         ? {
             id: ch.file.id,
+            provider: 'google-drive',
+            providerFileId: ch.file.id,
+            accountId: this.activeAccountId(),
             name: ch.file.name || 'Untitled',
             mimeType: ch.file.mimeType,
             type: ch.file.mimeType?.includes('document')
@@ -866,7 +1034,7 @@ class GoogleApiManagerService {
 
     while (attempt <= maxRetries) {
       try {
-        const response = await fetch(url, options);
+        const response = await slateFetch(url, options, { accountId: this.activeAccountId() });
 
         // Retry on 429 (Rate Limit) or 503 (Unavailable) or 500 (Internal Server)
         if ((response.status === 429 || response.status === 503 || response.status === 500) && attempt < maxRetries) {
@@ -887,7 +1055,7 @@ class GoogleApiManagerService {
       }
     }
 
-    return fetch(url, options);
+    return slateFetch(url, options, { accountId: this.activeAccountId() });
   }
 
   // ==========================================

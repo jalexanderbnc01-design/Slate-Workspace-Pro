@@ -69,6 +69,8 @@ import { GoogleExportStatusModal } from './GoogleExportStatusModal';
 import { GoogleMirrorManager } from '../../services/GoogleMirrorManager';
 import { GoogleSyncManager } from '../../services/GoogleSyncManager';
 import { GoogleWorkspaceStore, WorkspaceStoreState } from '../../services/GoogleWorkspaceStore';
+import { GoogleExportManager } from '../../services/GoogleExportManager';
+import { buildRemoteDescriptor, SlateRemoteDescriptor } from '../../services/PreviewHandoff';
 import { Database, WifiOff } from 'lucide-react';
 
 export interface SlateWorkspaceAppProps {
@@ -220,6 +222,124 @@ export const SlateWorkspaceApp: React.FC<SlateWorkspaceAppProps> = ({
       unsubSync();
       GoogleSyncManager.stop();
     };
+  }, []);
+
+  const filesRef = useRef<DriveItem[]>(files);
+  useEffect(() => {
+    filesRef.current = files;
+  }, [files]);
+
+  // Listen for authorized Google Drive/Docs/Sheets preview & download proxy requests from Slate Workspace Pro
+  useEffect(() => {
+    const resolveDriveItem = (desc: SlateRemoteDescriptor): DriveItem => {
+      const targetId = desc.providerFileId || desc.id;
+      const existing = filesRef.current.find(
+        (f) => f.id === targetId || f.providerFileId === targetId || f.id === desc.id
+      );
+      if (existing) {
+        return {
+          ...existing,
+          accountId: existing.accountId ?? desc.accountId ?? null,
+        };
+      }
+      const mime = (desc.mimeType || '').toLowerCase();
+      let type: DriveItem['type'] = 'generic';
+      if (mime === 'application/vnd.google-apps.document' || desc.sourceType === 'google-docs') type = 'doc';
+      else if (mime === 'application/vnd.google-apps.spreadsheet' || desc.sourceType === 'google-sheets') type = 'sheet';
+      else if (mime === 'application/vnd.google-apps.presentation' || desc.sourceType === 'google-slides') type = 'slide';
+      else if (mime === 'application/pdf') type = 'pdf';
+      else if (mime === 'application/vnd.google-apps.folder') type = 'folder';
+      else if (mime.startsWith('image/')) type = 'image';
+      return {
+        id: targetId,
+        provider: 'google-drive',
+        providerFileId: targetId,
+        accountId: desc.accountId ?? null,
+        name: desc.name || 'Remote File',
+        mimeType: desc.mimeType || 'application/octet-stream',
+        type,
+        owner: desc.owner || 'Me',
+        modifiedTime: desc.modifiedAt ? new Date(desc.modifiedAt).toISOString() : new Date().toISOString(),
+        size: desc.sizeLabel,
+        webViewLink: desc.webViewLink,
+        capabilities: desc.permissions,
+      };
+    };
+
+    const replyToSource = (source: MessageEventSource | null, origin: string, payload: unknown) => {
+      if (!source || typeof (source as Window).postMessage !== 'function') return;
+      const targetOrigin = origin && origin !== 'null' ? origin : '*';
+      try {
+        (source as Window).postMessage(payload, { targetOrigin });
+      } catch {
+        try {
+          (source as Window).postMessage(payload, '*');
+        } catch {
+          // Ignore postMessage failure
+        }
+      }
+    };
+
+    const onMessage = async (event: MessageEvent) => {
+      if (!event.data || typeof event.data !== 'object') return;
+      const sameOrigin = event.origin === window.location.origin || event.origin === 'null';
+      const localOrigin = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(event.origin);
+      const runOrigin = /^https:\/\/[a-z0-9-]+\.run\.app$/i.test(event.origin);
+      if (!sameOrigin && !localOrigin && !runOrigin) return;
+
+      const msg = event.data as {
+        type?: string;
+        requestId?: string;
+        descriptor?: SlateRemoteDescriptor;
+      };
+      if (!msg.descriptor || typeof msg.descriptor !== 'object') return;
+
+      if (msg.type === 'SLATE_WORKSPACE_FETCH_PREVIEW') {
+        const driveItem = resolveDriveItem(msg.descriptor);
+        const result = await GoogleApiManager.fetchPreviewFileForDriveItem(driveItem);
+        const updatedDescriptor = buildRemoteDescriptor(driveItem, msg.descriptor.sourceType, {
+          remoteStatus: result.remoteStatus,
+          remoteStatusMessage: result.message,
+          file: result.file,
+        });
+        replyToSource(event.source, event.origin, {
+          type: 'SLATE_WORKSPACE_PREVIEW_RESULT',
+          requestId: msg.requestId,
+          descriptor: updatedDescriptor,
+          file: result.file,
+        });
+      } else if (msg.type === 'SLATE_WORKSPACE_DOWNLOAD_REMOTE') {
+        const driveItem = resolveDriveItem(msg.descriptor);
+        if (msg.descriptor.permissions?.canDownload === false || driveItem.capabilities?.canDownload === false) {
+          replyToSource(event.source, event.origin, {
+            type: 'SLATE_WORKSPACE_DOWNLOAD_RESULT',
+            requestId: msg.requestId,
+            ok: false,
+            message: 'Download is restricted by file permissions.',
+          });
+          return;
+        }
+        try {
+          const exportRes = await GoogleExportManager.exportFile(driveItem, undefined, 'desktop');
+          replyToSource(event.source, event.origin, {
+            type: 'SLATE_WORKSPACE_DOWNLOAD_RESULT',
+            requestId: msg.requestId,
+            ok: exportRes.success,
+            message: exportRes.error || (exportRes.success ? `Downloaded ${exportRes.fileName}` : 'Remote download failed.'),
+          });
+        } catch (err: any) {
+          replyToSource(event.source, event.origin, {
+            type: 'SLATE_WORKSPACE_DOWNLOAD_RESULT',
+            requestId: msg.requestId,
+            ok: false,
+            message: err instanceof Error ? err.message : String(err),
+          });
+        }
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
   }, []);
 
   const loadWorkspaceData = async () => {

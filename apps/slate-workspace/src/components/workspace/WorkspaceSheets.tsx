@@ -17,11 +17,13 @@ import {
   Sparkles,
   ExternalLink,
   RefreshCw,
+  Eye,
 } from 'lucide-react';
 import { DriveItem, GoogleServicePermissions } from '../../types/slate';
 import { GoogleSheetEmbedView } from './GoogleSheetEmbedView';
 import { isSheetExplorerItem, getFileTypeMeta } from '../../services/GoogleDriveFileRouter';
 import { ServiceErrorCard } from './ServiceErrorCard';
+import { emitRemoteFileOpenPreview, emitRemoteFileSelected } from '../../services/PreviewHandoff';
 
 interface WorkspaceSheetsProps {
   files: DriveItem[];
@@ -141,6 +143,19 @@ export const WorkspaceSheets: React.FC<WorkspaceSheetsProps> = ({
             </button>
           )}
 
+          {selectedSheet && (
+            <button
+              type="button"
+              data-testid="sheets-open-preview-btn"
+              onClick={() => emitRemoteFileOpenPreview(selectedSheet, 'google-sheets')}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full bg-[#282a2d] hover:bg-[#383b40] text-[#c2e7ff] border border-[#444746] transition cursor-pointer"
+              title="Open selected Google Sheet in Universal Preview"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Preview</span>
+            </button>
+          )}
+
           <a
             href="https://sheets.new"
             target="_blank"
@@ -198,7 +213,11 @@ export const WorkspaceSheets: React.FC<WorkspaceSheetsProps> = ({
                   return (
                     <div
                       key={sheet.id}
-                      onClick={() => setSelectedSheet(sheet)}
+                      onClick={() => {
+                        setSelectedSheet(sheet);
+                        emitRemoteFileSelected(sheet, 'google-sheets');
+                      }}
+                      onDoubleClick={() => emitRemoteFileOpenPreview(sheet, 'google-sheets')}
                       className={`p-3 rounded-2xl border transition cursor-pointer ${
                         isSelected
                           ? 'bg-[#282a2d] border-[#4caf50] text-white shadow-md'

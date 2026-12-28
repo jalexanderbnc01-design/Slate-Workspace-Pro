@@ -48,6 +48,10 @@ export type ServiceConnectionStatus = 'READY' | 'PERMISSION_REQUIRED' | 'CONNECT
 
 export type GoogleServiceId = 'gmail' | 'calendar' | 'drive' | 'docs' | 'sheets' | 'tasks' | 'contacts';
 
+export type CoreGoogleServiceId = GoogleServiceId | 'meet';
+
+export type PersistenceStatus = 'loading' | 'saved' | 'unavailable' | 'error';
+
 export interface ServiceStateInfo {
   authorized: boolean;
   status: ServiceConnectionStatus;
@@ -145,6 +149,7 @@ export interface DriveItem {
   /** Canonical remote identity. `id` remains for existing Workspace UI compatibility. */
   provider?: 'google-drive';
   providerFileId?: string;
+  accountId?: string | null;
   name: string;
   mimeType: string;
   type: 'folder' | 'doc' | 'sheet' | 'slide' | 'pdf' | 'image' | 'generic';

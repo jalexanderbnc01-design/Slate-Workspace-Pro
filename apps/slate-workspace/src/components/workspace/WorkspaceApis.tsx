@@ -61,10 +61,23 @@ import {
   GoogleApiItem,
   GoogleApiEndpoint,
 } from '../../data/googleApisData';
-import { GoogleOAuthManager, GoogleOAuthManagerService, OAuthState } from '../../services/GoogleOAuthManager';
-import { GoogleAccountManager } from '../../services/GoogleAccountManager';
+import {
+  CORE_GOOGLE_SERVICES,
+  CoreGoogleServiceDefinition,
+  GoogleOAuthManager,
+  GoogleOAuthManagerService,
+  OAuthState,
+  slateApiUrl,
+  slateFetch,
+} from '../../services/GoogleOAuthManager';
+import { AccountState, GoogleAccountManager } from '../../services/GoogleAccountManager';
+import { AccountGoogleSettings, GoogleSyncManager } from '../../services/GoogleSyncManager';
 import { WorkspaceGoogleServicesPanel } from './WorkspaceGoogleServicesPanel';
-import { GoogleAuthStatus } from '../../types/slate';
+import { CoreGoogleServiceId, GoogleAuthStatus, PersistenceStatus } from '../../types/slate';
+import {
+  ConnectionProgressAttemptState,
+  GoogleConnectionProgress,
+} from '../../services/GoogleConnectionProgress';
 
 interface WorkspaceApisProps {
   authStatus: GoogleAuthStatus;
@@ -171,8 +184,24 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'authorized' | 'needs_scope'>('all');
 
-  // OAuth State
+  // OAuth, Account & Local Persistence State
   const [oauthState, setOauthState] = useState<OAuthState>(GoogleOAuthManager.getState());
+  const [accountState, setAccountState] = useState<AccountState>(GoogleAccountManager.getState());
+  const [storageState, setStorageState] = useState<{ status: PersistenceStatus; message: string | null }>(() =>
+    GoogleSyncManager.getStorageStatus()
+  );
+  const [accountSettings, setAccountSettings] = useState<AccountGoogleSettings>(() =>
+    GoogleSyncManager.getAccountSettings(GoogleAccountManager.getState().activeAccountId)
+  );
+  const [serviceActionState, setServiceActionState] = useState<Record<string, { busy?: boolean; lastCheckedAt?: string; error?: string | null; status?: string }>>({});
+  const [confirmModal, setConfirmModal] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    destructive?: boolean;
+    onConfirm: () => Promise<void> | void;
+  } | null>(null);
+  const [isConfirmBusy, setIsConfirmBusy] = useState<boolean>(false);
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
   // Playground / Request Builder State
@@ -190,11 +219,9 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
   const [responseHeaders, setResponseHeaders] = useState<Record<string, string>>({});
   const [selectedEndpointScope, setSelectedEndpointScope] = useState<string | null>(null);
 
-  // Backend execution (Phase 2 §4): operations run through the canonical Slate
+  // Backend execution: operations run through the canonical same-origin Slate
   // backend executor — discovery-validated, credential-injected server-side.
-  // No tokens and no arbitrary URLs flow through this browser context.
-  const BACKEND_BASE = 'http://127.0.0.1:3002';
-  const [backendServices, setBackendServices] = useState<Array<{ serviceId: string; serviceName: string; version: string; connectionStatus: string }>>([]);
+  const [backendServices, setBackendServices] = useState<Array<{ serviceId: string; serviceName: string; version: string; connectionStatus: string; lastVerification?: { at: string; error: string | null; operational: boolean; authorized: boolean } | null }>>([]);
   const [execServiceId, setExecServiceId] = useState<string>('');
   const [backendOps, setBackendOps] = useState<Array<{ id: string; httpMethod: string; pathTemplate: string; scopes: string[]; parameters: Record<string, any> }>>([]);
   const [execOperationId, setExecOperationId] = useState<string>('');
@@ -210,34 +237,71 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
   // Scope requester modal / action state
   const [requestingScope, setRequestingScope] = useState<boolean>(false);
   const [scopeRequestFeedback, setScopeRequestFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [connectionProgress, setConnectionProgress] = useState<ConnectionProgressAttemptState>(() =>
+    GoogleConnectionProgress.getState()
+  );
+
+  const effectiveAccountId = accountState.activeAccountId || oauthState.activeAccountId || null;
 
   useEffect(() => {
-    const unsub = GoogleOAuthManager.subscribe((state) => {
+    const unsubOAuth = GoogleOAuthManager.subscribe((state) => {
       setOauthState(state);
     });
-    return unsub;
+    const unsubAccount = GoogleAccountManager.subscribe((state) => {
+      setAccountState(state);
+      const nextSettings = GoogleSyncManager.getAccountSettings(state.activeAccountId);
+      setAccountSettings(nextSettings);
+    });
+    const unsubStorage = GoogleSyncManager.subscribeStorageStatus((status) => {
+      setStorageState(status);
+    });
+    const unsubProgress = GoogleConnectionProgress.subscribe((progress) => {
+      setConnectionProgress(progress);
+      if (progress.status === 'succeeded' && progress.attemptId) {
+        slateFetch(slateApiUrl('/api/google/services'), undefined, {
+          accountId: progress.accountId || GoogleAccountManager.getState().activeAccountId,
+        })
+          .then((r) => r.json())
+          .then((json) => {
+            if (json.ok) {
+              setBackendServices((json.services || []).filter((s: any) => s.configurationStatus === 'CONFIGURED'));
+            }
+          })
+          .catch(() => {});
+      }
+    });
+    return () => {
+      unsubOAuth();
+      unsubAccount();
+      unsubStorage();
+      unsubProgress();
+    };
   }, []);
 
   // Load CONFIGURED backend services for the executor dropdown.
   useEffect(() => {
-    fetch(`${BACKEND_BASE}/api/google/services`)
+    slateFetch(slateApiUrl('/api/google/services'), undefined, { accountId: effectiveAccountId })
       .then((r) => r.json())
       .then((json) => {
         if (json.ok) setBackendServices((json.services || []).filter((s: any) => s.configurationStatus === 'CONFIGURED'));
       })
       .catch(() => {});
-  }, []);
+  }, [effectiveAccountId]);
 
   // Load operations for the selected backend service.
   useEffect(() => {
     if (!execServiceId) { setBackendOps([]); setExecOperationId(''); return; }
     const svc = backendServices.find((s) => s.serviceId === execServiceId);
     const ver = svc?.version ? `&version=${encodeURIComponent(svc.version)}` : '';
-    fetch(`${BACKEND_BASE}/api/google/services/operations?serviceId=${encodeURIComponent(execServiceId)}${ver}`)
+    slateFetch(
+      slateApiUrl(`/api/google/services/operations?serviceId=${encodeURIComponent(execServiceId)}${ver}`),
+      undefined,
+      { accountId: effectiveAccountId }
+    )
       .then((r) => r.json())
       .then((json) => { if (json.ok) setBackendOps(json.operations || []); })
       .catch(() => setBackendOps([]));
-  }, [execServiceId]);
+  }, [execServiceId, effectiveAccountId, backendServices]);
 
   // Selecting a backend operation presets method, path and a required-params skeleton.
   const handleSelectBackendOperation = (operationId: string) => {
@@ -249,11 +313,22 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
     setRequestUrl(`discovery://${execServiceId}/${op.pathTemplate}`);
     setSelectedEndpointScope(op.scopes?.[0] || null);
     const skeleton: Record<string, any> = {};
-    for (const [name, spec] of Object.entries(op.parameters || {})) {
+    for (const [name, rawSpec] of Object.entries(op.parameters || {})) {
+      const spec = rawSpec as { required?: boolean; enum?: any[] };
       if (spec.required) skeleton[name] = spec.enum ? spec.enum[0] : '';
     }
     setExecParams(JSON.stringify(skeleton, null, 2));
-    try { localStorage.setItem('slate_apis_last_operation', JSON.stringify({ serviceId: execServiceId, operationId })); } catch {}
+    GoogleSyncManager.updateAccountPreferences(
+      {
+        lastApiOperation: {
+          serviceId: execServiceId,
+          operationId,
+          at: new Date().toISOString(),
+        },
+      },
+      effectiveAccountId
+    );
+    setAccountSettings(GoogleSyncManager.getAccountSettings(effectiveAccountId));
   };
 
 
@@ -303,19 +378,20 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
   const [isVolumeChartExpanded, setIsVolumeChartExpanded] = useState<boolean>(true);
   const [isPingingApi, setIsPingingApi] = useState<boolean>(false);
 
-  // Google API Daily Quota & Threshold Configuration State
-  const [dailyThreshold, setDailyThreshold] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem('slate_daily_api_threshold');
-      return saved ? Math.max(10, parseInt(saved, 10)) : 500;
-    } catch {
-      return 500;
-    }
-  });
+  // Google API Daily Quota & Threshold Configuration State (reusing GoogleSyncManager per account)
+  const [dailyThreshold, setDailyThreshold] = useState<number>(() =>
+    GoogleSyncManager.getAccountSettings(effectiveAccountId).preferences.dailyApiThreshold || 250
+  );
   const [thresholdInputVal, setThresholdInputVal] = useState<string>(() => String(dailyThreshold));
   const [warningSensitivity, setWarningSensitivity] = useState<'standard' | 'proactive' | 'strict'>('proactive');
   const [isBannerDismissed, setIsBannerDismissed] = useState<boolean>(false);
   const [thresholdSaveFeedback, setThresholdSaveFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    const savedThreshold = GoogleSyncManager.getAccountSettings(effectiveAccountId).preferences.dailyApiThreshold || 250;
+    setDailyThreshold(savedThreshold);
+    setThresholdInputVal(String(savedThreshold));
+  }, [effectiveAccountId]);
 
   // Google API Daily Quota Reset Countdown (Midnight Pacific Time / 00:00 PT)
   const calculateSecondsUntilQuotaReset = (): { seconds: number; formattedResetTarget: string } => {
@@ -410,18 +486,15 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
     return 'healthy';
   }, [isThresholdExceeded, isThresholdApproaching]);
 
-  // Save Threshold Handler
+  // Save Threshold Handler (per-account via GoogleSyncManager)
   const handleSaveThreshold = (newThreshold: number) => {
     const valid = Math.max(10, Math.min(100000, newThreshold));
     setDailyThreshold(valid);
     setThresholdInputVal(String(valid));
     setIsBannerDismissed(false);
-    try {
-      localStorage.setItem('slate_daily_api_threshold', String(valid));
-    } catch {
-      // ignore
-    }
-    setThresholdSaveFeedback(`Daily threshold set to ${valid.toLocaleString()} calls/day`);
+    GoogleSyncManager.updateAccountPreferences({ dailyApiThreshold: valid }, effectiveAccountId);
+    setAccountSettings(GoogleSyncManager.getAccountSettings(effectiveAccountId));
+    setThresholdSaveFeedback(`Daily threshold set to ${valid.toLocaleString()} calls/day for current account`);
     setTimeout(() => setThresholdSaveFeedback(null), 4000);
   };
 
@@ -495,25 +568,16 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
     });
   };
 
-  // Quick live ping / test endpoint to visualize real-time tracking
+  // Quick live ping / test endpoint through safe same-origin wrapper
   const handleQuickPing = async () => {
     setIsPingingApi(true);
     const t0 = performance.now();
     try {
-      if (oauthState.accessToken) {
-        const res = await fetch(
-          `https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${oauthState.accessToken}`
-        );
-        const t1 = performance.now();
-        const latency = Math.round(t1 - t0);
-        recordApiCall(latency, res.ok);
-      } else {
-        // Ping public Google discovery API or mock ping
-        const res = await fetch('https://www.googleapis.com/discovery/v1/apis?name=drive&preferred=true');
-        const t1 = performance.now();
-        const latency = Math.round(t1 - t0);
-        recordApiCall(latency, res.ok);
-      }
+      const res = await slateFetch(slateApiUrl('/api/google/status'), undefined, {
+        accountId: effectiveAccountId,
+      });
+      const t1 = performance.now();
+      recordApiCall(Math.round(t1 - t0), res.ok);
     } catch {
       const t1 = performance.now();
       recordApiCall(Math.round(t1 - t0), false);
@@ -602,25 +666,142 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
     });
   }, [selectedCategory, searchQuery, statusFilter, oauthState.grantedScopes]);
 
-  // Load endpoint into playground
+  // Load endpoint into playground without exposing bearer tokens in URLs
   const handleLoadEndpoint = (endpoint: GoogleApiEndpoint, api: GoogleApiItem) => {
     setRequestMethod(endpoint.method);
-    let resolvedUrl = endpoint.url;
-    // If token info URL or empty parameter, prepare nicely
-    if (resolvedUrl.includes('access_token=') && oauthState.accessToken) {
-      resolvedUrl = resolvedUrl.replace('access_token=', `access_token=${oauthState.accessToken}`);
-    }
-    setRequestUrl(resolvedUrl);
+    setRequestUrl(endpoint.url);
     setRequestBody(endpoint.sampleBody || '');
     setSelectedEndpointScope(endpoint.scopeNeeded || api.primaryScope || null);
     setActiveTab('playground');
   };
 
-  // Execute Live HTTP Request in Playground
-  const handleExecuteRequest = async () => {
-    if (execServiceId && execOperationId) {
-      return handleExecuteBackendCall();
+  // Core per-service helpers
+  const getServiceAllScopes = (svc: CoreGoogleServiceDefinition): string[] =>
+    Array.from(new Set([...svc.readScopes, ...svc.writeScopes]));
+
+  const handleToggleCoreService = (svc: CoreGoogleServiceDefinition) => {
+    const currentlyEnabled = accountSettings.enabledServices[svc.id] !== false;
+    GoogleSyncManager.setServiceEnabled(svc.id, !currentlyEnabled, effectiveAccountId);
+    setAccountSettings(GoogleSyncManager.getAccountSettings(effectiveAccountId));
+  };
+
+  const handleTestCoreService = async (svc: CoreGoogleServiceDefinition) => {
+    setServiceActionState((prev) => ({
+      ...prev,
+      [svc.id]: { ...prev[svc.id], busy: true, error: null },
+    }));
+    try {
+      const res = await slateFetch(
+        slateApiUrl('/api/google/services/verify'),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ serviceId: svc.backendServiceId, accountId: effectiveAccountId }),
+        },
+        { accountId: effectiveAccountId }
+      );
+      const json = await res.json().catch(() => ({}));
+      const nowIso = new Date().toLocaleTimeString();
+      if (!res.ok || !json.ok) {
+        const msg =
+          json?.error ||
+          (res.status === 503
+            ? 'Offline / local-only host: Google backend route unavailable (503).'
+            : res.status === 401
+            ? 'Authorization expired or missing (401).'
+            : res.status === 403
+            ? 'Permission denied (403). Grant required scopes.'
+            : `Check failed (HTTP ${res.status}).`);
+        setServiceActionState((prev) => ({
+          ...prev,
+          [svc.id]: { busy: false, lastCheckedAt: nowIso, error: msg, status: res.status === 401 ? 'expired' : res.status === 403 ? 'denied' : 'offline' },
+        }));
+      } else {
+        setServiceActionState((prev) => ({
+          ...prev,
+          [svc.id]: {
+            busy: false,
+            lastCheckedAt: nowIso,
+            error: json.lastVerification?.error || null,
+            status: json.lastVerification?.operational ? 'operational' : 'checked',
+          },
+        }));
+      }
+      await GoogleOAuthManager.syncWithBackend(effectiveAccountId);
+    } catch (err: any) {
+      setServiceActionState((prev) => ({
+        ...prev,
+        [svc.id]: {
+          busy: false,
+          lastCheckedAt: new Date().toLocaleTimeString(),
+          error: err?.message || 'Could not reach Slate Google verification route.',
+          status: 'offline',
+        },
+      }));
     }
+  };
+
+  const handleGrantCoreServiceScopes = async (svc: CoreGoogleServiceDefinition) => {
+    const allScopes = getServiceAllScopes(svc);
+    GoogleSyncManager.recordConsentMetadata(svc.id, allScopes, effectiveAccountId);
+    setAccountSettings(GoogleSyncManager.getAccountSettings(effectiveAccountId));
+    setRequestingScope(true);
+    setScopeRequestFeedback(null);
+    try {
+      const ok = await GoogleAccountManager.requestServiceScopes(allScopes, effectiveAccountId);
+      if (ok) {
+        setScopeRequestFeedback({
+          type: 'success',
+          message: `Authorization updated for ${svc.name}.`,
+        });
+      } else {
+        setScopeRequestFeedback({
+          type: 'error',
+          message: GoogleAccountManager.getState().errorMessage || `Could not authorize ${svc.name}.`,
+        });
+      }
+    } catch (err: any) {
+      setScopeRequestFeedback({
+        type: 'error',
+        message: err?.message || `Could not authorize ${svc.name}.`,
+      });
+    } finally {
+      setRequestingScope(false);
+    }
+  };
+
+  const handleConfirmRevokeAccount = (targetId?: string, label?: string) => {
+    setConfirmModal({
+      title: targetId ? `Revoke access for ${label || targetId}?` : 'Revoke Google account access?',
+      description:
+        'This disconnects the selected Google account from Slate, clears its locally saved Google service preferences, and requires re-authorization before future Google API calls.',
+      confirmLabel: 'Confirm Revoke',
+      destructive: true,
+      onConfirm: async () => {
+        if (targetId) {
+          await GoogleAccountManager.removeAccount(targetId);
+        } else {
+          await GoogleAccountManager.disconnect(true);
+        }
+        setAccountSettings(GoogleSyncManager.getAccountSettings(GoogleAccountManager.getState().activeAccountId));
+        setScopeRequestFeedback({ type: 'success', message: 'Google account access revoked and local settings cleared.' });
+      },
+    });
+  };
+
+  const handleSwitchAccount = async (accountId: string) => {
+    const ok = await GoogleAccountManager.switchAccount(accountId);
+    setAccountSettings(GoogleSyncManager.getAccountSettings(accountId));
+    setScopeRequestFeedback({
+      type: ok ? 'success' : 'error',
+      message: ok
+        ? 'Switched account and revalidated live session.'
+        : 'Switched local settings bucket, but live Google session could not be verified on this host.',
+    });
+  };
+
+  // Run the actual HTTP request inside Playground (called directly for reads, or after explicit confirmation for writes)
+  const executeDirectRequest = async () => {
     if (!requestUrl.trim()) return;
 
     setIsLoadingResponse(true);
@@ -634,7 +815,6 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
     try {
       const headers: Record<string, string> = {};
 
-      // Parse custom headers
       if (requestHeaders.trim()) {
         try {
           const lines = requestHeaders.split('\n');
@@ -643,18 +823,12 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
             if (idx > 0) {
               const k = line.substring(0, idx).trim();
               const v = line.substring(idx + 1).trim();
-              if (k && v) headers[k] = v;
+              if (k && v && k.toLowerCase() !== 'authorization') headers[k] = v;
             }
           }
         } catch {
           // ignore
         }
-      }
-
-      // Add Authorization Bearer Token if available and not explicitly disabled
-      const token = oauthState.accessToken;
-      if (token && !headers['Authorization'] && !requestUrl.includes('key=')) {
-        headers['Authorization'] = `Bearer ${token}`;
       }
 
       if (['POST', 'PUT', 'PATCH'].includes(requestMethod) && !headers['Content-Type']) {
@@ -670,7 +844,7 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
         options.body = requestBody;
       }
 
-      const res = await fetch(requestUrl, options);
+      const res = await slateFetch(requestUrl, options, { accountId: effectiveAccountId });
       const endTime = performance.now();
       const latencyMs = Math.round(endTime - startTime);
       setResponseLatency(latencyMs);
@@ -697,14 +871,13 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
       const latencyMs = Math.round(endTime - startTime);
       setResponseLatency(latencyMs);
       setResponseStatus(0);
-      setResponseStatusText('Network / CORS Error');
+      setResponseStatusText('Network / Offline Error');
       recordApiCall(latencyMs, false);
       setResponseData(
         JSON.stringify(
           {
             error: 'Request failed',
-            message: err?.message || 'Could not connect to Google API endpoint.',
-            tip: 'Check your network connection, ensure the URL is valid, or verify that the API is enabled in Google Cloud Console.',
+            message: err?.message || 'Could not reach the Google proxy route.',
           },
           null,
           2
@@ -715,9 +888,34 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
     }
   };
 
-  // Execute a discovery-validated operation through the canonical Slate
-  // backend executor (/api/google/api-call → Capability Router).
-  const handleExecuteBackendCall = async () => {
+  // Execute HTTP Request in Playground — mutating calls require explicit user approval
+  const handleExecuteRequest = async () => {
+    const isMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(requestMethod);
+    if (isMutating) {
+      setConfirmModal({
+        title: `Confirm ${requestMethod} Google API write request`,
+        description: `This action sends a mutating ${requestMethod} request to ${requestUrl}${effectiveAccountId ? ` (account: ${effectiveAccountId})` : ''}. Proceed only if you intend to modify remote data.`,
+        confirmLabel: `Approve ${requestMethod}`,
+        destructive: requestMethod === 'DELETE',
+        onConfirm: async () => {
+          if (execServiceId && execOperationId) {
+            await handleExecuteBackendCall(true);
+          } else {
+            await executeDirectRequest();
+          }
+        },
+      });
+      return;
+    }
+
+    if (execServiceId && execOperationId) {
+      return handleExecuteBackendCall(false);
+    }
+    return executeDirectRequest();
+  };
+
+  // Execute a discovery-validated operation through the canonical same-origin Slate backend executor.
+  const handleExecuteBackendCall = async (approvedByUser: boolean = false) => {
     setIsLoadingResponse(true);
     setResponseStatus(null);
     setResponseStatusText(null);
@@ -739,32 +937,59 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
 
     const svc = backendServices.find((s) => s.serviceId === execServiceId);
     try {
-      const res = await fetch(`${BACKEND_BASE}/api/google/api-call`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          serviceId: execServiceId,
-          version: svc?.version,
-          operationId: execOperationId,
-          params: parsedParams,
-          ...(pendingApprovalId ? { approvalId: pendingApprovalId } : {}),
-          ...(requestBody.trim() && ['POST', 'PUT', 'PATCH'].includes(requestMethod) ? { body: JSON.parse(requestBody) } : {}),
-        }),
-      });
-      const route = await res.json();
+      if (approvedByUser && pendingApprovalId) {
+        const decideRes = await slateFetch(
+          slateApiUrl(`/api/openclaw/approvals/${encodeURIComponent(pendingApprovalId)}/decide`),
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ decision: 'APPROVE_ONCE', accountId: effectiveAccountId }),
+          },
+          { accountId: effectiveAccountId }
+        );
+        if (!decideRes.ok) {
+          throw new Error(`Approval decision rejected (HTTP ${decideRes.status}).`);
+        }
+      }
+
+      const res = await slateFetch(
+        slateApiUrl('/api/google/api-call'),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            serviceId: execServiceId,
+            version: svc?.version,
+            operationId: execOperationId,
+            params: parsedParams,
+            accountId: effectiveAccountId,
+            ...(pendingApprovalId ? { approvalId: pendingApprovalId } : {}),
+            ...(requestBody.trim() && ['POST', 'PUT', 'PATCH'].includes(requestMethod) ? { body: JSON.parse(requestBody) } : {}),
+          }),
+        },
+        { accountId: effectiveAccountId }
+      );
+      const route = await res.json().catch(() => ({}));
       const latencyMs = Math.round(performance.now() - startTime);
       setResponseLatency(latencyMs);
       recordApiCall(latencyMs, res.ok);
 
       if (res.status === 202 || route.status === 'WAITING_APPROVAL') {
+        const approvalId = route.approvalId || route.result?.approval?.approvalId || null;
+        setPendingApprovalId(approvalId);
         setResponseStatus(202);
         setResponseStatusText('Waiting Approval');
-        setResponseData(JSON.stringify({
-          note: 'This capability runs at APPROVAL_REQUIRED policy. Approve it in Slate (approvals queue), press Approve below or re-execute; the executor re-runs the same operation under the granted approval.',
-          approvalId: route.approvalId || route.result?.approval?.approvalId || null,
-          approval: route.result?.approval || route.approval || null,
-        }, null, 2));
-        setPendingApprovalId(route.approvalId || route.result?.approval?.approvalId || null);
+        setResponseData(
+          JSON.stringify(
+            {
+              note: 'This remote write requires explicit user approval before it executes.',
+              approvalId,
+              approval: route.result?.approval || route.approval || null,
+            },
+            null,
+            2
+          )
+        );
       } else if (!res.ok) {
         setResponseStatus(res.status);
         setResponseStatusText(route.code || 'Rejected');
@@ -783,7 +1008,13 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
       setResponseStatus(0);
       setResponseStatusText('Slate Backend Unreachable');
       recordApiCall(latencyMs, false);
-      setResponseData(JSON.stringify({ error: 'Request failed', message: err?.message || 'Could not reach the Slate backend on 127.0.0.1:3002.' }, null, 2));
+      setResponseData(
+        JSON.stringify(
+          { error: 'Request failed', message: err?.message || 'Could not reach the same-origin Slate Google proxy.' },
+          null,
+          2
+        )
+      );
     } finally {
       setIsLoadingResponse(false);
     }
@@ -1542,8 +1773,251 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
 
             {/* Main API List & Cards */}
             <div className="flex-1 p-5 overflow-y-auto space-y-4">
-              {/* Backend Google Service Registry (Phase 2 §3/§6) */}
-              <WorkspaceGoogleServicesPanel />
+              {/* Connected Google Account Identity, Switcher & Local Persistence Status */}
+              <div className="rounded-2xl bg-[#1e2022] border border-[#444746] p-4 space-y-3" data-testid="google-account-settings-bar">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-sm font-bold text-white tracking-tight">Connected Google Account</h2>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          oauthState.hasValidToken
+                            ? 'bg-[#0f2e1b] text-[#81c995] border-[#1e6138]'
+                            : accountState.status === 'TOKEN_EXPIRED'
+                            ? 'bg-[#3f191b] text-[#ffb4ab] border-[#602528]'
+                            : 'bg-[#282a2d] text-[#c4c7c5] border-[#444746]'
+                        }`}
+                      >
+                        {oauthState.hasValidToken
+                          ? 'Connected (Live)'
+                          : accountState.status === 'TOKEN_EXPIRED'
+                          ? 'Expired'
+                          : 'Offline / Not Connected'}
+                      </span>
+                      <span
+                        data-testid="persistence-status-badge"
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                          storageState.status === 'saved' && accountState.storageStatus === 'saved'
+                            ? 'bg-[#0f2e1b]/60 text-[#81c995] border-[#1e6138]'
+                            : storageState.status === 'loading'
+                            ? 'bg-[#282a2d] text-[#a8c7fa] border-[#444746]'
+                            : storageState.status === 'unavailable' || accountState.storageStatus === 'unavailable'
+                            ? 'bg-[#302313] text-[#ffd27a] border-[#664400]'
+                            : 'bg-[#3f191b] text-[#ffb4ab] border-[#602528]'
+                        }`}
+                      >
+                        {storageState.status === 'loading'
+                          ? 'Loading settings…'
+                          : storageState.status === 'unavailable' || accountState.storageStatus === 'unavailable'
+                          ? 'Storage unavailable'
+                          : storageState.status === 'error' || accountState.storageStatus === 'error'
+                          ? 'Storage error / recovered'
+                          : 'Saved locally (non-secret)'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#c4c7c5]">
+                      {accountState.profile
+                        ? `${accountState.profile.name} (${accountState.profile.email})`
+                        : accountState.accounts.find((a) => a.id === effectiveAccountId)
+                        ? `Saved profile ref: ${accountState.accounts.find((a) => a.id === effectiveAccountId)?.email} — live session not verified`
+                        : 'No live Google account connected. Settings below use same-origin Google routes and never fabricate live status.'}
+                    </p>
+                    {(storageState.message || accountState.storageMessage) && (
+                      <p className="text-[11px] text-[#ffd27a]">
+                        {storageState.message || accountState.storageMessage}
+                      </p>
+                    )}
+                    {oauthState.lastError && (
+                      <p className="text-[11px] text-[#ffb4ab]" data-testid="oauth-runtime-error">
+                        Runtime check: {oauthState.lastError}
+                      </p>
+                    )}
+                    {oauthState.lastCheckedAt && (
+                      <p className="text-[10px] font-mono text-[#8e918f]">
+                        Last live check: {new Date(oauthState.lastCheckedAt).toLocaleTimeString()} · Active account ID: {effectiveAccountId || 'none'}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      onClick={() => GoogleOAuthManager.syncWithBackend(effectiveAccountId)}
+                      className="px-3 py-1.5 rounded-xl bg-[#282a2d] hover:bg-[#333538] border border-[#444746] text-xs font-semibold text-[#e2e2e6] flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      Revalidate Status
+                    </button>
+                    <button
+                      onClick={() => handleRefreshToken()}
+                      disabled={isRefreshingToken}
+                      className="px-3 py-1.5 rounded-xl bg-[#004a77] hover:bg-[#005b94] text-[#c2e7ff] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                      {oauthState.hasValidToken ? 'Refresh' : 'Reconnect'}
+                    </button>
+                    {(oauthState.hasValidToken || effectiveAccountId) && (
+                      <button
+                        onClick={() =>
+                          handleConfirmRevokeAccount(
+                            effectiveAccountId || undefined,
+                            accountState.accounts.find((a) => a.id === effectiveAccountId)?.email
+                          )
+                        }
+                        className="px-3 py-1.5 rounded-xl bg-[#3f191b] hover:bg-[#532022] border border-[#602528] text-[#ffb4ab] text-xs font-semibold cursor-pointer"
+                      >
+                        Revoke / Disconnect
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {accountState.accounts.length > 0 && (
+                  <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#333538]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#8e918f]">
+                      Account Switcher (isolated settings):
+                    </span>
+                    {accountState.accounts.map((acc) => {
+                      const isActive = acc.id === effectiveAccountId;
+                      return (
+                        <button
+                          key={acc.id}
+                          onClick={() => handleSwitchAccount(acc.id)}
+                          data-testid={`account-switch-${acc.id}`}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                            isActive
+                              ? 'bg-[#004a77] border-[#4d93c4] text-[#c2e7ff]'
+                              : 'bg-[#16181a] border-[#444746] text-[#c4c7c5] hover:border-[#8e918f]'
+                          }`}
+                        >
+                          {acc.email}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Core 8 Google Services Settings Grid */}
+              <div className="rounded-2xl bg-[#1e2022] border border-[#444746] p-4 space-y-3" data-testid="core-google-services-grid">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-bold text-white tracking-tight">Google Services Managed in Slate (8 Core Services)</h2>
+                    <p className="text-[11px] text-[#8e918f]">
+                      Manage account preferences, OAuth scopes, read/write access, and connection checks in one place. Actual work stays in each service&apos;s destination app.
+                    </p>
+                  </div>
+                  <span className="text-[10px] text-[#c4c7c5] bg-[#16181a] border border-[#333538] rounded-lg px-2.5 py-1">
+                    Credentials stay server-side · never in browser storage
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+                  {CORE_GOOGLE_SERVICES.map((svc) => {
+                    const enabled = accountSettings.enabledServices[svc.id] !== false;
+                    const allScopes = getServiceAllScopes(svc);
+                    const grantedRead = svc.readScopes.filter((s) => oauthState.grantedScopes.includes(s));
+                    const grantedWrite = svc.writeScopes.filter((s) => oauthState.grantedScopes.includes(s));
+                    const missingScopes = allScopes.filter((s) => !oauthState.grantedScopes.includes(s));
+                    const actionState = serviceActionState[svc.id];
+                    const hasAllRead = svc.readScopes.length > 0 && grantedRead.length === svc.readScopes.length;
+                    const hasAnyWrite = grantedWrite.length > 0;
+                    const backendSvc = backendServices.find((b) => b.serviceId === svc.backendServiceId);
+                    const lastCheck = actionState?.lastCheckedAt || (backendSvc?.lastVerification?.at ? new Date(backendSvc.lastVerification.at).toLocaleTimeString() : oauthState.lastCheckedAt ? new Date(oauthState.lastCheckedAt).toLocaleTimeString() : null);
+
+                    const connBadge = !oauthState.hasValidToken
+                      ? { label: actionState?.status === 'expired' ? 'Expired' : actionState?.status === 'denied' ? 'Denied' : 'Offline / Disconnected', cls: 'bg-[#302313] text-[#ffd27a] border-[#664400]' }
+                      : missingScopes.length === 0
+                      ? { label: 'Connected · Authorized', cls: 'bg-[#0f2e1b] text-[#81c995] border-[#1e6138]' }
+                      : hasAllRead
+                      ? { label: 'Read-Only Active', cls: 'bg-[#004a77]/60 text-[#c2e7ff] border-[#1b6ca8]' }
+                      : { label: 'Missing Scopes', cls: 'bg-[#302313] text-[#ffd27a] border-[#664400]' };
+
+                    return (
+                      <div
+                        key={svc.id}
+                        data-testid={`core-service-card-${svc.id}`}
+                        className="rounded-xl bg-[#16181a] border border-[#333538] p-3.5 space-y-2.5"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs font-bold text-white">{svc.name}</span>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#282a2d] text-[#a8c7fa] border border-[#444746]">
+                                {svc.destination}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 mt-1 flex-wrap text-[10px] text-[#8e918f]">
+                              <span>
+                                Read: <strong className={hasAllRead ? 'text-[#81c995]' : 'text-[#c4c7c5]'}>{hasAllRead ? 'Granted' : 'Not granted'}</strong>
+                              </span>
+                              <span>·</span>
+                              <span>
+                                Write: <strong className={hasAnyWrite ? 'text-[#81c995]' : 'text-[#c4c7c5]'}>{svc.writeScopes.length === 0 ? 'Read-only service' : hasAnyWrite ? 'Granted (approval required)' : 'Not granted'}</strong>
+                              </span>
+                            </div>
+                          </div>
+                          <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border ${connBadge.cls}`}>
+                            {connBadge.label}
+                          </span>
+                        </div>
+
+                        <div className="text-[10px] text-[#8e918f] space-y-1">
+                          <div>
+                            Scopes: <span className="text-[#81c995]">{grantedRead.length + grantedWrite.length} granted</span> ·{' '}
+                            <span className={missingScopes.length > 0 ? 'text-[#ffd27a]' : 'text-[#8e918f]'}>{missingScopes.length} missing</span>
+                            {lastCheck ? ` · Last check: ${lastCheck}` : ''}
+                          </div>
+                          {svc.id === 'meet' && (
+                            <div className="text-[#c2e7ff]">
+                              Interview links and notes stay in Interview Workspace only (Calendar remains the event owner).
+                            </div>
+                          )}
+                          {(actionState?.error || backendSvc?.lastVerification?.error) && (
+                            <div className="text-[#ffb4ab]">
+                              {actionState?.error || backendSvc?.lastVerification?.error}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#282a2d]">
+                          <label className="flex items-center gap-1.5 text-[11px] text-[#c4c7c5] cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={enabled}
+                              onChange={() => handleToggleCoreService(svc)}
+                              data-testid={`toggle-service-${svc.id}`}
+                              className="accent-[#a8c7fa] rounded"
+                            />
+                            <span>{enabled ? 'Enabled in Slate' : 'Disabled in Slate'}</span>
+                          </label>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <button
+                              onClick={() => handleTestCoreService(svc)}
+                              disabled={Boolean(actionState?.busy)}
+                              className="px-2.5 py-1 rounded-lg bg-[#282a2d] hover:bg-[#333538] text-[#e2e2e6] text-[10px] font-semibold cursor-pointer disabled:opacity-50"
+                            >
+                              {actionState?.busy ? 'Checking…' : 'Test Connection'}
+                            </button>
+                            <button
+                              onClick={() => handleGrantCoreServiceScopes(svc)}
+                              disabled={requestingScope}
+                              className="px-2.5 py-1 rounded-lg bg-[#004a77] hover:bg-[#005b94] text-[#c2e7ff] text-[10px] font-semibold cursor-pointer disabled:opacity-50"
+                            >
+                              {missingScopes.length > 0 ? 'Grant Scopes' : 'Reconnect'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Backend Google Service Registry */}
+              <WorkspaceGoogleServicesPanel
+                accountId={effectiveAccountId}
+                onConfirmAction={(cfg) => setConfirmModal(cfg)}
+              />
 
               {/* Search & Stats Bar */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2608,6 +3082,293 @@ export const WorkspaceApis: React.FC<WorkspaceApisProps> = ({
           </div>
         )}
       </div>
+
+      {/* Explicit Confirmation / Approval Modal for Mutating Writes, Deactivation & Revoke */}
+      {confirmModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          data-testid="explicit-approval-modal"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-[#1e2022] border border-[#444746] shadow-2xl p-5 space-y-4">
+            <div className="flex items-start gap-3">
+              <div
+                className={`p-2 rounded-xl shrink-0 ${
+                  confirmModal.destructive
+                    ? 'bg-[#3f191b] text-[#ffb4ab] border border-[#602528]'
+                    : 'bg-[#004a77] text-[#c2e7ff] border border-[#1b6ca8]'
+                }`}
+              >
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-white">{confirmModal.title}</h3>
+                <p className="text-xs text-[#c4c7c5] mt-1 leading-relaxed">{confirmModal.description}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#333538]">
+              <button
+                onClick={() => setConfirmModal(null)}
+                disabled={isConfirmBusy}
+                className="px-3.5 py-2 rounded-xl bg-[#282a2d] hover:bg-[#333538] text-xs font-semibold text-[#e2e2e6] cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={async () => {
+                  setIsConfirmBusy(true);
+                  try {
+                    await confirmModal.onConfirm();
+                  } finally {
+                    setIsConfirmBusy(false);
+                    setConfirmModal(null);
+                  }
+                }}
+                disabled={isConfirmBusy}
+                data-testid="confirm-approval-button"
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 ${
+                  confirmModal.destructive
+                    ? 'bg-[#93000a] hover:bg-[#b3261e] text-white'
+                    : 'bg-[#a8c7fa] hover:bg-[#c2d7f7] text-[#041e49]'
+                }`}
+              >
+                {isConfirmBusy ? 'Processing…' : confirmModal.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Temporary Google Connection Progress Log Window */}
+      {connectionProgress.isOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Google Connection Progress Log"
+          data-testid="google-connection-progress-window"
+        >
+          <div className="w-full max-w-lg rounded-2xl bg-[#1e2022] border border-[#444746] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            {/* Window Header */}
+            <div className="px-5 py-3.5 border-b border-[#333538] bg-[#16181a] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  className={`p-2 rounded-xl border shrink-0 ${
+                    connectionProgress.status === 'in_progress'
+                      ? 'bg-[#004a77]/40 border-[#00609b] text-[#a8c7fa]'
+                      : connectionProgress.status === 'succeeded'
+                      ? 'bg-[#0f2e1b] border-[#1e6138] text-[#81c995]'
+                      : connectionProgress.status === 'cancelled'
+                      ? 'bg-[#302313] border-[#664400] text-[#ffd27a]'
+                      : 'bg-[#3f191b] border-[#602528] text-[#ffb4ab]'
+                  }`}
+                >
+                  {connectionProgress.status === 'in_progress' ? (
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  ) : connectionProgress.status === 'succeeded' ? (
+                    <CheckCircle2 className="w-4 h-4" />
+                  ) : connectionProgress.status === 'cancelled' ? (
+                    <AlertTriangle className="w-4 h-4" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-sm font-bold text-white truncate">
+                      {connectionProgress.mode === 'reconnect'
+                        ? 'Google Reconnection Log'
+                        : connectionProgress.mode === 'grant_scopes'
+                        ? 'Google Scope Authorization Log'
+                        : connectionProgress.mode === 'refresh'
+                        ? 'Google Session Refresh Log'
+                        : 'Google Connection Progress'}
+                    </h3>
+                    <span
+                      data-testid="connection-progress-status-badge"
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        connectionProgress.status === 'in_progress'
+                          ? 'bg-[#004a77]/40 border-[#00609b] text-[#c2e7ff]'
+                          : connectionProgress.status === 'succeeded'
+                          ? 'bg-[#0f2e1b] border-[#1e6138] text-[#81c995]'
+                          : connectionProgress.status === 'cancelled'
+                          ? 'bg-[#302313] border-[#664400] text-[#ffd27a]'
+                          : 'bg-[#3f191b] border-[#602528] text-[#ffb4ab]'
+                      }`}
+                    >
+                      {connectionProgress.status === 'in_progress'
+                        ? 'In Progress'
+                        : connectionProgress.status === 'succeeded'
+                        ? 'Succeeded'
+                        : connectionProgress.status === 'cancelled'
+                        ? 'Cancelled'
+                        : 'Failed'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#8e918f] truncate font-mono mt-0.5">
+                    {connectionProgress.accountEmail
+                      ? `Account: ${connectionProgress.accountEmail}`
+                      : connectionProgress.accountId
+                      ? `Account ref: ${connectionProgress.accountId}`
+                      : 'Active connection attempt'}
+                    {connectionProgress.startedAt ? ` · Started ${connectionProgress.startedAt}` : ''}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => GoogleConnectionProgress.closeWindow()}
+                disabled={connectionProgress.status === 'in_progress'}
+                aria-label="Close connection progress log"
+                title={
+                  connectionProgress.status === 'in_progress'
+                    ? 'Available once connection completes or cancels'
+                    : 'Close connection progress window'
+                }
+                className="px-2.5 py-1 rounded-lg bg-[#282a2d] hover:bg-[#333538] border border-[#444746] text-xs font-semibold text-[#c4c7c5] hover:text-white transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Ordered Live Steps */}
+            <div className="p-4 overflow-y-auto space-y-2.5 flex-1 bg-[#111214]">
+              {connectionProgress.steps.map((step, index) => {
+                const isActive = step.status === 'active';
+                const isCompleted = step.status === 'completed';
+                const isError = step.status === 'error';
+                const isCancelled = step.status === 'cancelled';
+                const isSkipped = step.status === 'skipped';
+
+                return (
+                  <div
+                    key={step.id}
+                    data-testid={`connection-step-${step.id}`}
+                    data-step-status={step.status}
+                    className={`p-3 rounded-xl border transition ${
+                      isActive
+                        ? 'bg-[#004a77]/20 border-[#a8c7fa]/60'
+                        : isError
+                        ? 'bg-[#3f191b]/50 border-[#8a2a2f]'
+                        : isCancelled
+                        ? 'bg-[#302313]/50 border-[#664400]'
+                        : isCompleted
+                        ? 'bg-[#0f2e1b]/30 border-[#1e6138]/70'
+                        : 'bg-[#1a1c1e] border-[#333538]'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 shrink-0">
+                        {isActive ? (
+                          <RefreshCw className="w-4 h-4 text-[#a8c7fa] animate-spin" />
+                        ) : isCompleted ? (
+                          <CheckCircle2 className="w-4 h-4 text-[#81c995]" />
+                        ) : isError ? (
+                          <AlertCircle className="w-4 h-4 text-[#ffb4ab]" />
+                        ) : isCancelled ? (
+                          <AlertTriangle className="w-4 h-4 text-[#ffd27a]" />
+                        ) : (
+                          <span className="w-4 h-4 rounded-full border border-[#444746] text-[10px] font-mono text-[#8e918f] flex items-center justify-center">
+                            {index + 1}
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`text-xs font-bold ${
+                              isError
+                                ? 'text-[#ffb4ab]'
+                                : isCancelled
+                                ? 'text-[#ffd27a]'
+                                : isCompleted
+                                ? 'text-[#e2e2e6]'
+                                : isActive
+                                ? 'text-white'
+                                : isSkipped
+                                ? 'text-[#8e918f]'
+                                : 'text-[#c4c7c5]'
+                            }`}
+                          >
+                            {step.label}
+                          </span>
+                          <span className="text-[10px] font-mono text-[#8e918f] shrink-0">
+                            {step.timestamp || (isSkipped ? 'Skipped' : isActive ? 'Active' : 'Pending')}
+                          </span>
+                        </div>
+                        {step.detail && (
+                          <p
+                            className={`text-[11px] mt-1 leading-relaxed break-words ${
+                              isError
+                                ? 'text-[#ffb4ab]'
+                                : isCancelled
+                                ? 'text-[#ffd27a]'
+                                : 'text-[#c4c7c5]'
+                            }`}
+                          >
+                            {step.detail}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Confirmed Backend Services Summary (only populated on confirmed success) */}
+              {connectionProgress.status === 'succeeded' && (
+                <div
+                  className="p-3 rounded-xl bg-[#1a1c1e] border border-[#333538] space-y-2"
+                  data-testid="connection-confirmed-services"
+                >
+                  <div className="flex items-center justify-between text-[11px] font-bold text-[#e2e2e6]">
+                    <span>Confirmed Available Services</span>
+                    <span className="font-mono text-[#81c995]">
+                      {connectionProgress.confirmedServices.length} confirmed
+                    </span>
+                  </div>
+                  {connectionProgress.confirmedServices.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {connectionProgress.confirmedServices.map((svc) => (
+                        <span
+                          key={svc.serviceId}
+                          className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#0f2e1b] border border-[#1e6138] text-[#81c995]"
+                        >
+                          {svc.serviceName} ({svc.connectionStatus})
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-[#8e918f]">
+                      No services reported operational by backend authority yet.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="px-5 py-3 border-t border-[#333538] bg-[#16181a] flex items-center justify-between gap-3">
+              <span className="text-[10px] text-[#8e918f]">
+                {connectionProgress.status === 'in_progress'
+                  ? 'Connection attempt active — tokens and secrets are never displayed.'
+                  : `Attempt finished${connectionProgress.finishedAt ? ` at ${connectionProgress.finishedAt}` : ''}.`}
+              </span>
+              <button
+                type="button"
+                data-testid="close-connection-progress-btn"
+                onClick={() => GoogleConnectionProgress.closeWindow()}
+                disabled={connectionProgress.status === 'in_progress'}
+                className="px-4 py-1.5 rounded-xl bg-[#004a77] hover:bg-[#005b94] text-[#c2e7ff] text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {connectionProgress.status === 'in_progress' ? 'Waiting…' : 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

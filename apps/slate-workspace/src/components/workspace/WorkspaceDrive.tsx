@@ -31,6 +31,7 @@ import {
   MoreVertical,
   ListOrdered,
   Layers,
+  Eye,
 } from 'lucide-react';
 import { DriveItem, GoogleServicePermissions } from '../../types/slate';
 import { ServiceConnectPrompt } from './ServiceConnectPrompt';
@@ -40,6 +41,7 @@ import { GoogleExportMenu } from './GoogleExportMenu';
 import { GoogleExportManager } from '../../services/GoogleExportManager';
 import { ExportDestination } from '../../types/slate-export';
 import { WorkspaceGooglePicker } from './WorkspaceGooglePicker';
+import { emitRemoteFileOpenPreview, emitRemoteFileSelected } from '../../services/PreviewHandoff';
 
 interface WorkspaceDriveProps {
   files: DriveItem[];
@@ -187,6 +189,7 @@ export const WorkspaceDrive: React.FC<WorkspaceDriveProps> = ({
     // Single item click: inspect file and record as last focused
     setSelectedFile(file);
     setLastSelectedFileId(file.id);
+    emitRemoteFileSelected(file, 'google-drive');
   };
 
   /**
@@ -207,14 +210,16 @@ export const WorkspaceDrive: React.FC<WorkspaceDriveProps> = ({
   };
 
   /**
-   * Double click or direct navigation
+   * Double click or preview action
    */
   const handleDoubleClick = (file: DriveItem) => {
-    if (file.type === 'doc' && onNavigateToDoc) {
-      onNavigateToDoc(file);
-    } else if (file.type === 'sheet' && onNavigateToSheet) {
-      onNavigateToSheet(file);
+    setSelectedFile(file);
+    setLastSelectedFileId(file.id);
+    if (file.type === 'folder') {
+      emitRemoteFileSelected(file, 'google-drive');
+      return;
     }
+    emitRemoteFileOpenPreview(file, 'google-drive');
   };
 
   const handleContextMenu = (e: React.MouseEvent, file: DriveItem) => {
@@ -715,11 +720,40 @@ export const WorkspaceDrive: React.FC<WorkspaceDriveProps> = ({
                 )}
               </div>
 
-              {/* Export Actions in Inspector */}
+              {/* Preview & Export Actions in Inspector */}
               <div className="pt-3 border-t border-[#444746]/60 space-y-2">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[#a8c7fa]">
-                  Desktop Export
+                  Preview & Export
                 </div>
+                <button
+                  type="button"
+                  data-testid="drive-open-preview-btn"
+                  onClick={() => emitRemoteFileOpenPreview(selectedFile, 'google-drive')}
+                  className="w-full py-2 px-3 rounded-xl bg-[#d3e3fd] hover:bg-[#c2d7f7] text-[#041e49] text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Open in Preview</span>
+                </button>
+                {selectedFile.type === 'doc' && onNavigateToDoc && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToDoc(selectedFile)}
+                    className="w-full py-1.5 px-3 rounded-xl bg-[#282a2d] hover:bg-[#383b40] text-[#a8c7fa] text-xs font-medium flex items-center justify-center gap-2 border border-[#444746] transition cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Open in Google Docs</span>
+                  </button>
+                )}
+                {selectedFile.type === 'sheet' && onNavigateToSheet && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToSheet(selectedFile)}
+                    className="w-full py-1.5 px-3 rounded-xl bg-[#282a2d] hover:bg-[#383b40] text-[#4caf50] text-xs font-medium flex items-center justify-center gap-2 border border-[#444746] transition cursor-pointer"
+                  >
+                    <Table className="w-3.5 h-3.5" />
+                    <span>Open in Google Sheets</span>
+                  </button>
+                )}
                 <GoogleExportMenu file={selectedFile} className="w-full" />
 
                 <button

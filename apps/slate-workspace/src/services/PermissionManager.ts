@@ -4,6 +4,7 @@
  */
 
 import {
+  CoreGoogleServiceId,
   GoogleConnectionState,
   GoogleServiceId,
   GoogleServicePermissions,
@@ -78,7 +79,7 @@ class PermissionManagerService {
     },
     clientIdConfigured: true,
     clientId: GoogleOAuthManager.getClientId(),
-    isDemoMode: true,
+    isDemoMode: false,
     services: {
       gmail: {
         authorized: false,
@@ -300,6 +301,32 @@ class PermissionManagerService {
 
   public isServiceAuthorized(service: GoogleServiceId): boolean {
     return this.permissions[service] === 'AUTHORIZED';
+  }
+
+  public getCoreServiceScopes(service: CoreGoogleServiceId): string[] {
+    return GOOGLE_SERVICE_SCOPES[service] || [];
+  }
+
+  public isCoreServiceAuthorized(service: CoreGoogleServiceId): boolean {
+    const scopes = this.getCoreServiceScopes(service);
+    if (scopes.length === 0) return false;
+    const state = GoogleOAuthManager.getState();
+    return state.hasValidToken && scopes.every((s) => state.grantedScopes.includes(s));
+  }
+
+  public async requestCoreServicePermission(
+    service: CoreGoogleServiceId,
+    accountId?: string
+  ): Promise<boolean> {
+    const scopes = this.getCoreServiceScopes(service);
+    if (scopes.length === 0) return false;
+    try {
+      await GoogleOAuthManager.requestAdditionalScopes(scopes, accountId);
+      return true;
+    } catch (err) {
+      console.error(`Failed to grant permission for ${service}:`, err);
+      return false;
+    }
   }
 }
 
