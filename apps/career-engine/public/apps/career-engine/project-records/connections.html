@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings — Connections</title>
+<style>
+  body { margin: 0; padding: 20px; background: #14171b; color: #e6e8eb; font: 13px system-ui, sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  h2 { font-size: 13px; margin: 0 0 8px; }
+  p { color: #9ca3af; margin: 0 0 12px; }
+  button { background: #1b1f24; color: #e6e8eb; border: 1px solid #34383e; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+  section { border: 1px solid #34383e; border-radius: 10px; padding: 12px; }
+  dl { display: flex; justify-content: space-between; gap: 10px; margin: 4px 0; }
+  dt, dd { margin: 0; overflow-wrap: anywhere; }
+  dd { text-align: right; color: #9ca3af; }
+  dd.good { color: #4ade80; }
+  dd.attention { color: #e5b45a; }
+</style>
+</head>
+<body>
+<h1>Connections and status</h1>
+<p>Read-only. Sign-in, keys and changes are managed in Slate, not here.</p>
+<button type="button" id="btnRefresh">Refresh</button>
+<div id="cards"></div>
+<script>
+(function () {
+  'use strict';
+  // The only addresses this page may read. Adding one is a decision, not a convenience.
+  var STATUS = ['/api/google/health', '/api/google/accounts', '/api/filebridge/status', '/api/extensions/mcp',
+    '/api/notion/health', '/api/ai/providers', '/api/health', '/api/trust-profiles/active', '/api/trust-profiles/status',
+    '/api/slate/tools/approvals', '/api/ai/local-first', '/api/ai/resources/policy', '/api/ai/usage/budget', '/api/data-manager/providers'];
+  window.slateStatusRead = function (path) {
+    if (STATUS.indexOf(path) < 0) return Promise.reject(new Error(path + ' is not on the status list.'));
+    return fetch(path, { method: 'GET', cache: 'no-store', signal: AbortSignal.timeout(10000) }).then(function (r) {
+      if (!r.ok) throw new Error('unavailable');
+      return r.json();
+    });
+  };
+
+  var WORDS = {
+    AUTHORIZATION_REQUIRED: 'Sign-in needed', AUTH_REQUIRED: 'Sign-in needed', SCOPE_REQUIRED: 'Permission needed',
+    EXPIRED: 'Expired', CONNECTED: 'Connected', AUTHORIZED: 'Connected', LIVE: 'Connected', AVAILABLE: 'Available'
+  };
+  // Server messages can carry tokens or paths, so only known codes and short plain words are shown.
+  function word(value) {
+    if (value === true) return 'Ready';
+    if (value === false) return 'Not ready';
+    if (WORDS[value]) return WORDS[value];
+    return /^[A-Za-z_ -]{1,30}$/.test(value || '') ? String(value).replace(/_/g, ' ').toLowerCase() : 'Unknown';
+  }
+  function row(label, value, note) {
+    var text = note || word(value);
+    var bad = /needed|expired|failed|unavailable|disconnected|not ready|no embedding|unknown/i.test(text);
+    return [label, text, /^(Ready|Connected|Available)$/.test(text) ? 'good' : bad ? 'attention' : ''];
+  }
+
+  var cards = [
+    ['Google accounts', '/api/google/accounts', function (j) {
+      return (j.accounts || []).map(function (a) { return row(a.email + (a.isActive ? ' (active)' : ''), a.status); });
+    }],
+    ['Google connection', '/api/google/health', function (j) {
+      return [row('Connection', j.state)].concat(j.lastRefreshError ? [row('Last sign-in refresh', null, 'Failed')] : []);
+    }],
+    ['Drive and documents', '/api/filebridge/status', function (j) {
+      var s = j.status || {};
+      return [row('File Bridge', s.status)].concat(Object.keys(s.capabilities || {}).map(function (k) { return row(k, s.capabilities[k]); }));
+    }],
+    ['MCP servers', '/api/extensions/mcp', function (j) {
+      return (j.mcp || []).map(function (m) { return row(String(m.name), m.enabled === false ? 'disabled' : m.connectionStatus); });
+    }],
+    ['Notion', '/api/notion/health', function (j) { return [row('Connection', j.status)]; }],
+    ['AI providers', '/api/ai/providers', function (j) {
+      return Object.keys(j.providers || {}).map(function (k) { return row(k, (j.providers[k] || {}).ok === true); });
+    }],
+    ['Local services', '/api/health', function (j) {
+      return [row('Ollama', !!j.ollamaReachable), row('Database', !!j.sqliteOk),
+        row('Embeddings', !!j.hasEmbedModel, j.hasEmbedModel ? '' : 'No embedding model installed')];
+    }],
+    ['Application permissions', '/api/trust-profiles/active', function (j) {
+      return [row('Trust profile', null, name(j.name)),
+        row('Rules', null, summary(j.rules || []))];
+    }],
+    ['Temporary permissions', '/api/trust-profiles/status', function (j) {
+      return [row('Profiles available', null, String(Number(j.totalProfiles) || 0)),
+        row('Temporary rules active', null, String(Number(j.activeTemporaryRulesCount) || 0))];
+    }],
+    ['AI approvals', '/api/slate/tools/approvals', function (j) {
+      return [row('Waiting for your approval', null, String((j.pending || []).length))];
+    }],
+    ['AI model routing', '/api/ai/local-first', function (j) { return [row('Local or cloud', (j.policy || {}).mode)]; }],
+    ['AI resources', '/api/ai/resources/policy', function (j) { return [row('Mode', (j.policy || {}).mode)]; }],
+    ['AI budget', '/api/ai/usage/budget', function (j) {
+      var g = j.global || {};
+      return [row('Monthly budget', g.state, g.configured ? '' : 'Not set')];
+    }],
+    ['Data sources', '/api/data-manager/providers', function (j) {
+      return (j.providers || []).map(function (p) { return row(name(p.name), p.status); });
+    }]
+  ];
+
+  // Every rule is counted, so an unrecognised decision shows as "other" instead of vanishing.
+  function summary(rules) {
+    var n = { allowed: 0, ask: 0, denied: 0, other: 0 };
+    rules.forEach(function (r) {
+      var d = r.decision;
+      n[d === 'ALLOW' ? 'allowed' : d === 'APPROVAL_REQUIRED' ? 'ask' : d === 'DENY' || d === 'BLOCKED' ? 'denied' : 'other']++;
+    });
+    return n.allowed + ' allowed, ' + n.ask + ' ask first, ' + n.denied + ' denied' + (n.other ? ', ' + n.other + ' other' : '');
+  }
+
+  function name(value) { return /^[\w &().-]{1,40}$/.test(value || '') ? value : 'Unnamed'; }
+
+  // Workspace Pro's own saved layouts. Resetting removes the saved copy; nothing else is stored here.
+  var LAYOUTS = [['Side panels', 'workspace_pro_layout_state_v1'], ['Dashboard panels', 'workspace_pro_dashboard_layout_v1'],
+    ['Action Desk sections', 'workspace_pro_action_desk_sections_v1']];
+  function layouts() {
+    var section = el('section');
+    section.append(el('h2', 'Workspace layouts and windows'));
+    LAYOUTS.forEach(function (layout) {
+      var saved = localStorage.getItem(layout[1]) !== null;
+      var list = el('dl'), value = el('dd', saved ? 'Saved ' : 'Default '), reset = el('button', 'Reset');
+      reset.type = 'button';
+      reset.disabled = !saved;
+      reset.setAttribute('aria-label', 'Reset ' + layout[0]);
+      reset.addEventListener('click', function () {
+        if (!window.confirm('Reset ' + layout[0] + ' to the default layout? Your saved arrangement is removed.')) return;
+        localStorage.removeItem(layout[1]);
+        value.firstChild.textContent = 'Default ';
+        reset.disabled = true;
+      });
+      value.append(reset);
+      list.append(el('dt', layout[0]), value);
+      section.append(list);
+    });
+    section.append(el('p', 'A reset shows after you reload Workspace Pro.'));
+    return section;
+  }
+
+  var host = document.getElementById('cards'), run = 0;
+  function el(tag, text, className) {
+    var node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function load() {
+    var mine = ++run;
+    host.replaceChildren.apply(host, cards.map(function (card) {
+      var section = el('section'), status = el('div', 'Reading…');
+      section.append(el('h2', card[0]), status);
+      window.slateStatusRead(card[1]).then(function (json) {
+        if (mine !== run) return;
+        var rows = card[2](json);
+        status.textContent = rows.length ? '' : 'None set up';
+        rows.forEach(function (r) {
+          var list = el('dl');
+          list.append(el('dt', r[0]), el('dd', r[1], r[2]));
+          status.append(list);
+        });
+      }).catch(function () {
+        if (mine === run) status.textContent = 'Unavailable';
+      });
+      return section;
+    }).concat(layouts()));
+  }
+  document.getElementById('btnRefresh').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

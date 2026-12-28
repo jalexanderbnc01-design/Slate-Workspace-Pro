@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slate OS — Projects &amp; Work Orders</title>
+  <style>
+    /* =====================================================================
+       Design Tokens — Minimalist Dark-Graphite Industrial Palette
+       Zero external dependencies; system font stacks only.
+    ===================================================================== */
+    :root {
+      --bg-base: #17191C;
+      --bg-surface: #222427;
+      --bg-elevated: #292C30;
+      --bg-hover: #30343A;
+      --bg-glass: rgba(23, 25, 28, 0.84);
+
+      --border: #34383E;
+      --border-strong: #454A52;
+
+      --text-primary: #E6E8EB;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6E7681;
+
+      --blue: #3B82F6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --cyan: #22D3EE;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --green: #22C55E;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-pill: 999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #383D45; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4A515B; }
+
+    /* =====================================================================
+       Sticky Glassmorphic Command Bar
+    ===================================================================== */
+    .command-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 140ms ease;
+      white-space: nowrap;
+    }
+
+    .view-tab:hover { color: var(--text-primary); }
+    .view-tab.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-base);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .view-tab.active .tab-count {
+      color: var(--cyan);
+      border-color: rgba(34, 211, 238, 0.35);
+      background: var(--cyan-soft);
+    }
+
+    .cmd-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .clock-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+    .btn-primary:hover { background: #2563EB; border-color: #2563EB; }
+    .btn-cyan { background: var(--cyan-soft); border-color: rgba(34, 211, 238, 0.4); color: var(--cyan); }
+    .btn-cyan:hover { background: rgba(34, 211, 238, 0.22); }
+    .btn-danger { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+    /* Filters Row */
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 190px;
+      max-width: 280px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input, .select {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus { border-color: var(--blue); }
+    .search-box .input { width: 100%; padding-left: 30px; }
+
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .filter-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .filter-pill.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: #93C5FD;
+    }
+
+    /* =====================================================================
+       Compact Summary KPI Strip
+    ===================================================================== */
+    .kpi-strip {
+      max-width: 100%;
+      padding: 12px 18px 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .kpi-card:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
+    .kpi-label { font-size: 11px; color: var(--text-secondary); }
+    .kpi-val { font-family: var(--font-mono); font-size: 19px; font-weight: 600; color: var(--text-primary); line-height: 1.2; }
+    .kpi-sub { font-size: 10.5px; color: var(--text-muted); }
+
+    /* =====================================================================
+       Badges & Priority Colors
+    ===================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .b-blue { background: var(--blue-soft); border-color: rgba(59, 130, 246, 0.35); color: #93C5FD; }
+    .b-cyan { background: var(--cyan-soft); border-color: rgba(34, 211, 238, 0.35); color: var(--cyan); }
+    .b-green { background: var(--green-soft); border-color: rgba(34, 197, 94, 0.35); color: #86EFAC; }
+    .b-amber { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.35); color: #FCD34D; }
+    .b-red { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.35); color: #FCA5A5; }
+    .b-muted { background: var(--bg-elevated); border-color: var(--border); color: var(--text-secondary); }
+
+    /* =====================================================================
+       Main Content Area & Toolbar
+    ===================================================================== */
+    .workspace-body {
+      padding: 12px 18px 28px;
+    }
+
+    .section-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    /* =====================================================================
+       Project Portfolio View (Cards & Table)
+    ===================================================================== */
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 12px;
+    }
+
+    .project-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .project-card:hover {
+      background: #25282C;
+      border-color: var(--border-strong);
+    }
+
+    .proj-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .proj-code { font-family: var(--font-mono); font-size: 11px; color: var(--cyan); font-weight: 600; }
+    .proj-name { margin: 2px 0 0; font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
+    .proj-client { font-size: 12px; color: var(--text-secondary); }
+
+    .proj-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-base);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+    }
+
+    .proj-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Data Table */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 12px;
+    }
+
+    table.data-table th {
+      background: var(--bg-elevated);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    table.data-table tbody tr {
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+
+    table.data-table tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+
+    /* =====================================================================
+       Project Detail Workspace
+    ===================================================================== */
+    .detail-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .detail-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .detail-metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dm-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .dm-label { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .dm-val { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-top: 2px; }
+
+    .detail-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .detail-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 9px 14px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .detail-tab:hover { color: var(--text-primary); }
+    .detail-tab.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--cyan);
+    }
+
+    .checklist-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .checklist-row.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       Work-Order Board Split Layout (Board + Fixed 360px Inspector)
+    ===================================================================== */
+    .wo-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(210px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .kanban-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .kanban-col.drag-over {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.05);
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .col-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .wo-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: grab;
+      transition: border-color 140ms ease, transform 120ms ease;
+    }
+
+    .wo-card:hover { border-color: var(--border-strong); }
+    .wo-card:active { cursor: grabbing; }
+    .wo-card.selected {
+      border-color: var(--cyan);
+      background: #2C3138;
+    }
+    .wo-card.dragging { opacity: 0.45; }
+
+    .wo-id-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .wo-id { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--cyan); }
+    .wo-title { font-size: 12.2px; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+    .wo-meta { font-size: 11px; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .wo-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .due-overdue { color: #FCA5A5; font-weight: 600; }
+    .due-soon { color: #FCD34D; font-weight: 600; }
+
+    /* Right-Side Fixed Work-Order Inspector (360px) */
+    .inspector-panel {
+      position: sticky;
+      top: 118px;
+      width: 360px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 134px);
+      overflow-y: auto;
+    }
+
+    .insp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .insp-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .insp-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .insp-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .note-item {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 11.8px;
+    }
+
+    .note-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-bottom: 2px; }
+
+    /* =====================================================================
+       Modals & Toast
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title { margin: 0; font-size: 15px; font-weight: 600; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-label { font-size: 11px; color: var(--text-secondary); }
+
+    textarea.input { resize: vertical; min-height: 68px; }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      padding: 34px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 1160px) {
+      .wo-split { grid-template-columns: 1fr; }
+      .inspector-panel { position: static; width: 100%; max-height: none; }
+      .kpi-strip { grid-template-columns: repeat(3, minmax(130px, 1fr)); }
+      .detail-metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 680px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+      .portfolio-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+<style data-slate-theme>:root{--bg-base:#17191c!important;--bg:#17191c!important;--slate-bg:#17191c!important;--bg-surface:#222427!important;--surface:#222427!important;--slate-panel-solid:#222427!important;--bg-elevated:#292c30!important;--elevated:#292c30!important;--border:#35383c!important;--slate-border:#35383c!important;--border-strong:#4b4f55!important;--text-primary:#e5e7eb!important;--slate-text:#e5e7eb!important;--text-secondary:#9ca3af!important;--slate-muted:#9ca3af!important;}</style>
+</head>
+<body>
+  <!-- ===================================================================
+       1. Sticky Glassmorphic Command Bar
+  ==================================================================== -->
+  <header class="command-bar">
+    <div class="cmd-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M3 17h7M6.5 13.5v7"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Slate OS — Projects &amp; Work Orders</h1>
+          <div class="brand-sub">Portfolio Delivery · CAD/BIM Coordination · Field Execution</div>
+        </div>
+      </div>
+
+      <div class="view-tabs" role="tablist">
+        <button type="button" class="view-tab active" data-view="portfolio" role="tab">
+          Project Portfolio
+          <span class="tab-count" id="cntPortfolio">6</span>
+        </button>
+        <button type="button" class="view-tab" data-view="board" role="tab">
+          Work-Order Board
+          <span class="tab-count" id="cntBoard">14</span>
+        </button>
+      </div>
+
+      <div class="cmd-actions">
+        <span class="clock-pill" title="America/New_York">
+          <span class="clock-dot"></span>
+          <span id="etClock">ET --:--</span>
+        </span>
+        <button type="button" class="btn btn-primary" id="btnNewProject">+ New Project</button>
+        <button type="button" class="btn btn-cyan" id="btnNewWo">+ New Work Order</button>
+        <button type="button" class="btn" id="btnExportJson">Export JSON</button>
+        <button type="button" class="btn" id="btnResetFilters">Reset Filters</button>
+      </div>
+    </div>
+
+    <div class="filters-row">
+      <div class="search-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" class="input" id="searchInput" placeholder="Search projects, WOs, clients, tags..." />
+      </div>
+
+      <select class="select" id="projectFilter" aria-label="Filter by Project">
+        <option value="ALL">All Projects</option>
+      </select>
+
+      <select class="select" id="statusFilter" aria-label="Filter by Status or Phase">
+        <option value="ALL">All Statuses / Phases</option>
+      </select>
+
+      <div class="pill-group" id="priorityPills" role="group" aria-label="Filter by Priority">
+        <button type="button" class="filter-pill active" data-priority="ALL">All</button>
+        <button type="button" class="filter-pill" data-priority="Critical">Critical</button>
+        <button type="button" class="filter-pill" data-priority="High">High</button>
+        <button type="button" class="filter-pill" data-priority="Medium">Medium</button>
+        <button type="button" class="filter-pill" data-priority="Low">Low</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       2. Compact Summary KPI Strip
+  ==================================================================== -->
+  <section class="kpi-strip" id="kpiStrip" aria-label="Summary KPIs"></section>
+
+  <!-- ===================================================================
+       Main Dynamic Workspace
+  ==================================================================== -->
+  <main class="workspace-body" id="mainWorkspace"></main>
+
+  <!-- ===================================================================
+       Modals: New Project, New Work Order, Confirm Delete
+  ==================================================================== -->
+  <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">New Project</h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <form id="projectForm" class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="npCode">Project Code</label>
+          <input type="text" class="input" id="npCode" placeholder="e.g., PRJ-425" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="npPriority">Priority</label>
+          <select class="select" id="npPriority">
+            <option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="npName">Project Name</label>
+          <input type="text" class="input" id="npName" placeholder="e.g., Grove City Substation Upgrade" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="npClient">Client</label>
+          <input type="text" class="input" id="npClient" placeholder="e.g., AEP Ohio" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="npManager">Project Manager</label>
+          <input type="text" class="input" id="npManager" placeholder="e.g., M. Vance, PE" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="npPhase">Phase</label>
+          <select class="select" id="npPhase">
+            <option>Design / CAD</option><option>BIM Coordination</option><option>Permitting</option><option>Construction</option><option>Closeout</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="npSchedule">Schedule Status</label>
+          <select class="select" id="npSchedule">
+            <option>On Track</option><option>At Risk</option><option>Behind</option><option>Complete</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="npBudget">Budget ($M)</label>
+          <input type="number" step="0.05" min="0.1" class="input" id="npBudget" value="1.50" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="npActual">Actual Spent ($M)</label>
+          <input type="number" step="0.05" min="0" class="input" id="npActual" value="0.20" required />
+        </div>
+        <div class="form-field full" style="flex-direction:row; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="woModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">New Work Order</h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <form id="woForm" class="form-grid">
+        <div class="form-field full">
+          <label class="form-label" for="nwTitle">Work Order Title</label>
+          <input type="text" class="input" id="nwTitle" placeholder="e.g., Update relay protection schematic sheet E-108" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nwProject">Linked Project</label>
+          <select class="select" id="nwProject" required></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nwStatus">Initial Status</label>
+          <select class="select" id="nwStatus">
+            <option>New</option><option>Assigned</option><option>In Progress</option><option>Blocked</option><option>Review</option><option>Complete</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nwAssignee">Assignee</label>
+          <select class="select" id="nwAssignee"></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nwPriority">Priority</label>
+          <select class="select" id="nwPriority">
+            <option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nwDueDate">Due Date</label>
+          <input type="date" class="input" id="nwDueDate" value="" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nwTag">Discipline Tag</label>
+          <input type="text" class="input" id="nwTag" placeholder="e.g., CAD, BIM, Field" value="" />
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="nwDesc">Description</label>
+          <textarea class="input" id="nwDesc" placeholder="Scope, deliverable details, or drawing references..."></textarea>
+        </div>
+        <div class="form-field full" style="flex-direction:row; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-cyan">Create Work Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:410px;">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirmTitle">Confirm Delete</h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <p id="confirmDesc" style="margin:0; font-size:12.5px; color:var(--text-secondary);"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmOk">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "slate_os_projects_work_orders_v1";
+      const TODAY_ISO = new Date().toLocaleDateString("en-CA");
+      const WO_STATUSES = ["New", "Assigned", "In Progress", "Blocked", "Review", "Complete"];
+      const ASSIGNEES = [
+        "M. Vance, PE",
+        "E. Chen, RA",
+        "R. Patel, PE",
+        "J. Kowalski",
+        "T. Morales",
+        "D. Brooks",
+        "S. Novak, PE"
+      ];
+
+      function nowEt() {
+        try {
+          return new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          }).format(new Date()) + " ET";
+        } catch (e) {
+          return "Dec 26, 3:33 PM ET";
+        }
+      }
+
+      function money(actual, budget) {
+        return budget ? `$${Number(actual).toFixed(2)}M / $${Number(budget).toFixed(2)}M` : "Not set";
+      }
+
+      function createSeedState() {
+        const projects = [
+          {
+            code: "PRJ-401",
+            name: "Scioto River 138kV Transmission Line",
+            client: "Buckeye Grid Partners",
+            phase: "Construction",
+            manager: "M. Vance, PE",
+            budgetM: 4.80,
+            actualM: 3.45,
+            schedule: "On Track",
+            priority: "Critical",
+            lastActivity: "Dec 26, 2:40 PM ET",
+            drawings: [
+              { sheet: "E-101", title: "138kV Route Plan & Profile", discipline: "Electrical", rev: "Rev 4", status: "Issued", updated: "2026-12-22" },
+              { sheet: "S-204", title: "Lattice Tower Foundation Detail", discipline: "Structural", rev: "Rev 2", status: "Approved", updated: "2026-12-19" },
+              { sheet: "C-110", title: "Riverbank Access & Erosion Control", discipline: "Civil", rev: "Rev B", status: "In Review", updated: "2026-12-24" }
+            ],
+            documents: [
+              { id: "RFI-108", title: "Conductor Tension Clearances at Crossing", type: "RFI", status: "Open", date: "2026-12-23" },
+              { id: "SUB-412", title: "Insulator String Assembly Cut Sheets", type: "Submittal", status: "Approved", date: "2026-12-18" },
+              { id: "SR-881", title: "Tower #14 Dewatering Site Report", type: "Site Report", status: "Logged", date: "2026-12-26" }
+            ],
+            timesheets: [
+              { date: "2026-12-22", worker: "M. Vance, PE", costCode: "CC-110", reg: 8.0, ot: 1.5, status: "Approved" },
+              { date: "2026-12-24", worker: "T. Morales", costCode: "CC-402", reg: 7.5, ot: 0.0, status: "Submitted" }
+            ],
+            contacts: [
+              { name: "Hannah Mercer", role: "Client PM", email: "h.mercer@buckeyegrid.example", phone: "(614) 555-0142" },
+              { name: "M. Vance, PE", role: "Lead Engineer", email: "m.vance@slate-eng.example", phone: "(614) 555-0198" },
+              { name: "Craig Dawson", role: "GC Superintendent", email: "c.dawson@midwestbuild.example", phone: "(614) 555-0175" }
+            ],
+            tasks: [
+              { id: "t1", text: "Confirm river crossing easement clearance certificate", done: true },
+              { id: "t2", text: "Issue final Rev 4 foundation redlines to GC", done: false },
+              { id: "t3", text: "Complete relay coordination witness test schedule", done: false }
+            ]
+          },
+          {
+            code: "PRJ-402",
+            name: "Columbus Metro Hospital Wing B",
+            client: "Metro Health System",
+            phase: "BIM Coordination",
+            manager: "E. Chen, RA",
+            budgetM: 6.20,
+            actualM: 4.90,
+            schedule: "At Risk",
+            priority: "Critical",
+            lastActivity: "Dec 26, 1:55 PM ET",
+            drawings: [
+              { sheet: "M-302", title: "Level 3 Mechanical Ductwork Plan", discipline: "MEP/BIM", rev: "Rev C", status: "Clash Review", updated: "2026-12-25" },
+              { sheet: "A-114", title: "Surgical Suite Framing & Ceilings", discipline: "Architectural", rev: "Rev 3", status: "In Review", updated: "2026-12-23" }
+            ],
+            documents: [
+              { id: "RFI-214", title: "Med-Gas Riser Shaft Clearance Conflict", type: "RFI", status: "Open", date: "2026-12-24" },
+              { id: "BIM-09", title: "Navisworks Weekly Clash Report W52", type: "BIM Report", status: "Published", date: "2026-12-25" }
+            ],
+            timesheets: [
+              { date: "2026-12-23", worker: "E. Chen, RA", costCode: "CC-315", reg: 8.0, ot: 2.0, status: "Submitted" },
+              { date: "2026-12-24", worker: "J. Kowalski", costCode: "CC-240", reg: 6.0, ot: 0.0, status: "Draft" }
+            ],
+            contacts: [
+              { name: "Dr. Alan Wright", role: "Facilities Director", email: "awright@metrohealth.example", phone: "(614) 555-0211" },
+              { name: "E. Chen, RA", role: "BIM Manager", email: "e.chen@slate-eng.example", phone: "(614) 555-0244" }
+            ],
+            tasks: [
+              { id: "t4", text: "Resolve 14 Level 3 hard clashes between HVAC and steel", done: false },
+              { id: "t5", text: "Publish LOD 350 federated model snapshot", done: true }
+            ]
+          },
+          {
+            code: "PRJ-403",
+            name: "Mid-Ohio Logistics Hub",
+            client: "Heartland Freight LLC",
+            phase: "Design / CAD",
+            manager: "R. Patel, PE",
+            budgetM: 3.10,
+            actualM: 1.65,
+            schedule: "On Track",
+            priority: "High",
+            lastActivity: "Dec 25, 4:10 PM ET",
+            drawings: [
+              { sheet: "C-201", title: "Truck Apron Grading & Drainage", discipline: "Civil", rev: "Rev 2", status: "Approved", updated: "2026-12-21" },
+              { sheet: "C-305", title: "Stormwater Detention Basin Plan", discipline: "Civil", rev: "Rev 1", status: "In Review", updated: "2026-12-24" }
+            ],
+            documents: [
+              { id: "SPEC-07", title: "Heavy-Duty Asphalt Paving Specification", type: "Spec", status: "Issued", date: "2026-12-20" },
+              { id: "PER-12", title: "OEPA Stormwater Notice of Intent", type: "Permit", status: "Pending", date: "2026-12-22" }
+            ],
+            timesheets: [
+              { date: "2026-12-21", worker: "R. Patel, PE", costCode: "CC-110", reg: 8.0, ot: 0.0, status: "Approved" }
+            ],
+            contacts: [
+              { name: "Linda Park", role: "Client Development PM", email: "lpark@heartlandfreight.example", phone: "(614) 555-0318" },
+              { name: "R. Patel, PE", role: "Civil Lead", email: "r.patel@slate-eng.example", phone: "(614) 555-0322" }
+            ],
+            tasks: [
+              { id: "t6", text: "Finalize detention basin outlet weir elevation", done: false },
+              { id: "t7", text: "Coordinate dock leveler structural embeds", done: true }
+            ]
+          },
+          {
+            code: "PRJ-404",
+            name: "Dublin Municipal Substation",
+            client: "City of Dublin Utilities",
+            phase: "Permitting",
+            manager: "S. Novak, PE",
+            budgetM: 2.75,
+            actualM: 1.95,
+            schedule: "Behind",
+            priority: "High",
+            lastActivity: "Dec 24, 3:22 PM ET",
+            drawings: [
+              { sheet: "E-401", title: "Protection Relay Three-Line Schematic", discipline: "Electrical", rev: "Rev 3", status: "In Review", updated: "2026-12-23" },
+              { sheet: "E-405", title: "Substation Grounding Grid Plan", discipline: "Electrical", rev: "Rev 2", status: "Approved", updated: "2026-12-17" }
+            ],
+            documents: [
+              { id: "PER-44", title: "Zoning Variance Permit Resubmission", type: "Permit", status: "In Review", date: "2026-12-23" }
+            ],
+            timesheets: [
+              { date: "2026-12-22", worker: "S. Novak, PE", costCode: "CC-240", reg: 8.0, ot: 1.0, status: "Approved" }
+            ],
+            contacts: [
+              { name: "Kevin Brooks", role: "Municipal Engineer", email: "kbrooks@dublin.example", phone: "(614) 555-0411" }
+            ],
+            tasks: [
+              { id: "t8", text: "Address city acoustic screening wall comment", done: false }
+            ]
+          },
+          {
+            code: "PRJ-405",
+            name: "Westerville Bridge Rehab",
+            client: "Franklin County Engineer",
+            phase: "Construction",
+            manager: "D. Brooks",
+            budgetM: 1.90,
+            actualM: 1.48,
+            schedule: "On Track",
+            priority: "Medium",
+            lastActivity: "Dec 23, 11:08 AM ET",
+            drawings: [
+              { sheet: "S-112", title: "Deck Overlay & Expansion Joint Repair", discipline: "Structural", rev: "Rev 1", status: "Issued", updated: "2026-12-18" }
+            ],
+            documents: [
+              { id: "SR-885", title: "Bearing Pad Ultrasound Inspection", type: "Site Report", status: "Approved", date: "2026-12-22" }
+            ],
+            timesheets: [
+              { date: "2026-12-21", worker: "D. Brooks", costCode: "CC-402", reg: 8.0, ot: 0.0, status: "Approved" }
+            ],
+            contacts: [
+              { name: "Nadia Gomez", role: "County Inspector", email: "ngomez@franklincounty.example", phone: "(614) 555-0519" }
+            ],
+            tasks: [
+              { id: "t9", text: "Verify east abutment rebar cover readings", done: true },
+              { id: "t10", text: "Submit asphalt milling traffic control plan", done: false }
+            ]
+          },
+          {
+            code: "PRJ-406",
+            name: "Easton Mixed-Use Retail Core",
+            client: "Easton Town Development",
+            phase: "Closeout",
+            manager: "J. Kowalski",
+            budgetM: 5.40,
+            actualM: 5.18,
+            schedule: "Complete",
+            priority: "Low",
+            lastActivity: "Dec 20, 5:02 PM ET",
+            drawings: [
+              { sheet: "A-501", title: "As-Built Retail Canopy Details", discipline: "Architectural", rev: "Rev F", status: "Final", updated: "2026-12-19" }
+            ],
+            documents: [
+              { id: "CLS-03", title: "O&M Manual & Warranty Binder", type: "Closeout", status: "Approved", date: "2026-12-20" }
+            ],
+            timesheets: [
+              { date: "2026-12-19", worker: "J. Kowalski", costCode: "CC-240", reg: 4.0, ot: 0.0, status: "Approved" }
+            ],
+            contacts: [
+              { name: "Owen Foster", role: "Owner Rep", email: "ofoster@eastondev.example", phone: "(614) 555-0620" }
+            ],
+            tasks: [
+              { id: "t11", text: "Archive final CAD/BIM package to client vault", done: true }
+            ]
+          }
+        ];
+
+        const workOrders = [
+          {
+            id: "WO-1001", title: "Update 138kV Tower #14 foundation CAD sheets", projectCode: "PRJ-401",
+            status: "In Progress", assignee: "J. Kowalski", priority: "Critical", dueDate: "2026-12-25", tag: "CAD",
+            description: "Incorporate field geotech bolt-circle adjustment into S-204 Rev 3 before concrete pour.",
+            subtasks: [{ id: "s1", text: "Import survey CSV points", done: true }, { id: "s2", text: "Update anchor bolt callouts", done: false }],
+            notes: [{ time: "Dec 26, 1:10 PM ET", author: "J. Kowalski", text: "Waiting on PE check print sign-off." }]
+          },
+          {
+            id: "WO-1002", title: "Resolve Level 3 HVAC vs. steel beam clashes", projectCode: "PRJ-402",
+            status: "Blocked", assignee: "E. Chen, RA", priority: "Critical", dueDate: "2026-12-27", tag: "BIM",
+            description: "14 hard clashes flagged in Navisworks W52 report inside surgical wing mechanical zone.",
+            subtasks: [{ id: "s3", text: "Re-route 24\" supply trunk", done: false }, { id: "s4", text: "Coordinate hanger clearances", done: false }],
+            notes: [{ time: "Dec 26, 11:45 AM ET", author: "E. Chen, RA", text: "Blocked pending structural RFI-214 response." }]
+          },
+          {
+            id: "WO-1003", title: "Site survey staking — north substation perimeter", projectCode: "PRJ-401",
+            status: "Assigned", assignee: "T. Morales", priority: "High", dueDate: "2026-12-28", tag: "Field",
+            description: "Stake fence line and dewatering pump pad offsets along east access road.",
+            subtasks: [],
+            notes: [{ time: "Dec 25, 3:00 PM ET", author: "M. Vance, PE", text: "Assigned crew for Monday morning mobilization." }]
+          },
+          {
+            id: "WO-1004", title: "Relay protection three-line schematic Rev 4", projectCode: "PRJ-404",
+            status: "Review", assignee: "S. Novak, PE", priority: "High", dueDate: "2026-12-26", tag: "Electrical",
+            description: "Add CT polarity dots and breaker interlock notes per utility review comments.",
+            subtasks: [{ id: "s5", text: "Check trip coil wiring", done: true }],
+            notes: [{ time: "Dec 26, 9:20 AM ET", author: "S. Novak, PE", text: "Ready for peer review." }]
+          },
+          {
+            id: "WO-1005", title: "Zoning variance permit resubmission package", projectCode: "PRJ-404",
+            status: "Blocked", assignee: "R. Patel, PE", priority: "High", dueDate: "2026-12-24", tag: "Permit",
+            description: "Compile acoustic wall elevation sheets and sound study addendum for Dublin Planning.",
+            subtasks: [],
+            notes: [{ time: "Dec 24, 2:30 PM ET", author: "R. Patel, PE", text: "Waiting on acoustic consultant stamped PDF." }]
+          },
+          {
+            id: "WO-1006", title: "Truck apron drainage profile check print", projectCode: "PRJ-403",
+            status: "In Progress", assignee: "R. Patel, PE", priority: "Medium", dueDate: "2026-12-30", tag: "Civil",
+            description: "Verify 1.5% minimum gutter slope around loading bay docks 1–18.",
+            subtasks: [],
+            notes: []
+          },
+          {
+            id: "WO-1007", title: "RFI-214 structural embed review", projectCode: "PRJ-402",
+            status: "New", assignee: "M. Vance, PE", priority: "High", dueDate: "2026-12-28", tag: "RFI",
+            description: "Confirm anchor bolt edge distance reduction on north shear wall.",
+            subtasks: [],
+            notes: []
+          },
+          {
+            id: "WO-1008", title: "Utility locate verification — Sta. 12+00 to 19+50", projectCode: "PRJ-403",
+            status: "Complete", assignee: "T. Morales", priority: "Medium", dueDate: "2026-12-22", tag: "Field",
+            description: "Potholing complete for 6 crossing points; fiber depth updated in CAD.",
+            subtasks: [{ id: "s6", text: "Upload pothole log photos", done: true }],
+            notes: [{ time: "Dec 22, 4:00 PM ET", author: "T. Morales", text: "Signed off by field lead." }]
+          },
+          {
+            id: "WO-1009", title: "Bridge deck expansion joint field measurement", projectCode: "PRJ-405",
+            status: "Assigned", assignee: "D. Brooks", priority: "Medium", dueDate: "2027-01-04", tag: "Field",
+            description: "Capture ambient temperature gap measurements at east and west joints.",
+            subtasks: [],
+            notes: []
+          },
+          {
+            id: "WO-1010", title: "Traffic control staging plan for milling", projectCode: "PRJ-405",
+            status: "Review", assignee: "D. Brooks", priority: "Medium", dueDate: "2026-12-29", tag: "Safety",
+            description: "Confirm lane closure arrow board spacing with Franklin County Engineer.",
+            subtasks: [],
+            notes: []
+          },
+          {
+            id: "WO-1011", title: "As-built canopy CAD layer cleanup", projectCode: "PRJ-406",
+            status: "Complete", assignee: "J. Kowalski", priority: "Low", dueDate: "2026-12-20", tag: "CAD",
+            description: "Purge unused xrefs and bind titleblock logos for final client archive.",
+            subtasks: [],
+            notes: []
+          },
+          {
+            id: "WO-1012", title: "OEPA Stormwater NOI digital submission", projectCode: "PRJ-403",
+            status: "New", assignee: "R. Patel, PE", priority: "Medium", dueDate: "2027-01-06", tag: "Permit",
+            description: "Submit SWPPP narrative and site map to OEPA portal.",
+            subtasks: [],
+            notes: []
+          },
+          {
+            id: "WO-1013", title: "Med-gas riser Revit family LOD 350 update", projectCode: "PRJ-402",
+            status: "In Progress", assignee: "E. Chen, RA", priority: "High", dueDate: "2026-12-29", tag: "BIM",
+            description: "Model shutoff valve access panels and tag clearance zones.",
+            subtasks: [],
+            notes: []
+          },
+          {
+            id: "WO-1014", title: "O&M binder final PDF bookmarking", projectCode: "PRJ-406",
+            status: "Complete", assignee: "S. Novak, PE", priority: "Low", dueDate: "2026-12-19", tag: "Closeout",
+            description: "Hyperlink warranty certificates and test reports in closeout binder.",
+            subtasks: [],
+            notes: []
+          }
+        ];
+
+        return {
+          activeView: "portfolio",       // "portfolio" | "board"
+          portfolioMode: "cards",        // "cards" | "table"
+          boardMode: "kanban",           // "kanban" | "list"
+          selectedProjectCode: null,     // when non-null, renders Project Detail Workspace
+          projectDetailTab: "drawings",  // drawings | documents | timesheets | contacts | tasks
+          selectedWoId: "WO-1001",
+          filters: {
+            search: "",
+            project: "ALL",
+            status: "ALL",
+            priority: "ALL",
+            quickFilter: null            // null | "blocked" | "overdue"
+          },
+          projects,
+          workOrders
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createSeedState();
+          const parsed = JSON.parse(raw);
+          const def = createSeedState();
+          return {
+            ...def,
+            ...parsed,
+            filters: { ...def.filters, ...(parsed.filters || {}) },
+            projects: Array.isArray(parsed.projects) && parsed.projects.length ? parsed.projects : def.projects,
+            workOrders: Array.isArray(parsed.workOrders) ? parsed.workOrders : def.workOrders
+          };
+        } catch (e) {
+          return createSeedState();
+        }
+      }
+
+      let state = loadState();
+      let confirmCallback = null;
+      let draggedWoId = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { /* ignore quota errors */ }
+      }
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toast(msg, color = "#22C55E") {
+        const wrap = document.getElementById("toastWrap");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${color};flex-shrink:0;"></span><span>${esc(msg)}</span>`;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function priorityBadge(p) {
+        const cls = p === "Critical" ? "b-red" : p === "High" ? "b-amber" : p === "Medium" ? "b-blue" : "b-muted";
+        return `<span class="badge ${cls}">${esc(p)}</span>`;
+      }
+
+      function scheduleBadge(s) {
+        const cls = s === "On Track" || s === "Complete" ? "b-green" : s === "At Risk" ? "b-amber" : "b-red";
+        return `<span class="badge ${cls}">${esc(s)}</span>`;
+      }
+
+      function isOverdue(wo) {
+        return wo.status !== "Complete" && wo.dueDate < TODAY_ISO;
+      }
+
+      function isDueSoon(wo) {
+        if (wo.status === "Complete") return false;
+        const diff = (new Date(wo.dueDate + "T12:00:00") - new Date(TODAY_ISO + "T12:00:00")) / 86400000;
+        return diff >= 0 && diff <= 2;
+      }
+
+      function getFilteredProjects() {
+        const q = state.filters.search.trim().toLowerCase();
+        return state.projects.filter((p) => {
+          if (state.filters.project !== "ALL" && p.code !== state.filters.project) return false;
+          if (state.filters.priority !== "ALL" && p.priority !== state.filters.priority) return false;
+          if (state.filters.status !== "ALL" && p.phase !== state.filters.status && p.schedule !== state.filters.status) return false;
+          if (!q) return true;
+          return `${p.code} ${p.name} ${p.client} ${p.phase} ${p.manager}`.toLowerCase().includes(q);
+        });
+      }
+
+      function getFilteredWorkOrders() {
+        const q = state.filters.search.trim().toLowerCase();
+        return state.workOrders.filter((w) => {
+          if (state.filters.project !== "ALL" && w.projectCode !== state.filters.project) return false;
+          if (state.filters.priority !== "ALL" && w.priority !== state.filters.priority) return false;
+          if (state.filters.status !== "ALL" && w.status !== state.filters.status) return false;
+          if (state.filters.quickFilter === "blocked" && w.status !== "Blocked") return false;
+          if (state.filters.quickFilter === "overdue" && !isOverdue(w)) return false;
+          if (!q) return true;
+          return `${w.id} ${w.title} ${w.projectCode} ${w.assignee} ${w.tag} ${w.description || ""}`.toLowerCase().includes(q);
+        });
+      }
+
+      function populateDropdowns() {
+        const pf = document.getElementById("projectFilter");
+        pf.innerHTML = `<option value="ALL">All Projects</option>` +
+          state.projects.map((p) => `<option value="${p.code}">${p.code} — ${esc(p.name)}</option>`).join("");
+        pf.value = state.filters.project;
+
+        const sf = document.getElementById("statusFilter");
+        const opts = state.activeView === "portfolio"
+          ? [...new Set([...state.projects.map((p) => p.phase), ...state.projects.map((p) => p.schedule)])]
+          : WO_STATUSES;
+        sf.innerHTML = `<option value="ALL">All Statuses / Phases</option>` +
+          opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+        sf.value = opts.includes(state.filters.status) ? state.filters.status : "ALL";
+
+        document.getElementById("nwProject").innerHTML = state.projects.map(
+          (p) => `<option value="${p.code}">${p.code} — ${esc(p.name)}</option>`
+        ).join("");
+        document.getElementById("nwAssignee").innerHTML = ASSIGNEES.map(
+          (a) => `<option value="${esc(a)}">${esc(a)}</option>`
+        ).join("");
+      }
+
+      function renderKPIs() {
+        const activeProjects = state.projects.filter((p) => p.schedule !== "Complete").length;
+        const openWos = state.workOrders.filter((w) => w.status !== "Complete").length;
+        const blockedWos = state.workOrders.filter((w) => w.status === "Blocked").length;
+        const overdueWos = state.workOrders.filter((w) => isOverdue(w)).length;
+        const totalBudget = state.projects.reduce((s, p) => s + Number(p.budgetM || 0), 0);
+        const totalActual = state.projects.reduce((s, p) => s + Number(p.actualM || 0), 0);
+        const burnPct = totalBudget ? Math.round((totalActual / totalBudget) * 100) : 0;
+
+        document.getElementById("cntPortfolio").textContent = state.projects.length;
+        document.getElementById("cntBoard").textContent = state.workOrders.length;
+
+        const strip = document.getElementById("kpiStrip");
+        strip.innerHTML = `
+          <button type="button" class="kpi-card" data-kpi="projects">
+            <div>
+              <div class="kpi-label">Active Projects</div>
+              <div class="kpi-val">${activeProjects}</div>
+              <div class="kpi-sub">${state.projects.length} total portfolio</div>
+            </div>
+            <span class="badge b-blue">Portfolio</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi="open">
+            <div>
+              <div class="kpi-label">Open Work Orders</div>
+              <div class="kpi-val">${openWos}</div>
+              <div class="kpi-sub">${state.workOrders.length} total WOs</div>
+            </div>
+            <span class="badge b-cyan">Board</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi="blocked">
+            <div>
+              <div class="kpi-label">Blocked WOs</div>
+              <div class="kpi-val" style="color:${blockedWos ? "var(--amber)" : "var(--green)"};">${blockedWos}</div>
+              <div class="kpi-sub">Click to filter</div>
+            </div>
+            <span class="badge b-amber">Gate</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi="overdue">
+            <div>
+              <div class="kpi-label">Overdue WOs</div>
+              <div class="kpi-val" style="color:${overdueWos ? "var(--red)" : "var(--green)"};">${overdueWos}</div>
+              <div class="kpi-sub">Past ${TODAY_ISO}</div>
+            </div>
+            <span class="badge b-red">Action</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi="budget">
+            <div>
+              <div class="kpi-label">Portfolio Budget Health</div>
+              <div class="kpi-val">${totalBudget ? burnPct + "%" : "—"}</div>
+              <div class="kpi-sub mono">${money(totalActual, totalBudget)}</div>
+            </div>
+            <span class="badge ${!totalBudget ? "b-muted" : burnPct > 85 ? "b-amber" : "b-green"}">${!totalBudget ? "Not set" : burnPct > 85 ? "Watch" : "Healthy"}</span>
+          </button>
+        `;
+
+        strip.querySelectorAll("[data-kpi]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.getAttribute("data-kpi");
+            state.selectedProjectCode = null;
+            state.filters.quickFilter = null;
+            if (k === "projects" || k === "budget") {
+              state.activeView = "portfolio";
+            } else if (k === "open") {
+              state.activeView = "board";
+              state.filters.status = "ALL";
+            } else if (k === "blocked") {
+              state.activeView = "board";
+              state.filters.quickFilter = "blocked";
+              state.filters.status = "Blocked";
+            } else if (k === "overdue") {
+              state.activeView = "board";
+              state.filters.quickFilter = "overdue";
+              state.filters.status = "ALL";
+            }
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      /* =================================================================
+         Render: Project Portfolio & Project Detail Workspace
+      ================================================================= */
+      function renderPortfolio(mount) {
+        const projects = getFilteredProjects();
+
+        const toolbar = `
+          <div class="section-toolbar">
+            <h2 class="section-heading">Project Portfolio <span class="tab-count">${projects.length}</span></h2>
+            <div class="segmented">
+              <button type="button" class="seg-btn ${state.portfolioMode === "cards" ? "active" : ""}" data-pmode="cards">Cards</button>
+              <button type="button" class="seg-btn ${state.portfolioMode === "table" ? "active" : ""}" data-pmode="table">Table</button>
+            </div>
+          </div>
+        `;
+
+        if (!projects.length) {
+          mount.innerHTML = toolbar + `<div class="table-card empty-state">No projects match the current filters.</div>`;
+          bindPortfolioControls(mount);
+          return;
+        }
+
+        if (state.portfolioMode === "cards") {
+          mount.innerHTML = toolbar + `
+            <div class="portfolio-grid">
+              ${projects.map((p) => {
+                const openWoCount = state.workOrders.filter((w) => w.projectCode === p.code && w.status !== "Complete").length;
+                const pct = Math.min(100, Math.round((p.actualM / Math.max(0.01, p.budgetM)) * 100));
+                const barColor = pct > 90 ? "var(--amber)" : "var(--blue)";
+                return `
+                  <article class="project-card" data-open-proj="${p.code}">
+                    <div class="proj-top">
+                      <div>
+                        <span class="proj-code">${esc(p.code)}</span>
+                        <h3 class="proj-name">${esc(p.name)}</h3>
+                        <div class="proj-client">${esc(p.client)}</div>
+                      </div>
+                      ${priorityBadge(p.priority)}
+                    </div>
+                    <div class="proj-meta-grid">
+                      <div><span style="color:var(--text-muted);">Phase:</span> <span class="badge b-cyan">${esc(p.phase)}</span></div>
+                      <div><span style="color:var(--text-muted);">Schedule:</span> ${scheduleBadge(p.schedule)}</div>
+                      <div><span style="color:var(--text-muted);">Manager:</span> <strong style="color:var(--text-primary);">${esc(p.manager)}</strong></div>
+                      <div><span style="color:var(--text-muted);">Open WOs:</span> <span class="mono" style="color:var(--cyan); font-weight:600;">${openWoCount}</span></div>
+                    </div>
+                    <div class="progress-wrap">
+                      <div class="progress-top">
+                        <span>Budget: <span class="mono">${money(p.actualM, p.budgetM)}</span></span>
+                        <span class="mono">${pct}%</span>
+                      </div>
+                      <div class="progress-track">
+                        <div class="progress-fill" style="width:${pct}%; background:${barColor};"></div>
+                      </div>
+                    </div>
+                    <div class="proj-footer">
+                      <span>Last activity: ${esc(p.lastActivity)}</span>
+                      <span style="color:var(--cyan);">Open Workspace →</span>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else {
+          mount.innerHTML = toolbar + `
+            <div class="table-card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Code</th><th>Project Name</th><th>Client</th><th>Phase</th>
+                      <th>Manager</th><th>Budget</th><th>Schedule</th><th>Priority</th><th>Open WOs</th><th>Last Activity</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${projects.map((p) => {
+                      const openWoCount = state.workOrders.filter((w) => w.projectCode === p.code && w.status !== "Complete").length;
+                      const pct = Math.min(100, Math.round((p.actualM / Math.max(0.01, p.budgetM)) * 100));
+                      return `
+                        <tr data-open-proj="${p.code}">
+                          <td class="mono" style="color:var(--cyan); font-weight:600;">${esc(p.code)}</td>
+                          <td style="font-weight:600; color:var(--text-primary);">${esc(p.name)}</td>
+                          <td>${esc(p.client)}</td>
+                          <td><span class="badge b-cyan">${esc(p.phase)}</span></td>
+                          <td>${esc(p.manager)}</td>
+                          <td class="mono">${money(p.actualM, p.budgetM)} (${pct}%)</td>
+                          <td>${scheduleBadge(p.schedule)}</td>
+                          <td>${priorityBadge(p.priority)}</td>
+                          <td class="mono">${openWoCount}</td>
+                          <td style="color:var(--text-muted);">${esc(p.lastActivity)}</td>
+                        </tr>
+                      `;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+
+        bindPortfolioControls(mount);
+      }
+
+      function bindPortfolioControls(mount) {
+        mount.querySelectorAll("[data-pmode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.portfolioMode = btn.getAttribute("data-pmode");
+            saveState();
+            renderWorkspace();
+          });
+        });
+        mount.querySelectorAll("[data-open-proj]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedProjectCode = el.getAttribute("data-open-proj");
+            state.projectDetailTab = "drawings";
+            saveState();
+            renderWorkspace();
+          });
+        });
+      }
+
+      function renderProjectDetail(mount, p) {
+        const pct = Math.min(100, Math.round((p.actualM / Math.max(0.01, p.budgetM)) * 100));
+        const openWoCount = state.workOrders.filter((w) => w.projectCode === p.code && w.status !== "Complete").length;
+
+        let tabHtml = "";
+        const dt = state.projectDetailTab;
+        if (dt === "drawings") {
+          tabHtml = `<div class="table-card"><div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Sheet #</th><th>Title</th><th>Discipline</th><th>Rev</th><th>Status</th><th>Last Updated</th></tr></thead>
+            <tbody>${(p.drawings || []).length ? p.drawings.map((d) => `
+              <tr>
+                <td class="mono" style="color:var(--cyan);">${esc(d.sheet)}</td>
+                <td style="font-weight:500;">${esc(d.title)}</td>
+                <td>${esc(d.discipline)}</td>
+                <td class="mono">${esc(d.rev)}</td>
+                <td><span class="badge b-blue">${esc(d.status)}</span></td>
+                <td class="mono" style="color:var(--text-secondary);">${esc(d.updated)}</td>
+              </tr>`).join("") : `<tr><td colspan="6" class="empty-state">No drawings logged yet.</td></tr>`}
+            </tbody></table></div></div>`;
+        } else if (dt === "documents") {
+          tabHtml = `<div class="table-card"><div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Doc ID</th><th>Title</th><th>Type</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>${(p.documents || []).length ? p.documents.map((d) => `
+              <tr>
+                <td class="mono" style="color:var(--cyan);">${esc(d.id)}</td>
+                <td style="font-weight:500;">${esc(d.title)}</td>
+                <td>${esc(d.type)}</td>
+                <td><span class="badge ${d.status === "Approved" || d.status === "Issued" ? "b-green" : "b-amber"}">${esc(d.status)}</span></td>
+                <td class="mono" style="color:var(--text-secondary);">${esc(d.date)}</td>
+              </tr>`).join("") : `<tr><td colspan="5" class="empty-state">No documents logged yet.</td></tr>`}
+            </tbody></table></div></div>`;
+        } else if (dt === "timesheets") {
+          tabHtml = `<div class="table-card"><div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Date</th><th>Worker</th><th>Cost Code</th><th>Regular Hrs</th><th>OT Hrs</th><th>Approval Status</th></tr></thead>
+            <tbody>${(p.timesheets || []).length ? p.timesheets.map((t) => `
+              <tr>
+                <td class="mono">${esc(t.date)}</td>
+                <td style="font-weight:500;">${esc(t.worker)}</td>
+                <td class="mono">${esc(t.costCode)}</td>
+                <td class="mono">${t.reg.toFixed(1)} h</td>
+                <td class="mono" style="color:var(--amber);">${t.ot.toFixed(1)} h</td>
+                <td><span class="badge ${t.status === "Approved" ? "b-green" : t.status === "Submitted" ? "b-cyan" : "b-muted"}">${esc(t.status)}</span></td>
+              </tr>`).join("") : `<tr><td colspan="6" class="empty-state">No timesheets recorded yet.</td></tr>`}
+            </tbody></table></div></div>`;
+        } else if (dt === "contacts") {
+          tabHtml = `<div class="table-card"><div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Phone</th></tr></thead>
+            <tbody>${(p.contacts || []).length ? p.contacts.map((c) => `
+              <tr>
+                <td style="font-weight:600;">${esc(c.name)}</td>
+                <td>${esc(c.role)}</td>
+                <td class="mono" style="color:var(--cyan);">${esc(c.email)}</td>
+                <td class="mono">${esc(c.phone)}</td>
+              </tr>`).join("") : `<tr><td colspan="4" class="empty-state">No contacts assigned yet.</td></tr>`}
+            </tbody></table></div></div>`;
+        } else if (dt === "tasks") {
+          tabHtml = `
+            <div class="table-card" style="padding:14px; display:flex; flex-direction:column; gap:10px;">
+              <form id="addProjTaskForm" style="display:flex; gap:8px;">
+                <input type="text" class="input" id="projTaskInput" placeholder="Add a project task..." style="flex:1;" />
+                <button type="submit" class="btn btn-primary">Add Task</button>
+              </form>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                ${(p.tasks || []).length ? p.tasks.map((t) => `
+                  <label class="checklist-row ${t.done ? "done" : ""}">
+                    <input type="checkbox" data-toggle-task="${esc(t.id)}" ${t.done ? "checked" : ""} />
+                    <span>${esc(t.text)}</span>
+                  </label>
+                `).join("") : `<div class="empty-state">No tasks yet. Add one above.</div>`}
+              </div>
+            </div>
+          `;
+        }
+
+        mount.innerHTML = `
+          <div class="detail-header">
+            <div class="detail-top-row">
+              <div>
+                <button type="button" class="btn btn-sm" id="btnBackPortfolio" style="margin-bottom:8px;">← Back to Portfolio</button>
+                <div class="proj-code">${esc(p.code)} · ${esc(p.client)}</div>
+                <h2 style="margin:2px 0 0; font-size:19px; font-weight:600;">${esc(p.name)}</h2>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                ${priorityBadge(p.priority)}
+                ${scheduleBadge(p.schedule)}
+                <button type="button" class="btn btn-cyan" id="btnViewProjWos">View Project Work Orders (${openWoCount})</button>
+              </div>
+            </div>
+            <div class="detail-metrics">
+              <div class="dm-box"><div class="dm-label">Phase</div><div class="dm-val">${esc(p.phase)}</div></div>
+              <div class="dm-box"><div class="dm-label">Project Manager</div><div class="dm-val">${esc(p.manager)}</div></div>
+              <div class="dm-box"><div class="dm-label">Budget Used</div><div class="dm-val mono">${money(p.actualM, p.budgetM)} (${pct}%)</div></div>
+              <div class="dm-box"><div class="dm-label">Open Work Orders</div><div class="dm-val mono" style="color:var(--cyan);">${openWoCount}</div></div>
+              <div class="dm-box"><div class="dm-label">Last Activity</div><div class="dm-val" style="font-size:12px;">${esc(p.lastActivity)}</div></div>
+            </div>
+          </div>
+
+          <div class="detail-tabs">
+            ${["drawings", "documents", "timesheets", "contacts", "tasks"].map((t) => `
+              <button type="button" class="detail-tab ${dt === t ? "active" : ""}" data-dtab="${t}">
+                ${t.charAt(0).toUpperCase() + t.slice(1)} (${(p[t] || []).length})
+              </button>
+            `).join("")}
+          </div>
+
+          ${tabHtml}
+        `;
+
+        document.getElementById("btnBackPortfolio").addEventListener("click", () => {
+          state.selectedProjectCode = null;
+          saveState();
+          renderWorkspace();
+        });
+
+        document.getElementById("btnViewProjWos").addEventListener("click", () => {
+          state.selectedProjectCode = null;
+          state.activeView = "board";
+          state.filters.project = p.code;
+          state.filters.status = "ALL";
+          saveState();
+          renderAll();
+        });
+
+        mount.querySelectorAll("[data-dtab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.projectDetailTab = btn.getAttribute("data-dtab");
+            saveState();
+            renderWorkspace();
+          });
+        });
+
+        mount.querySelectorAll("[data-toggle-task]").forEach((chk) => {
+          chk.addEventListener("change", () => {
+            const tid = chk.getAttribute("data-toggle-task");
+            const task = p.tasks.find((x) => x.id === tid);
+            if (task) {
+              task.done = chk.checked;
+              p.lastActivity = nowEt();
+              saveState();
+              renderWorkspace();
+            }
+          });
+        });
+
+        const addTaskForm = document.getElementById("addProjTaskForm");
+        if (addTaskForm) {
+          addTaskForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const inp = document.getElementById("projTaskInput");
+            const text = inp.value.trim();
+            if (!text) return;
+            if (!p.tasks) p.tasks = [];
+            p.tasks.push({ id: "t-" + Date.now(), text, done: false });
+            p.lastActivity = nowEt();
+            saveState();
+            renderWorkspace();
+            toast("Task added to " + p.code);
+          });
+        }
+      }
+
+      /* =================================================================
+         Render: Work-Order Board & Fixed 360px Right Inspector
+      ================================================================= */
+      function renderBoard(mount) {
+        const wos = getFilteredWorkOrders();
+        if (wos.length && !wos.some((w) => w.id === state.selectedWoId)) {
+          state.selectedWoId = wos[0].id;
+        }
+        const selectedWo = state.workOrders.find((w) => w.id === state.selectedWoId) || null;
+
+        const toolbar = `
+          <div class="section-toolbar">
+            <h2 class="section-heading">Work-Order Board <span class="tab-count">${wos.length}</span></h2>
+            <div class="segmented">
+              <button type="button" class="seg-btn ${state.boardMode === "kanban" ? "active" : ""}" data-bmode="kanban">Kanban</button>
+              <button type="button" class="seg-btn ${state.boardMode === "list" ? "active" : ""}" data-bmode="list">List</button>
+            </div>
+          </div>
+        `;
+
+        let boardHtml = "";
+        if (state.boardMode === "kanban") {
+          boardHtml = `
+            <div class="kanban-board">
+              ${WO_STATUSES.map((status) => {
+                const colWos = wos.filter((w) => w.status === status);
+                return `
+                  <div class="kanban-col" data-drop-status="${esc(status)}">
+                    <div class="col-header">
+                      <span>${esc(status)}</span>
+                      <span class="col-count">${colWos.length}</span>
+                    </div>
+                    ${colWos.map((w) => {
+                      const overdue = isOverdue(w);
+                      const soon = isDueSoon(w);
+                      const dueCls = overdue ? "due-overdue" : soon ? "due-soon" : "";
+                      return `
+                        <div class="wo-card ${w.id === state.selectedWoId ? "selected" : ""}" draggable="true" data-wo-id="${w.id}">
+                          <div class="wo-id-row">
+                            <span class="wo-id">${esc(w.id)} · ${esc(w.projectCode)}</span>
+                            ${priorityBadge(w.priority)}
+                          </div>
+                          <div class="wo-title">${esc(w.title)}</div>
+                          <div class="wo-meta">
+                            <span>${esc(w.assignee)}</span>
+                            <span class="mono ${dueCls}">${overdue ? "OVERDUE " : ""}${esc(w.dueDate.slice(5))}</span>
+                          </div>
+                          <div><span class="wo-tag">${esc(w.tag)}</span></div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else {
+          boardHtml = `
+            <div class="table-card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>WO ID</th><th>Title</th><th>Project</th><th>Status</th><th>Assignee</th><th>Priority</th><th>Due Date</th><th>Tag</th></tr>
+                  </thead>
+                  <tbody>
+                    ${wos.length ? wos.map((w) => {
+                      const overdue = isOverdue(w);
+                      return `
+                        <tr data-wo-id="${w.id}" style="${w.id === state.selectedWoId ? "background:rgba(34,211,238,0.08);" : ""}">
+                          <td class="mono" style="color:var(--cyan); font-weight:600;">${esc(w.id)}</td>
+                          <td style="font-weight:500;">${esc(w.title)}</td>
+                          <td class="mono">${esc(w.projectCode)}</td>
+                          <td><span class="badge b-muted">${esc(w.status)}</span></td>
+                          <td>${esc(w.assignee)}</td>
+                          <td>${priorityBadge(w.priority)}</td>
+                          <td class="mono ${overdue ? "due-overdue" : ""}">${esc(w.dueDate)}</td>
+                          <td><span class="wo-tag">${esc(w.tag)}</span></td>
+                        </tr>
+                      `;
+                    }).join("") : `<tr><td colspan="8" class="empty-state">No work orders match the current filters.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+
+        const inspectorHtml = renderInspectorHtml(selectedWo);
+
+        mount.innerHTML = toolbar + `
+          <div class="wo-split">
+            <div style="min-width:0;">${boardHtml}</div>
+            <aside class="inspector-panel" id="woInspector">${inspectorHtml}</aside>
+          </div>
+        `;
+
+        bindBoardEvents(mount, selectedWo);
+      }
+
+      function renderInspectorHtml(w) {
+        if (!w) {
+          return `<div class="empty-state" style="padding:48px 12px;">Select a work order to inspect details, edit fields, manage subtasks, or add notes.</div>`;
+        }
+        const proj = state.projects.find((p) => p.code === w.projectCode);
+        return `
+          <div class="insp-head">
+            <div>
+              <div class="wo-id">${esc(w.id)}</div>
+              <div style="font-size:11px; color:var(--text-muted);">Work-Order Inspector</div>
+            </div>
+            ${priorityBadge(w.priority)}
+          </div>
+
+          <div class="insp-section">
+            <label class="insp-label" for="inspTitle">Title</label>
+            <input type="text" class="input" id="inspTitle" value="${esc(w.title)}" />
+          </div>
+
+          <div class="insp-section">
+            <div class="insp-grid-2">
+              <div>
+                <label class="insp-label" for="inspStatus">Status</label>
+                <select class="select" id="inspStatus" style="width:100%; margin-top:3px;">
+                  ${WO_STATUSES.map((s) => `<option value="${esc(s)}" ${w.status === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="insp-label" for="inspPriority">Priority</label>
+                <select class="select" id="inspPriority" style="width:100%; margin-top:3px;">
+                  ${["Critical", "High", "Medium", "Low"].map((p) => `<option value="${p}" ${w.priority === p ? "selected" : ""}>${p}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="insp-label" for="inspAssignee">Assignee</label>
+                <select class="select" id="inspAssignee" style="width:100%; margin-top:3px;">
+                  ${ASSIGNEES.map((a) => `<option value="${esc(a)}" ${w.assignee === a ? "selected" : ""}>${esc(a)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="insp-label" for="inspDue">Due Date</label>
+                <input type="date" class="input" id="inspDue" value="${esc(w.dueDate)}" style="width:100%; margin-top:3px;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="insp-section">
+            <div class="insp-label">Linked Project</div>
+            <button type="button" class="btn btn-sm" id="inspOpenProject" style="justify-content:space-between; width:100%;">
+              <span><strong class="mono" style="color:var(--cyan);">${esc(w.projectCode)}</strong> ${esc(proj ? proj.name : "")}</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="insp-section">
+            <label class="insp-label" for="inspDesc">Description</label>
+            <textarea class="input" id="inspDesc">${esc(w.description || "")}</textarea>
+          </div>
+
+          <div class="insp-section">
+            <div class="insp-label">Subtasks (${(w.subtasks || []).filter((s) => s.done).length}/${(w.subtasks || []).length})</div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              ${(w.subtasks || []).map((s) => `
+                <label class="checklist-row ${s.done ? "done" : ""}" style="padding:6px 8px; font-size:12px;">
+                  <input type="checkbox" data-sub-id="${esc(s.id)}" ${s.done ? "checked" : ""} />
+                  <span>${esc(s.text)}</span>
+                </label>
+              `).join("")}
+            </div>
+            <form id="addSubForm" style="display:flex; gap:6px; margin-top:4px;">
+              <input type="text" class="input" id="addSubInput" placeholder="Add subtask..." style="flex:1; padding:4px 8px;" />
+              <button type="submit" class="btn btn-sm">Add</button>
+            </form>
+          </div>
+
+          <div class="insp-section">
+            <div class="insp-label">Activity &amp; Notes (${(w.notes || []).length})</div>
+            <form id="addNoteForm" style="display:flex; gap:6px;">
+              <input type="text" class="input" id="addNoteInput" placeholder="Log an update or note..." style="flex:1; padding:4px 8px;" />
+              <button type="submit" class="btn btn-sm btn-primary">Post</button>
+            </form>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+              ${(w.notes || []).length ? w.notes.map((n) => `
+                <div class="note-item">
+                  <div class="note-time">${esc(n.time)} · ${esc(n.author)}</div>
+                  <div>${esc(n.text)}</div>
+                </div>
+              `).join("") : `<div style="font-size:11.5px; color:var(--text-muted);">No notes yet.</div>`}
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-danger" id="btnDeleteWo" style="width:100%; justify-content:center;">Delete Work Order</button>
+        `;
+      }
+
+      function bindBoardEvents(mount, selectedWo) {
+        mount.querySelectorAll("[data-bmode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.boardMode = btn.getAttribute("data-bmode");
+            saveState();
+            renderWorkspace();
+          });
+        });
+
+        mount.querySelectorAll("[data-wo-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedWoId = el.getAttribute("data-wo-id");
+            saveState();
+            renderWorkspace();
+          });
+          if (el.getAttribute("draggable") === "true") {
+            el.addEventListener("dragstart", () => {
+              draggedWoId = el.getAttribute("data-wo-id");
+              el.classList.add("dragging");
+            });
+            el.addEventListener("dragend", () => {
+              el.classList.remove("dragging");
+              draggedWoId = null;
+            });
+          }
+        });
+
+        mount.querySelectorAll("[data-drop-status]").forEach((col) => {
+          col.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            col.classList.add("drag-over");
+          });
+          col.addEventListener("dragleave", () => col.classList.remove("drag-over"));
+          col.addEventListener("drop", (e) => {
+            e.preventDefault();
+            col.classList.remove("drag-over");
+            const newStatus = col.getAttribute("data-drop-status");
+            if (!draggedWoId) return;
+            const wo = state.workOrders.find((x) => x.id === draggedWoId);
+            if (wo && wo.status !== newStatus) {
+              wo.status = newStatus;
+              if (!wo.notes) wo.notes = [];
+              wo.notes.unshift({ time: nowEt(), author: "You", text: `Moved to ${newStatus}` });
+              state.selectedWoId = wo.id;
+              saveState();
+              renderAll();
+              toast(`${wo.id} moved to ${newStatus}`);
+            }
+          });
+        });
+
+        if (!selectedWo) return;
+
+        document.getElementById("inspTitle")?.addEventListener("change", (e) => {
+          selectedWo.title = e.target.value.trim() || selectedWo.title;
+          saveState();
+          renderWorkspace();
+          toast("Title updated");
+        });
+        document.getElementById("inspStatus")?.addEventListener("change", (e) => {
+          selectedWo.status = e.target.value;
+          saveState();
+          renderAll();
+          toast(`${selectedWo.id} → ${selectedWo.status}`);
+        });
+        document.getElementById("inspPriority")?.addEventListener("change", (e) => {
+          selectedWo.priority = e.target.value;
+          saveState();
+          renderAll();
+        });
+        document.getElementById("inspAssignee")?.addEventListener("change", (e) => {
+          selectedWo.assignee = e.target.value;
+          saveState();
+          renderWorkspace();
+        });
+        document.getElementById("inspDue")?.addEventListener("change", (e) => {
+          selectedWo.dueDate = e.target.value;
+          saveState();
+          renderAll();
+        });
+        document.getElementById("inspDesc")?.addEventListener("change", (e) => {
+          selectedWo.description = e.target.value;
+          saveState();
+          toast("Description saved");
+        });
+        document.getElementById("inspOpenProject")?.addEventListener("click", () => {
+          state.activeView = "portfolio";
+          state.selectedProjectCode = selectedWo.projectCode;
+          state.projectDetailTab = "drawings";
+          saveState();
+          renderAll();
+        });
+
+        mount.querySelectorAll("[data-sub-id]").forEach((chk) => {
+          chk.addEventListener("change", () => {
+            const sub = (selectedWo.subtasks || []).find((s) => s.id === chk.getAttribute("data-sub-id"));
+            if (sub) {
+              sub.done = chk.checked;
+              saveState();
+              renderWorkspace();
+            }
+          });
+        });
+
+        document.getElementById("addSubForm")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = document.getElementById("addSubInput").value.trim();
+          if (!val) return;
+          if (!selectedWo.subtasks) selectedWo.subtasks = [];
+          selectedWo.subtasks.push({ id: "s-" + Date.now(), text: val, done: false });
+          saveState();
+          renderWorkspace();
+          toast("Subtask added");
+        });
+
+        document.getElementById("addNoteForm")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = document.getElementById("addNoteInput").value.trim();
+          if (!val) return;
+          if (!selectedWo.notes) selectedWo.notes = [];
+          selectedWo.notes.unshift({ time: nowEt(), author: "You", text: val });
+          saveState();
+          renderWorkspace();
+          toast("Note posted");
+        });
+
+        document.getElementById("btnDeleteWo")?.addEventListener("click", () => {
+          document.getElementById("confirmTitle").textContent = `Delete ${selectedWo.id}?`;
+          document.getElementById("confirmDesc").textContent = `This will permanently remove "${selectedWo.title}" from the Work-Order Board.`;
+          confirmCallback = () => {
+            state.workOrders = state.workOrders.filter((w) => w.id !== selectedWo.id);
+            state.selectedWoId = state.workOrders[0]?.id || null;
+            saveState();
+            renderAll();
+            toast(`Deleted ${selectedWo.id}`, "#EF4444");
+          };
+          document.getElementById("confirmModal").classList.add("open");
+        });
+      }
+
+      /* =================================================================
+         Master Render
+      ================================================================= */
+      function renderWorkspace() {
+        const mount = document.getElementById("mainWorkspace");
+        if (state.activeView === "portfolio") {
+          if (state.selectedProjectCode) {
+            const p = state.projects.find((x) => x.code === state.selectedProjectCode);
+            if (p) {
+              renderProjectDetail(mount, p);
+              return;
+            }
+          }
+          renderPortfolio(mount);
+        } else {
+          renderBoard(mount);
+        }
+      }
+
+      function renderAll() {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-view") === state.activeView);
+        });
+        document.querySelectorAll("#priorityPills .filter-pill").forEach((pill) => {
+          pill.classList.toggle("active", pill.getAttribute("data-priority") === state.filters.priority);
+        });
+        document.getElementById("searchInput").value = state.filters.search;
+        populateDropdowns();
+        renderKPIs();
+        renderWorkspace();
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+        confirmCallback = null;
+      }
+
+      function updateClock() {
+        try {
+          const t = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit"
+          }).format(new Date());
+          document.getElementById("etClock").textContent = `${t} ET`;
+        } catch (e) {
+          document.getElementById("etClock").textContent = "ET Active";
+        }
+      }
+
+      /* =================================================================
+         Static Event Wiring
+      ================================================================= */
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeView = btn.getAttribute("data-view");
+          state.selectedProjectCode = null;
+          state.filters.status = "ALL";
+          state.filters.quickFilter = null;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.filters.search = e.target.value;
+        saveState();
+        renderWorkspace();
+      });
+
+      document.getElementById("projectFilter").addEventListener("change", (e) => {
+        state.filters.project = e.target.value;
+        saveState();
+        renderWorkspace();
+      });
+
+      document.getElementById("statusFilter").addEventListener("change", (e) => {
+        state.filters.status = e.target.value;
+        state.filters.quickFilter = null;
+        saveState();
+        renderWorkspace();
+      });
+
+      document.querySelectorAll("#priorityPills .filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          state.filters.priority = pill.getAttribute("data-priority");
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById("btnResetFilters").addEventListener("click", () => {
+        state.filters = { search: "", project: "ALL", status: "ALL", priority: "ALL", quickFilter: null };
+        saveState();
+        renderAll();
+        toast("Filters reset");
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ exportedAt: nowEt(), projects: state.projects, workOrders: state.workOrders }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "slate-projects-work-orders.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast("Exported JSON snapshot");
+      });
+
+      document.getElementById("btnNewProject").addEventListener("click", () => {
+        document.getElementById("projectModal").classList.add("open");
+      });
+
+      document.getElementById("btnNewWo").addEventListener("click", () => {
+        populateDropdowns();
+        document.getElementById("woModal").classList.add("open");
+      });
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", closeAllModals);
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+        bg.addEventListener("click", (e) => { if (e.target === bg) closeAllModals(); });
+      });
+
+      document.getElementById("btnConfirmOk").addEventListener("click", () => {
+        const fn = confirmCallback;
+        closeAllModals();
+        if (typeof fn === "function") fn();
+      });
+
+      document.getElementById("projectForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = document.getElementById("npCode").value.trim().toUpperCase();
+        const newProj = {
+          code,
+          name: document.getElementById("npName").value.trim(),
+          client: document.getElementById("npClient").value.trim(),
+          manager: document.getElementById("npManager").value.trim(),
+          phase: document.getElementById("npPhase").value,
+          schedule: document.getElementById("npSchedule").value,
+          priority: document.getElementById("npPriority").value,
+          budgetM: parseFloat(document.getElementById("npBudget").value) || 1.0,
+          actualM: parseFloat(document.getElementById("npActual").value) || 0.0,
+          lastActivity: nowEt(),
+          drawings: [],
+          documents: [],
+          timesheets: [],
+          contacts: [],
+          tasks: []
+        };
+        state.projects.unshift(newProj);
+        state.activeView = "portfolio";
+        state.selectedProjectCode = null;
+        saveState();
+        closeAllModals();
+        e.target.reset();
+        renderAll();
+        toast(`Created project ${code}`);
+      });
+
+      document.getElementById("woForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newId = "WO-" + Date.now().toString(36).toUpperCase();
+        const newWo = {
+          id: newId,
+          title: document.getElementById("nwTitle").value.trim(),
+          projectCode: document.getElementById("nwProject").value,
+          status: document.getElementById("nwStatus").value,
+          assignee: document.getElementById("nwAssignee").value,
+          priority: document.getElementById("nwPriority").value,
+          dueDate: document.getElementById("nwDueDate").value,
+          tag: document.getElementById("nwTag").value.trim() || "General",
+          description: document.getElementById("nwDesc").value.trim(),
+          subtasks: [],
+          notes: [{ time: nowEt(), author: "You", text: "Created work order." }]
+        };
+        state.workOrders.unshift(newWo);
+        state.activeView = "board";
+        state.selectedWoId = newId;
+        saveState();
+        closeAllModals();
+        e.target.reset();
+        renderAll();
+        toast(`Created ${newId}`);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const anyModal = document.querySelector(".modal-backdrop.open");
+          if (anyModal) {
+            closeAllModals();
+          } else if (state.selectedProjectCode) {
+            state.selectedProjectCode = null;
+            saveState();
+            renderWorkspace();
+          }
+        }
+      });
+
+      window.slateBoard = {
+        get: () => state,
+        show(data) {
+          // Live records: offer only people already on a work order, never the sample roster.
+          const people = data.workOrders.map((w) => w.assignee).filter((a) => a && a !== "Unassigned" && a !== "Me");
+          ASSIGNEES.splice(0, ASSIGNEES.length, "Unassigned", "Me", ...new Set(people));
+          state.projects = data.projects;
+          state.workOrders = data.workOrders;
+          if (!data.projects.some((p) => p.code === state.selectedProjectCode)) state.selectedProjectCode = null;
+          if (!data.workOrders.some((w) => w.id === state.selectedWoId)) state.selectedWoId = null;
+          if (!data.projects.some((p) => p.code === state.filters.project)) state.filters.project = "ALL";
+          saveState();
+          renderAll();
+        }
+      };
+
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+    })();
+  </script>
+<script>
+// Added to integration copies only; the supplied originals are never edited.
+(function () {
+  var NAMES = { inspStatusSel: 'Document status', inspMtgStatus: 'Meeting status' };
+  function nameFields() {
+    document.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea').forEach(function (f) {
+      if ((f.labels && f.labels.length) || f.getAttribute('aria-label') || f.title || f.placeholder) return;
+      var prev = f.previousElementSibling;
+      var text = NAMES[f.id] || (prev && prev.textContent.trim().slice(0, 60)) || f.name || (f.options && f.options[0] && f.options[0].textContent.trim()) || f.type || 'Field';
+      f.setAttribute('aria-label', text);
+    });
+  }
+  function start() {
+    var pill = document.createElement('div');
+    pill.setAttribute('data-slate-sample', '');
+    pill.setAttribute('role', 'note');
+    pill.textContent = 'Sample data — not connected to live records';
+    pill.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;pointer-events:none;padding:3px 8px;border-radius:6px;background:#3a2c08;color:#ffd978;border:1px solid #8a6a18;font:600 11px system-ui,sans-serif';
+    document.body.appendChild(pill);
+    var drawer = document.getElementById('inspectorDrawer');
+    if (drawer) {
+      var sync = function () { drawer.inert = !drawer.classList.contains('open'); };
+      new MutationObserver(sync).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    }
+    if (innerWidth < 900) {
+      var close = document.querySelector('#inspectorPanel #btnCloseInsp, #inspectorPanel #btnCloseInspector');
+      if (close) close.click();
+    }
+    nameFields();
+    new MutationObserver(nameFields).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+</script>
+<script src="./records.js"></script>
+<script src="./board.js"></script>
+<script src="./certs.js"></script>
+</body>
+</html>

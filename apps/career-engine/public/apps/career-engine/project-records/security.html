@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security — Diagnostics</title>
+<style>
+  body { margin: 0; padding: 20px; background: #14171b; color: #e6e8eb; font: 13px system-ui, sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  h2 { font-size: 13px; margin: 0 0 8px; }
+  p { color: #9ca3af; margin: 0 0 12px; }
+  button { background: #1b1f24; color: #e6e8eb; border: 1px solid #34383e; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; margin-top: 12px; }
+  section { border: 1px solid #34383e; border-radius: 10px; padding: 12px; max-height: 360px; overflow: auto; }
+  dl { display: flex; justify-content: space-between; gap: 10px; margin: 4px 0; }
+  dt, dd { margin: 0; overflow-wrap: anywhere; }
+  dd { text-align: right; color: #9ca3af; }
+  ul { color: #9ca3af; margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<h1>Security diagnostics</h1>
+<p>Read-only. Permissions and approvals are changed in Slate, not here. These cover your whole Slate, whatever work context is active.</p>
+<button type="button" id="btnRefresh">Refresh</button>
+<div id="cards"></div>
+<div id="missing">
+  <p></p>
+  <h2>Not available in Slate</h2>
+  <ul>
+    <li>VPN and network control: the VPN screen is a visual mock-up with no connection behind it.</li>
+    <li>Restricted files: no service lists them here.</li>
+    <li>Security alerts and incidents: no security monitoring service is connected.</li>
+    <li>Firewall, antivirus and device protection status: not read by Slate.</li>
+  </ul>
+</div>
+<script>
+(function () {
+  'use strict';
+  var DECISION = { ALLOW: 'allowed', APPROVAL_REQUIRED: 'asks first', DENY: 'denied', BLOCKED: 'denied' };
+  var word = function (v) { return DECISION[v] || String(v || 'unknown').replace(/_/g, ' ').toLowerCase(); };
+  var when = function (v) { return v ? new Date(v).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : ''; };
+  // Only named fields are read: arguments, reasons and error text can carry secrets or paths.
+  var cards = [
+    ['Permissions', '/api/trust-profiles/active', function (j) {
+      // Restricted capabilities first: they are what a review is looking for.
+      var rank = { DENY: 0, BLOCKED: 0, APPROVAL_REQUIRED: 1 };
+      var rules = (j.rules || []).slice().sort(function (a, b) {
+        return (a.decision in rank ? rank[a.decision] : 2) - (b.decision in rank ? rank[b.decision] : 2);
+      });
+      return [['Profile', j.name]].concat(rules.map(function (r) { return [r.capability || r.capabilityId, word(r.decision)]; }));
+    }],
+    ['Access decisions', '/api/trust-profiles/decisions', function (j) {
+      var rows = (j.decisions || []).slice(0, 20).map(function (d) { return [when(d.timestamp) + ' ' + d.capabilityId, word(d.finalDecision)]; });
+      return rows.length ? rows : [['No access decisions recorded yet', '']];
+    }],
+    ['AI execution approvals', '/api/slate/tools/approvals', function (j) {
+      var recent = (j.history || []).slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 10);
+      return [['Waiting', String((j.pending || []).length)]].concat(recent.map(function (a) { return [when(a.createdAt) + ' ' + a.toolId, word(a.status)]; }));
+    }],
+    ['MCP servers', '/api/extensions/mcp', function (j) {
+      return (j.mcp || []).map(function (m) { return [m.name, word(m.connectionStatus)]; });
+    }],
+    ['Audit records', '/api/runtime-events/status', function (j) {
+      var failed = Number(j.journalWriteFailures) || 0;
+      return [['Event journal', failed ? failed + ' failed writes' : 'No failed writes']];
+    }]
+  ];
+
+  var host = document.getElementById('cards'), run = 0;
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text) node.textContent = text;
+    return node;
+  }
+  function load() {
+    var mine = ++run;
+    host.replaceChildren.apply(host, cards.map(function (card) {
+      var section = el('section'), body = el('div', 'Reading…');
+      section.append(el('h2', card[0]), body);
+      fetch(card[1], { method: 'GET', cache: 'no-store', signal: AbortSignal.timeout(10000) }).then(function (r) {
+        if (!r.ok) throw new Error('unavailable');
+        return r.json();
+      }).then(function (json) {
+        if (mine !== run) return;
+        var rows = card[2](json);
+        body.textContent = rows.length ? '' : 'None set up';
+        rows.forEach(function (row) {
+          var list = el('dl');
+          list.append(el('dt', row[0]), el('dd', row[1]));
+          body.append(list);
+        });
+      }).catch(function () { if (mine === run) body.textContent = 'Unavailable'; });
+      return section;
+    }));
+  }
+  document.getElementById('btnRefresh').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Strategy Builder — Plan_Engine.abp *</title>
+  <link rel="stylesheet" href="/frames/arduplan/strategy-builder-multiview.css" />
   <style>
     /* ==========================================================================
        1. RETRO DESKTOP CHROME & ARDUBLOCK PALETTE
@@ -16,28 +17,34 @@
     body {
       margin: 0;
       padding: 0;
-      background-color: #000000;
+      background-color: #e6e6e6;
       font-family: "Lucida Grande", "Tahoma", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       height: 100vh;
       width: 100vw;
       overflow: hidden;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      align-items: stretch;
+      justify-content: stretch;
     }
 
     /* Main Desktop Window */
     .app-window {
-      width: 97vw;
-      height: 95vh;
-      max-width: 1540px;
-      max-height: 980px;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
       background: #e6e6e6;
-      border-radius: 7px 7px 4px 4px;
-      box-shadow: 0 22px 65px rgba(0, 0, 0, 0.9), 0 0 0 1px #555555;
+      border-radius: 0;
+      box-shadow: none;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+
+    /* Slate already supplies the application window chrome. Keep the original
+       modal title bars, but remove only this duplicate embedded title bar. */
+    #appWindow > .title-bar:first-child {
+      display: none;
     }
 
     /* Classic macOS / Swing Title Bar */
@@ -1185,6 +1192,7 @@
       <button class="swing-btn" id="btnToolbarPlanLib">Plan Library</button>
       <button class="swing-btn" id="btnToolbarTaskList">Task List</button>
       <button class="swing-btn" id="btnToolbarAddRule">Add Rule</button>
+      <button class="swing-btn" id="btnToolbarMultiView">Multi-View</button>
       <button class="swing-btn" id="btnResetDemo">Reset Demo</button>
       <div class="toolbar-sep"></div>
       <button class="swing-btn" id="btnPresetDefault">Default v1.0</button>
@@ -2945,6 +2953,30 @@
       setTimeout(updateMinimap, 15);
     }
 
+    // Embedded full-fidelity views share the original Strategy Builder state
+    // through the existing localStorage authority. They refresh their own
+    // original UI when another view commits a change; no second app registry,
+    // host process, or replacement renderer is created.
+    const embeddedView = new URLSearchParams(window.location.search).get("embeddedView") === "1";
+    if (embeddedView) {
+      document.body.dataset.embeddedView = "true";
+      window.addEventListener("storage", (event) => {
+        if (event.key !== STORAGE_KEY || !event.newValue) return;
+        try {
+          const refreshed = loadState();
+          appState = refreshed.state;
+          const review = runReview(appState);
+          updateSidebarTelemetry(review.metrics);
+          updateStatusCards(review);
+          renderTaskTable();
+          renderBlocksCanvas(review);
+          setTimeout(updateMinimap, 15);
+        } catch (error) {
+          console.warn("Strategy Builder shared-view refresh failed", error);
+        }
+      });
+    }
+
     function updateMinimap() {
       const canvas = document.getElementById("minimapCanvas");
       if (!canvas) return;
@@ -3218,5 +3250,6 @@
       window.addEventListener("resize", updateMinimap);
     });
   </script>
+  <script src="/frames/arduplan/strategy-builder-multiview.js"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
   const LEFT_TOGGLE_BTN_ID = 'wp-toggle-left';
   const RIGHT_TOGGLE_BTN_ID = 'wp-toggle-right';
   const HOME_APP_ID = 'workspace-pro-home';
-  const HOME_FRAME_SRC = '/apps/career-engine/home/ui_wireframe_dashboard_in_center.html';
+  const HOME_FRAME_SRC = './home/ui_wireframe_dashboard_in_center.html';
 
   // Keep /frames/local-only.js intact while converting its expected 503 block on
   // read-only job feed lookups into truthful empty responses so the compiled
@@ -82,24 +82,66 @@
     { id: 'apps', label: 'Apps', kind: 'native', ceTabLabel: 'Apps', contextCategory: 'general' },
 
     // PRODUCTIVITY & KNOWLEDGE (5)
-    { id: 'slate-regimen', label: 'Slate Regimen', kind: 'framed', src: '/frames/slate-regimen/index.html', contextCategory: 'general' },
-    { id: 'slate-calendar', label: 'Slate Calendar', kind: 'framed', src: '/frames/slate-calendar/index.html', contextCategory: 'general' },
+    { id: 'slate-regimen', label: 'Slate Regimen', kind: 'framed', src: '/apps/habit-tracker/index.html', contextCategory: 'general' },
+    { id: 'meetings', label: 'Regimen → Meetings', kind: 'framed', src: './project-records/meetings.html', contextCategory: 'general' },
+    { id: 'general-knowledge', label: 'General Knowledge', kind: 'framed', src: './project-records/knowledge.html', contextCategory: 'general' },
+    // Slate Regimen still uses the calendar system; hide only this duplicate
+    // Workspace Pro app-bar entry and keep the registered route intact.
+    { id: 'slate-calendar', label: 'Slate Calendar', kind: 'framed', src: '/frames/slate-calendar/index.html', contextCategory: 'general', hiddenTab: true },
     { id: 'slate-notes', label: 'Slate Notes', kind: 'framed', src: '/frames/slate-notes/reader.html', hasNotionHeaderLink: true, contextCategory: 'general' },
-    { id: 'notes', label: 'Notes', kind: 'native', ceTabLabel: 'Notes', contextCategory: 'general' },
-    { id: 'slate-workspace', label: 'Slate Workspace', kind: 'framed', src: '/frames/slate-workspace/index.html', contextCategory: 'general' },
+    // Notes is opened from the existing Widget Library; keep the native module
+    // and backing tab authority without exposing a duplicate app-bar entry.
+    { id: 'notes', label: 'Notes', kind: 'native', ceTabLabel: 'Notes', contextCategory: 'general', hiddenTab: true },
+    { id: 'slate-workspace', label: 'Slate Workspace', kind: 'framed', src: '/frames/slate-workspace/index.html', opensWindows: true, contextCategory: 'general', hiddenTab: true },
+    // These sections are owned by File Browser's inner view strip. Keep their
+    // routes and shared frame authority, but do not expose duplicate top-level tabs.
+    { id: 'workspace-drive', label: 'Workspace Drive', kind: 'framed', src: '/frames/slate-workspace/index.html', hostedFrameId: 'slate-workspace', workspaceSection: 'drive', opensWindows: true, contextCategory: 'general', hiddenTab: true },
+    { id: 'workspace-docs', label: 'Workspace Docs', kind: 'framed', src: '/frames/slate-workspace/index.html', hostedFrameId: 'slate-workspace', workspaceSection: 'docs', opensWindows: true, contextCategory: 'general', hiddenTab: true },
+    { id: 'workspace-sheets', label: 'Workspace Sheets', kind: 'framed', src: '/frames/slate-workspace/index.html', hostedFrameId: 'slate-workspace', workspaceSection: 'sheets', opensWindows: true, contextCategory: 'general', hiddenTab: true },
+    // Google Contacts is owned by Relationship Management's inner view strip;
+    // preserve this route for that destination without a duplicate app-bar tab.
+    { id: 'workspace-contacts', label: 'Workspace Contacts', kind: 'framed', src: '/frames/slate-workspace/index.html', hostedFrameId: 'slate-workspace', workspaceSection: 'contacts', opensWindows: true, contextCategory: 'general', hiddenTab: true },
+    { id: 'workspace-apis', label: 'Workspace APIs & Services', kind: 'framed', src: '/frames/slate-workspace/index.html', hostedFrameId: 'slate-workspace', workspaceSection: 'apis', opensWindows: true, contextCategory: 'general' },
+    { id: 'workspace-business-docs', label: 'Workspace Business Docs', kind: 'framed', src: '/frames/slate-workspace/index.html', hostedFrameId: 'slate-workspace', workspaceSection: 'business-docs', opensWindows: true, contextCategory: 'general', hiddenTab: true },
+    // Business Hub is owned by Relationship Management's inner view strip;
+    // preserve this route for that destination without a duplicate app-bar tab.
+    { id: 'workspace-business-hub', label: 'Workspace Business Hub', kind: 'framed', src: '/frames/slate-workspace/index.html', hostedFrameId: 'slate-workspace', workspaceSection: 'business-hub', opensWindows: true, contextCategory: 'general', hiddenTab: true },
+    { id: 'workspace-business-files', label: 'Workspace Business Files', kind: 'framed', src: '/frames/slate-workspace/index.html', hostedFrameId: 'slate-workspace', workspaceSection: 'business-files', opensWindows: true, contextCategory: 'general', hiddenTab: true },
+    { id: 'cusana-mail', label: 'Mail', kind: 'framed', src: '/frames/cusana-mail/index.html', frameScript: './workspace-pro-mail.js', opensWindows: true, contextCategory: 'general' },
 
-    // BUSINESS DEVELOPMENT (6)
+    // BUSINESS DEVELOPMENT (7)
     { id: 'careerPlan', label: 'Business Plan', kind: 'native', ceTabLabel: 'Career Plan', contextCategory: 'career' },
     { id: 'arduplan', label: 'Strategy Builder', kind: 'framed', src: '/frames/arduplan/arduplan.html', contextCategory: 'general' },
     { id: 'jobs', label: 'Contracts & Opportunities', kind: 'native', ceTabLabel: 'Columbus Jobs', contextCategory: 'career' },
-    { id: 'clay', label: 'Clay Pipeline', kind: 'native', ceTabLabel: 'Clay Pipeline', contextCategory: 'general' },
+    { id: 'clay', label: 'Relationship Management (RM)', kind: 'framed', src: './relationship-management/index.html', ceTabLabel: 'Clay Pipeline', contextCategory: 'general' },
     { id: 'matchScore', label: 'Opportunity Analysis', kind: 'native', ceTabLabel: 'Match Score Matrix', contextCategory: 'career' },
-    { id: 'xcms', label: 'XELIME System', kind: 'native', ceTabLabel: 'XELIME System', contextCategory: 'general' },
+    // XELIME's panels are exposed through the Widget Library. Keep the native
+    // backing module so widgets can activate its source, but do not render a
+    // duplicate Workspace Pro app-bar tab.
+    { id: 'xcms', label: 'XELIME System', kind: 'native', ceTabLabel: 'XELIME System', contextCategory: 'general', hiddenTab: true },
+    { id: 'accountBrief', label: 'Account Brief', kind: 'framed', src: './account-brief/account-brief.html', contextCategory: 'general' },
 
     // PROJECT MANAGEMENT (3)
-    { id: 'smart-sheets', label: 'Smart Sheets', kind: 'framed', src: '/frames/smart-sheets/index.html', contextCategory: 'general' },
-    { id: 'steps', label: 'Checklist Steps', kind: 'native', ceTabLabel: 'Checklist Steps', contextCategory: 'career' },
-    { id: 'slate-asset-project-library', label: 'Slate Asset & Project Library', kind: 'framed', src: '/frames/slate-asset-project-library/index.html', contextCategory: 'general' },
+    // Smart Sheets remains available from its system/dock launcher and as the
+    // owner of the embedded Spreadsheets view; hide only the duplicate app-bar tab.
+    { id: 'smart-sheets', label: 'Smart Sheets', kind: 'framed', src: '/frames/smart-sheets/index.html', contextCategory: 'general', hiddenTab: true },
+    // The empty checklist placeholder has no standalone UI/system behind it.
+    // Keep the native id for compatibility, but do not expose it as a tab.
+    { id: 'steps', label: 'Checklist Steps', kind: 'native', ceTabLabel: 'Checklist Steps', contextCategory: 'career', hiddenTab: true },
+    // The Asset & Project Library is owned by Resources & Data. Keep the
+    // Project Management shortcut registered for compatibility, but hide only
+    // that duplicate department tab.
+    { id: 'slate-asset-project-library', label: 'Slate Asset & Project Library', kind: 'framed', src: '/frames/slate-asset-project-library/index.html', contextCategory: 'general', hiddenInDepartments: ['project-management'] },
+
+    { id: 'work-orders', label: 'Projects & Work Orders', kind: 'framed', src: './project-records/index.html', contextCategory: 'general' },
+
+    { id: 'construction', label: 'Construction Management', kind: 'framed', src: './project-records/construction.html', contextCategory: 'general' },
+
+    { id: 'quality-safety', label: 'Quality & Safety', kind: 'framed', src: './project-records/quality.html', contextCategory: 'general' },
+
+    { id: 'timesheets', label: 'Timesheets & Field Reports', kind: 'framed', src: './project-records/timesheets.html', contextCategory: 'general' },
+
+    { id: 'document-control', label: 'Document Control', kind: 'framed', src: './project-records/documents.html', contextCategory: 'general' },
 
     // PERSONNEL & PROFESSIONAL DEVELOPMENT (6)
     { id: 'human-core', label: 'Human Core', kind: 'framed', src: '/frames/human-core/index.html', contextCategory: 'general' },
@@ -107,25 +149,44 @@
     { id: 'skills', label: 'Skills', kind: 'native', ceTabLabel: 'Skills', contextCategory: 'career' },
     { id: 'interview', label: 'Interview Workspace', kind: 'native', ceTabLabel: 'Interview Workspace', contextCategory: 'career' },
     { id: 'resume', label: 'Document Studio', kind: 'native', ceTabLabel: 'Career Doc', contextCategory: 'career' },
-    { id: 'coverLetter', label: 'Cover Letter', kind: 'native', ceTabLabel: 'Cover Letter', contextCategory: 'career' },
+    // The Cover Letter screen is available through Document Studio. Keep its
+    // native backing tab and route, but do not render a duplicate Workspace Pro
+    // app-bar tab.
+    { id: 'coverLetter', label: 'Cover Letter', kind: 'native', ceTabLabel: 'Cover Letter', contextCategory: 'career', hiddenTab: true },
 
     // COMMERCE & COMMUNICATIONS (3)
     { id: 'shopify', label: 'E-Commerce', kind: 'hosted', hostedFrameId: 'shopify-control', ceTabLabel: 'Shopify', src: '/frames/shopify-control/index.html', contextCategory: 'general' },
     { id: 'persona-messaging', label: 'Persona Messaging', kind: 'framed', src: '/frames/persona-messaging/index.html', contextCategory: 'general' },
-    { id: 'portfolio', label: 'Portfolio Site', kind: 'native', ceTabLabel: 'Portfolio Site', contextCategory: 'general' },
+    // Keep the native Portfolio Site module available to existing launchers,
+    // but do not expose another standalone Workspace Pro app-bar tab.
+    { id: 'portfolio', label: 'Portfolio Site', kind: 'native', ceTabLabel: 'Portfolio Site', contextCategory: 'general', hiddenTab: true },
 
     // RESOURCES & DATA (3)
     { id: 'fileBrowser', label: 'File Browser', kind: 'native', ceTabLabel: 'File Browser', contextCategory: 'general' },
-    { id: 'universal-preview', label: 'Slate Universal Preview', kind: 'framed', src: '/frames/universal-preview/index.html', contextCategory: 'general' },
-    { id: 'dataMatrix', label: 'Data Matrix', kind: 'native', ceTabLabel: 'Data Matrix', contextCategory: 'general' },
+    // Universal Preview is opened from the Workspace Preview control and the
+    // File Browser preview flow. Keep its registry/frame authority, but hide
+    // the duplicate top-level app-bar tab.
+    { id: 'universal-preview', label: 'Slate Universal Preview', kind: 'framed', src: '/frames/universal-preview/index.html', contextCategory: 'general', hiddenTab: true },
+    // Data Matrix is now reached through the Data Steward/Data Matrix section.
+    // Preserve the native app and route while removing only the duplicate tab.
+    { id: 'dataMatrix', label: 'Data Matrix', kind: 'native', ceTabLabel: 'Data Matrix', contextCategory: 'general', hiddenTab: true },
 
     // LEGAL & GOVERNANCE (1)
     { id: 'lexstratum', label: 'LEXSTRATUM', kind: 'framed', src: '/frames/lexstratum/index.html', contextCategory: 'general' },
 
+    // RESOURCES & DATA
+    // Spreadsheets is opened from the Smart Sheets rail so it shares that
+    // workspace instead of creating a second top-level tab.
+    { id: 'spreadsheets', label: 'Spreadsheets', kind: 'framed', src: './project-records/spreadsheets.html', contextCategory: 'general', opensWindows: true, hiddenTab: true },
+
     // SYSTEMS & SECURITY (3)
-    { id: 'slate-os', label: 'Slate OS', kind: 'framed', src: '/frames/slate-os/index.html', contextCategory: 'general' },
+    // Slate OS remains available as the system/dock-owned route; hide only the
+    // duplicate Workspace Pro app-bar placement.
+    { id: 'slate-os', label: 'Slate OS', kind: 'framed', src: '/frames/slate-os/index.html', contextCategory: 'general', hiddenTab: true },
     { id: 'vpn-client-dashboard', label: 'Slate Security', kind: 'framed', src: '/frames/vpn-client-dashboard/index.html', contextCategory: 'general' },
+    { id: 'security-diagnostics', label: 'Security → Diagnostics', kind: 'framed', src: './project-records/security.html', contextCategory: 'general' },
     { id: 'settingsApis', label: 'Settings → APIs', kind: 'framed', src: '/apps/career-engine/settings-prototype.html', contextCategory: 'general' },
+    { id: 'settings-connections', label: 'Settings → Connections', kind: 'framed', src: './project-records/connections.html', contextCategory: 'general' },
   ];
 
   // Phase UI-02: 9 business departments in exact approved order.
@@ -133,22 +194,22 @@
     {
       id: 'command-center',
       label: 'COMMAND CENTER',
-      appIds: ['mainUi', 'dataSteward', 'aichat', 'apps'],
+      appIds: ['mainUi', 'dataSteward', 'dataMatrix', 'aichat', 'apps'],
     },
     {
       id: 'productivity-knowledge',
       label: 'PRODUCTIVITY & KNOWLEDGE',
-      appIds: ['slate-regimen', 'slate-calendar', 'slate-notes', 'notes', 'slate-workspace'],
+      appIds: ['slate-regimen', 'meetings', 'slate-calendar', 'slate-notes', 'notes', 'slate-workspace', 'general-knowledge', 'steps'],
     },
     {
       id: 'business-development',
       label: 'BUSINESS DEVELOPMENT',
-      appIds: ['careerPlan', 'arduplan', 'jobs', 'clay', 'matchScore', 'xcms'],
+      appIds: ['careerPlan', 'arduplan', 'jobs', 'clay', 'matchScore', 'xcms', 'accountBrief', 'workspace-contacts', 'workspace-business-hub'],
     },
     {
       id: 'project-management',
       label: 'PROJECT MANAGEMENT',
-      appIds: ['smart-sheets', 'steps', 'slate-asset-project-library'],
+      appIds: ['work-orders', 'construction', 'quality-safety', 'timesheets', 'smart-sheets', 'steps', 'slate-asset-project-library'],
     },
     {
       id: 'personnel-development',
@@ -158,12 +219,12 @@
     {
       id: 'commerce-communications',
       label: 'COMMERCE & COMMUNICATIONS',
-      appIds: ['shopify', 'persona-messaging', 'portfolio'],
+      appIds: ['cusana-mail', 'shopify', 'persona-messaging', 'meetings', 'portfolio'],
     },
     {
       id: 'resources-data',
       label: 'RESOURCES & DATA',
-      appIds: ['fileBrowser', 'universal-preview', 'dataMatrix'],
+      appIds: ['fileBrowser', 'universal-preview', 'dataMatrix', 'resume', 'document-control', 'smart-sheets', 'spreadsheets', 'slate-asset-project-library', 'workspace-drive', 'workspace-docs', 'workspace-sheets', 'workspace-business-docs', 'workspace-business-files'],
     },
     {
       id: 'legal-governance',
@@ -173,13 +234,12 @@
     {
       id: 'systems-security',
       label: 'SYSTEMS & SECURITY',
-      appIds: ['slate-os', 'vpn-client-dashboard', 'settingsApis'],
+      appIds: ['slate-os', 'vpn-client-dashboard', 'security-diagnostics', 'settingsApis', 'settings-connections', 'workspace-apis'],
     },
   ];
 
-  // Home is a shell route, not one of the 34 registered department applications.
-  // It is deliberately kept outside department.appIds so the existing nine-department
-  // and 34-application contract remains unchanged.
+  // Home is a shell route, not one of the registered department applications.
+  // It is deliberately kept outside department.appIds.
   const homeApp = {
     id: HOME_APP_ID,
     label: 'Home',
@@ -192,8 +252,13 @@
   const departmentById = new Map(departments.map((dept) => [dept.id, dept]));
   const appToDepartmentId = new Map();
   departments.forEach((dept) => {
-    dept.appIds.forEach((appId) => appToDepartmentId.set(appId, dept.id));
+    // The first department listing an app is its home; later listings are shortcuts to the same app.
+    dept.appIds.forEach((appId) => {
+      if (!appToDepartmentId.has(appId)) appToDepartmentId.set(appId, dept.id);
+    });
   });
+  const departmentFor = (appId, chosenId) => [chosenId, state.activeDepartmentId]
+    .find((id) => departmentById.get(id)?.appIds.includes(appId)) || appToDepartmentId.get(appId);
 
   // Phase UI-01: Non-destructive label renames preserved for native backing buttons.
   const nativeTabRenames = new Map([
@@ -228,6 +293,12 @@
     ['VPN Client Dashboard', 'Slate Security'],
   ];
 
+  // A hidden tab keeps its registry entry and still opens by id; it only has no button.
+  const tabIds = (dept) => dept.appIds.filter((id) => {
+    const app = appById.get(id);
+    return !app?.hiddenTab && !app?.hiddenInDepartments?.includes(dept.id);
+  });
+
   const loadLastAppByDepartment = () => {
     const result = {};
     try {
@@ -238,7 +309,7 @@
         Object.entries(parsed.lastAppByDepartment).forEach(([deptId, appId]) => {
           const dept = departmentById.get(deptId);
           const app = appById.get(appId);
-          if (dept && app && dept.appIds.includes(appId) && !app.isModalTrigger) {
+          if (dept && app && tabIds(dept).includes(appId) && !app.isModalTrigger) {
             result[deptId] = appId;
           }
         });
@@ -331,8 +402,8 @@
     notionReturnBar: null,
     nativeButtonsByAppId: new Map(),
     deptButtons: new Map(),
-    appButtons: new Map(),
     homeButton: null,
+    appButtons: new Map(),
     frames: new Map(),
     observer: null,
     navObserver: null,
@@ -371,6 +442,38 @@
     healthPromise: null,
   };
 
+  // Cover Letter and Data Matrix now have destination views inside Workspace
+  // Pro. Remove only their already-persisted outer window-tab entries when the
+  // Workspace Pro frame is loaded; the native modules and destination routes
+  // remain registered and usable.
+  const cleanDuplicateOuterWindowTabs = () => {
+    try {
+      const hostWindow = window.parent && window.parent !== window ? window.parent : window;
+      const tabsApi = hostWindow.VAM?.SlateWindowTabs;
+      if (!tabsApi || typeof tabsApi.list !== 'function' || typeof tabsApi.get !== 'function') return false;
+      const duplicateAppIds = new Set(['coverLetter', 'dataMatrix', 'xcms', 'steps', 'universal-preview', 'spreadsheets', 'slate-calendar', 'smart-sheets', 'notes', 'slate-os', 'portfolio', 'workspace-contacts', 'workspace-business-hub', 'workspace-drive', 'workspace-docs', 'workspace-sheets', 'workspace-business-docs', 'workspace-business-files']);
+      const duplicateTitles = new Set(['Cover Letter', 'Data Matrix', 'XELIME System', 'Checklist Steps', 'Slate Universal Preview', 'Spreadsheets', 'Slate Calendar', 'Smart Sheets', 'Notes', 'Slate OS', 'Portfolio Site', 'Workspace Contacts', 'Workspace Business Hub', 'Workspace Drive', 'Workspace Docs', 'Workspace Sheets', 'Workspace Business Docs', 'Workspace Business Files']);
+      let changed = false;
+      tabsApi.list().forEach((record) => {
+        const composition = tabsApi.get(record.windowId);
+        if (!composition || !Array.isArray(composition.tabs) || composition.tabs.length <= 1) return;
+        const kept = composition.tabs.filter((tab) => (
+          !duplicateAppIds.has(String(tab.appId || '')) &&
+          !duplicateTitles.has(String(tab.title || '').trim())
+        ));
+        if (!kept.length || kept.length === composition.tabs.length) return;
+        const activeTabId = kept.some((tab) => tab.tabId === composition.activeTabId)
+          ? composition.activeTabId
+          : kept[0].tabId;
+        composition.replaceTabs(kept, activeTabId);
+        changed = true;
+      });
+      return changed;
+    } catch {
+      return false;
+    }
+  };
+
   const findShell = () => ({
     topbar: document.querySelector('.ce-topbar'),
     nav: document.querySelector('nav.ce-tabs-belt'),
@@ -391,9 +494,7 @@
 
   const getEffectivePanels = (appId = state.activeAppId) => {
     const app = appById.get(appId);
-    if (appId === HOME_APP_ID) {
-      return { left: false, right: false };
-    }
+    if (appId === HOME_APP_ID) return { left: false, right: false };
     if (state.panelsByApp[appId]) {
       return {
         left: Boolean(state.panelsByApp[appId].left),
@@ -882,7 +983,7 @@
 
     const app = appById.get(state.activeAppId);
     const dept = departmentById.get(state.activeDepartmentId);
-    if (!app) return;
+    if (!app || (!dept && state.activeAppId !== HOME_APP_ID)) return;
 
     Array.from(footer.children).forEach((child) => {
       if (child.id === FOOTER_STATUS_ID) return;
@@ -1806,7 +1907,7 @@
     state.healthPromise = window.fetch('/api/health', { cache: 'no-store' })
       .then((res) => {
         if (res && res.status === 503 && res.statusText === 'Local UI only') {
-          state.healthStatus = { ok: true, aiConfigured: false, label: 'Backend connections disabled' };
+          state.healthStatus = { ok: true, aiConfigured: false, label: 'Shell makes no server calls' };
           renderFooterStatus();
           notifyDashboardIfVisible();
           return state.healthStatus;
@@ -2007,75 +2108,6 @@
     return header;
   };
 
-  // Home keeps its original markup and internal interactions. This narrow bridge
-  // only hands off clearly named launchers that already correspond to a registered
-  // Workspace Pro application; all other Home controls remain owned by the source
-  // HTML. Unavailable services are not faked or silently redirected.
-  const homeLauncherRoutes = [
-    { appId: 'slate-calendar', labels: ['Calendar / Lesson Planner', 'Slate Calendar'] },
-    { appId: 'slate-notes', labels: ['Sticky Notes', 'Slate Notes'] },
-    { appId: 'fileBrowser', labels: ['Files', 'File Browser'] },
-    { appId: 'aichat', labels: ['AI Chat'] },
-    { appId: 'jobs', labels: ['Job Link', 'Saved Jobs'] },
-    { appId: 'coverLetter', labels: ['Tailor', 'Cover Letter'] },
-    { appId: 'steps', labels: ['Career Engine Task', 'Checklist Steps'] },
-    { appId: 'dataMatrix', labels: ['Data Matrix', 'Grades'] },
-    { appId: 'apps', labels: ['Apps'] },
-  ];
-
-  const normalizeHomeLabel = (value) => String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
-
-  const installHomeFrameBridge = (frame) => {
-    if (!frame || frame.dataset.wpHomeBridge === 'true') return;
-    const routes = new Map();
-    homeLauncherRoutes.forEach(({ appId, labels }) => {
-      labels.forEach((label) => routes.set(normalizeHomeLabel(label), appId));
-    });
-    const attachDocument = (doc) => {
-      if (!doc || !doc.documentElement || doc.documentElement.dataset.wpHomeBridge === 'true') return;
-      doc.addEventListener('click', (event) => {
-        const target = event.target && typeof event.target.closest === 'function'
-          ? event.target.closest('button, a, [role="button"]')
-          : null;
-        if (!target) return;
-        const explicitAppId = target.getAttribute('data-workspace-pro-app');
-        const label = normalizeHomeLabel(
-          explicitAppId || target.getAttribute('aria-label') || target.getAttribute('title') || target.textContent,
-        );
-        const appId = explicitAppId && appById.has(explicitAppId)
-          ? explicitAppId
-          : routes.get(label);
-        if (!appId || !appById.has(appId)) return;
-        event.preventDefault();
-        event.stopPropagation();
-        recordActivity('home-launcher', `Opened ${appById.get(appId).label} from Home`, appId);
-        activateApp(appId, { scrollIntoView: true });
-      }, true);
-      doc.documentElement.dataset.wpHomeBridge = 'true';
-      doc.querySelectorAll('iframe').forEach((childFrame) => {
-        const attachChild = () => {
-          try {
-            attachDocument(childFrame.contentDocument);
-          } catch {
-            // Cross-origin child frames remain owned by their original page.
-          }
-        };
-        childFrame.addEventListener('load', attachChild);
-        attachChild();
-      });
-    };
-    const attach = () => {
-      try {
-        attachDocument(frame.contentDocument);
-      } catch {
-        // The Home frame is same-origin in the supported shell, but fail closed.
-      }
-      frame.dataset.wpHomeBridge = 'true';
-    };
-    frame.addEventListener('load', attach);
-    attach();
-  };
-
   const ensureFrame = (app) => {
     const frameId = getFrameId(app);
     if (state.frames.has(frameId)) return state.frames.get(frameId);
@@ -2098,7 +2130,9 @@
     const frame = document.createElement('iframe');
     frame.src = app.src;
     frame.title = `${app.label} application`;
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-downloads');
+    // Only a tab that declares it may open windows (its launcher and Google links); they are not sandboxed.
+    const popups = app.opensWindows ? ' allow-popups allow-popups-to-escape-sandbox' : '';
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-downloads' + popups);
     frame.setAttribute('referrerpolicy', app.src && app.src.startsWith('/') ? 'same-origin' : 'no-referrer');
     Object.assign(frame.style, {
       display: 'block',
@@ -2109,8 +2143,35 @@
       border: '0',
       background: '#111215',
     });
-    if (app.id === HOME_APP_ID) {
-      installHomeFrameBridge(frame);
+    // A tab may keep its page unchanged and have Workspace Pro add one script to it.
+    if (app.frameScript) {
+      frame.addEventListener('load', () => {
+        const doc = frame.contentDocument;
+        if (!doc?.body) return;
+        const script = doc.createElement('script');
+        script.src = new URL(app.frameScript, window.location.href).href;
+        doc.body.appendChild(script);
+      });
+    }
+    // Slate Workspace's own Home is the Workspace Pro Overview, not a second Home.
+    if (frameId === 'slate-workspace') {
+      frame.addEventListener('load', () => {
+        frame.contentDocument?.addEventListener('click', (event) => {
+          // Only the user's own clicks: this file also clicks the menu to select and restore sections.
+          if (!event.isTrusted) return;
+          const entry = event.target.closest?.('nav > *');
+          const rail = frame.contentDocument.getElementById('btn-workspace-new')?.closest('aside');
+          if (!entry || !rail?.contains(entry)) return;
+          const chosen = WORKSPACE_NAV.find(([, label]) => label === entry.textContent.trim())?.[0];
+          if (chosen !== 'home') {
+            offerPlanPlace(state.frames.get(frameId), chosen);
+            return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          activateApp('mainUi', { departmentId: 'command-center', scrollIntoView: true });
+        }, true);
+      });
     }
     wrapper.appendChild(frame);
     host.appendChild(wrapper);
@@ -2119,13 +2180,381 @@
     return record;
   };
 
+  // The Slate Workspace tabs share one frame of the unchanged app. Each selects its own section through
+  // the app's left navigation and hides that rail; the Slate Workspace tab gets both back.
+  const WORKSPACE_NAV = [['home', 'Home'], ['mail', 'Mail'], ['calendar', 'Calendar'], ['drive', 'Drive'], ['docs', 'Docs'], ['sheets', 'Sheets'],
+    ['business-docs', 'Business Docs'], ['tasks', 'Tasks'], ['contacts', 'Contacts'], ['apis', 'APIs & Services'], ['business-hub', 'Business Hub'], ['business-files', 'Business Files']];
+  // Where the tab plan sends each section. The section keeps its Google view and offers the way there.
+  const PLAN_PLACES = {
+    drive: ['fileBrowser', 'Open File Browser'], docs: ['resume', 'Open Document Studio'], 'business-docs': ['resume', 'Open Document Studio'],
+    sheets: ['spreadsheets', 'Open Spreadsheets'], tasks: ['slate-regimen', 'Open Slate Regimen'],
+    contacts: ['clay', 'Open Relationship Management'], apis: ['settingsApis', 'Open Settings → APIs']
+  };
+  const offerPlanPlace = (record, section) => {
+    record.wrapper.querySelector(':scope > [data-workspace-pro-link]')?.remove();
+    const [target, label] = PLAN_PLACES[section] || [];
+    if (!target) return;
+    const link = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
+    link.dataset.workspaceProLink = target;
+    link.style.cssText = 'align-self:flex-start;margin:6px 10px;padding:4px 10px;border:1px solid #34383e;border-radius:6px;background:#1b1f24;color:#e6e8eb;font:12px system-ui,sans-serif;cursor:pointer;';
+    link.addEventListener('click', () => activateApp(target, { scrollIntoView: true }));
+    record.wrapper.prepend(link);
+  };
+  let workspaceWanted = null;
+  let workspaceReturn = null;
+  let workspaceTimer = null;
+  // A single section shows without the old shell's header and agenda. The app draws both again as it
+  // loads and connects, so this is re-applied on every change.
+  const hideChrome = (doc) => {
+    const shell = doc.getElementById('slate-workspace-app');
+    const header = shell?.querySelector(':scope > header');
+    const rail = doc.getElementById('btn-workspace-new')?.closest('aside');
+    const agenda = [...(shell?.querySelectorAll('aside') || [])].find((other) => other !== rail && other.textContent.includes('Quick Agenda'));
+    // Signing in to Google lives in that header, so it stays while there is something to sign in to.
+    if (header) header.style.display = workspaceWanted && !header.textContent.includes('Connect Google') ? 'none' : '';
+    if (agenda) agenda.style.display = workspaceWanted ? 'none' : '';
+    if (rail && workspaceWanted) rail.style.display = 'none';
+  };
+  const watchedDocuments = new WeakSet();
+  const keepChromeHidden = (frame) => {
+    const doc = frame.contentDocument;
+    hideChrome(doc);
+    if (watchedDocuments.has(doc)) return;
+    watchedDocuments.add(doc);
+    new doc.defaultView.MutationObserver(() => hideChrome(doc)).observe(doc.body, { childList: true, subtree: true, characterData: true });
+  };
+  const showWorkspaceSection = (frame, tries = 40) => {
+    window.clearTimeout(workspaceTimer);
+    const aside = frame.contentDocument?.getElementById('btn-workspace-new')?.closest('aside');
+    const entries = aside ? [...aside.querySelectorAll('nav > *')] : [];
+    if (!entries.length) {
+      if (tries > 0) workspaceTimer = window.setTimeout(() => showWorkspaceSection(frame, tries - 1), 250);
+      return;
+    }
+    // The selected entry is the one styled unlike all the others.
+    keepChromeHidden(frame);
+    const active = Math.max(0, entries.findIndex((entry) => entries.filter((other) => other.className === entry.className).length === 1));
+    if (!workspaceWanted) {
+      if (workspaceReturn !== null) entries[workspaceReturn]?.click();
+      workspaceReturn = null;
+      aside.style.display = '';
+      return;
+    }
+    const index = WORKSPACE_NAV.findIndex(([id]) => id === workspaceWanted);
+    const label = WORKSPACE_NAV[index][1];
+    // A collapsed rail has no labels, so fall back to the position.
+    const target = entries.find((entry) => entry.textContent.trim().replace(/\s*\d+$/, '') === label)
+      || (entries.every((entry) => !/[a-z]/i.test(entry.textContent)) ? entries[index] : null);
+    if (!target) { aside.style.display = ''; return; }
+    if (workspaceReturn === null) workspaceReturn = active;
+    target.click();
+    aside.style.display = 'none';
+  };
+
+  // The sections the tab plan gives to a destination. The destination shows the original section itself,
+  // from the one Slate Workspace frame.
+  const DEST_VIEWS = {
+    fileBrowser: [['drive', 'Google Drive'], ['docs', 'Google Docs'], ['sheets', 'Google Sheets'], ['business-docs', 'Business Docs'], ['business-files', 'Business Files']],
+    resume: [['docs', 'Google Docs'], ['business-docs', 'Business Docs']],
+    spreadsheets: [['sheets', 'Google Sheets']],
+    'slate-regimen': [['tasks', 'Google Tasks']],
+    'slate-calendar': [['calendar', 'Google Calendar']],
+    clay: [['contacts', 'Google Contacts'], ['business-hub', 'Business Hub']],
+    settingsApis: [['apis', 'APIs & Services']]
+  };
+
+  const findFileBrowserFrame = () => [...document.querySelectorAll('iframe')]
+    .find((candidate) => {
+      const source = candidate.getAttribute('src') || candidate.src || '';
+      return source.includes('/apps/career-engine/file-browser/') || source.includes('./file-browser/');
+    });
+
+  // Keep File Browser mounted and place the existing Slate Workspace UI inside
+  // its main pane. The destination frame uses the same source and section
+  // selection logic as the normal Workspace route, but does not replace the
+  // File Browser sidebar.
+  const showEmbeddedWorkspaceSection = (frame, section, tries = 40) => {
+    const doc = frame.contentDocument;
+    const shell = doc?.getElementById('slate-workspace-app');
+    const header = shell?.querySelector(':scope > header');
+    const rail = doc?.getElementById('btn-workspace-new')?.closest('aside');
+    const agenda = [...(shell?.querySelectorAll('aside') || [])].find((other) => other !== rail && other.textContent.includes('Quick Agenda'));
+    const aside = doc?.getElementById('btn-workspace-new')?.closest('aside');
+    const entries = aside ? [...aside.querySelectorAll('nav > *')] : [];
+    if (!doc || !shell || !entries.length) {
+      if (tries > 0) window.setTimeout(() => showEmbeddedWorkspaceSection(frame, section, tries - 1), 250);
+      return;
+    }
+    if (header) header.style.display = !header.textContent.includes('Connect Google') ? 'none' : '';
+    if (agenda) agenda.style.display = 'none';
+    if (rail) rail.style.display = 'none';
+    const index = WORKSPACE_NAV.findIndex(([id]) => id === section);
+    const label = WORKSPACE_NAV[index]?.[1];
+    const target = entries.find((entry) => entry.textContent.trim().replace(/\s*\d+$/, '') === label)
+      || (entries.every((entry) => !/[a-z]/i.test(entry.textContent)) ? entries[index] : null);
+    if (target) target.click();
+  };
+
+  const showFileBrowserDestination = (section) => {
+    const fileBrowserFrame = findFileBrowserFrame();
+    const doc = fileBrowserFrame?.contentDocument;
+    const main = doc?.querySelector('main.main-pane');
+    if (!fileBrowserFrame || !main) {
+      window.setTimeout(() => showFileBrowserDestination(section), 250);
+      return;
+    }
+    main.style.position = 'relative';
+    let host = main.querySelector('[data-slate-file-browser-destination-host]');
+    if (!host) {
+      host = doc.createElement('div');
+      host.dataset.slateFileBrowserDestinationHost = 'true';
+      host.style.cssText = 'position:absolute;inset:0;z-index:20;background:#111214;overflow:hidden;';
+      const destinationFrame = doc.createElement('iframe');
+      destinationFrame.title = 'Workspace destination';
+      destinationFrame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#111214;';
+      destinationFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-downloads');
+      destinationFrame.src = '/frames/slate-workspace/index.html';
+      destinationFrame.addEventListener('load', () => showEmbeddedWorkspaceSection(destinationFrame, section));
+      host.appendChild(destinationFrame);
+      main.appendChild(host);
+    } else {
+      const destinationFrame = host.querySelector('iframe');
+      if (destinationFrame?.contentDocument?.body?.childElementCount) showEmbeddedWorkspaceSection(destinationFrame, section);
+      else destinationFrame?.addEventListener('load', () => showEmbeddedWorkspaceSection(destinationFrame, section), { once: true });
+    }
+    host.hidden = false;
+  };
+
+  const showFileBrowserBase = () => {
+    const fileBrowserFrame = findFileBrowserFrame();
+    const host = fileBrowserFrame?.contentDocument?.querySelector('[data-slate-file-browser-destination-host]');
+    if (host) host.hidden = true;
+  };
+
+  const showDestinationView = (app, section) => {
+    if (app.id === 'fileBrowser') {
+      if (section) showFileBrowserDestination(section);
+      else showFileBrowserBase();
+    } else if (section) {
+      showFrame({ ...appById.get('workspace-drive'), workspaceSection: section, inDestination: true });
+    } else if (app.kind === 'framed' || app.kind === 'hosted') {
+      showFrame(app);
+    } else {
+      hideFrameHost();
+    }
+    state.viewBar?.querySelectorAll('button').forEach((button) => {
+      const chosen = button.dataset.section === (section || '');
+      button.setAttribute('aria-pressed', String(chosen));
+      button.style.background = chosen ? '#2a313a' : 'transparent';
+    });
+    const embeddedFileBrowser = findFileBrowserFrame();
+    embeddedFileBrowser?.contentDocument?.querySelectorAll('[data-slate-file-browser-view]').forEach((button) => {
+      const chosen = button.dataset.section === (section || '');
+      button.setAttribute('aria-selected', String(chosen));
+      button.style.background = chosen ? '#2a313a' : 'transparent';
+      button.style.color = chosen ? '#f2f4f7' : '#aeb6c2';
+    });
+  };
+  const drawViews = () => {
+    const bar = state.viewBar;
+    if (!bar) return;
+    const app = appById.get(state.activeAppId);
+    const views = app && DEST_VIEWS[app.id];
+    // File Browser owns its own sidebar. Its view tabs are injected into that
+    // original sidebar so the destination controls sit beside the content they
+    // control instead of adding another shell row above the app.
+    bar.style.display = views && app.id !== 'fileBrowser' ? 'flex' : 'none';
+    if (bar.dataset.app === (views ? app.id : '')) return;
+    bar.dataset.app = views ? app.id : '';
+    bar.textContent = '';
+    if (!views) return;
+    [['', app.label], ...views].forEach(([section, label]) => {
+      const button = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
+      button.dataset.section = section;
+      button.setAttribute('aria-pressed', String(!section));
+      button.style.cssText = 'padding:3px 10px;border:1px solid #34383e;border-radius:6px;color:#e6e8eb;font:12px system-ui,sans-serif;cursor:pointer;';
+      button.style.background = section ? 'transparent' : '#2a313a';
+      button.addEventListener('click', () => showDestinationView(app, section));
+      bar.appendChild(button);
+    });
+  };
+
+  // The File Browser is a source-owned built app. Keep its original markup and
+  // inject only the shared destination controls into its existing sidebar.
+  // The buttons still use showDestinationView(), so they reuse the existing
+  // Workspace UIs and routing rather than creating copies of those screens.
+  let fileBrowserViewBridgeObserver = null;
+  const installFileBrowserViewBridge = () => {
+    if (!fileBrowserViewBridgeObserver && document.body) {
+      fileBrowserViewBridgeObserver = new MutationObserver(() => {
+        if (state.activeAppId === 'fileBrowser') installFileBrowserViewBridge();
+      });
+      fileBrowserViewBridgeObserver.observe(document.body, { childList: true, subtree: true });
+    }
+    const frame = findFileBrowserFrame();
+    if (!frame) return;
+
+    const fileBrowser = appById.get('fileBrowser');
+    const attach = () => {
+      const doc = frame.contentDocument;
+      const sidebar = doc?.querySelector('.workspace > aside.sidebar:nth-of-type(2)');
+      const header = sidebar?.querySelector('.sidebar-head');
+      if (!doc || !sidebar || !header) return;
+
+      let nav = sidebar.querySelector('[data-slate-file-browser-views]');
+      if (!nav) {
+        nav = doc.createElement('div');
+        nav.dataset.slateFileBrowserViews = 'true';
+        nav.setAttribute('role', 'tablist');
+        nav.setAttribute('aria-label', 'Workspace views');
+        nav.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 10px;border-top:1px solid #e4e8e5;border-bottom:1px solid #e4e8e5;background:#f7f8f6;';
+        header.insertAdjacentElement('afterend', nav);
+
+        [['', 'File Browser'], ...DEST_VIEWS.fileBrowser].forEach(([section, label]) => {
+          const button = doc.createElement('button');
+          button.type = 'button';
+          button.textContent = label;
+          button.dataset.slateFileBrowserView = 'true';
+          button.dataset.section = section;
+          button.setAttribute('role', 'tab');
+          button.setAttribute('aria-selected', String(!section));
+          button.style.cssText = 'min-width:0;padding:5px 6px;border:1px solid #d8dfda;border-radius:5px;background:transparent;color:#6d7772;font:600 10px/1.2 Inter,system-ui,sans-serif;cursor:pointer;text-align:center;';
+          if (!section) {
+            button.style.background = '#2a313a';
+            button.style.color = '#f2f4f7';
+          }
+          button.addEventListener('click', () => {
+            showDestinationView(fileBrowser, section);
+          });
+          nav.appendChild(button);
+        });
+      }
+      nav.hidden = state.activeAppId !== 'fileBrowser';
+    };
+
+    if (frame.dataset.wpFileBrowserViewBridge !== 'true') {
+      frame.addEventListener('load', attach);
+      frame.dataset.wpFileBrowserViewBridge = 'true';
+    }
+    attach();
+  };
+
+  // Smart Sheets is the owner of its left rail and main workspace. Keep that
+  // UI intact and add one source-owned entry that mounts the existing
+  // Spreadsheets route in the same main area. This is a view handoff, not a
+  // second registry entry or a replacement spreadsheet implementation.
+  const findSmartSheetsFrame = () => [...document.querySelectorAll('iframe')]
+    .find((candidate) => {
+      const source = candidate.getAttribute('src') || candidate.src || '';
+      return source.includes('/frames/smart-sheets/index.html');
+    });
+
+  const setSmartSheetsBaseVisible = (doc) => {
+    const main = doc?.querySelector('main');
+    const host = doc?.querySelector('[data-slate-smart-sheets-spreadsheets-host]');
+    if (main) {
+      main.hidden = false;
+      main.style.display = main.dataset.slateSmartSheetsOriginalDisplay || '';
+    }
+    if (host) host.hidden = true;
+    doc?.querySelector('[data-slate-smart-sheets-view="spreadsheets"]')?.setAttribute('aria-selected', 'false');
+  };
+
+  const showSmartSheetsSpreadsheets = (frame, tries = 40) => {
+    const doc = frame?.contentDocument;
+    const main = doc?.querySelector('main');
+    if (!doc || !main || !main.parentElement) {
+      if (tries > 0) window.setTimeout(() => showSmartSheetsSpreadsheets(frame, tries - 1), 250);
+      return;
+    }
+
+    let host = main.parentElement.querySelector('[data-slate-smart-sheets-spreadsheets-host]');
+    if (!host) {
+      host = doc.createElement('div');
+      host.dataset.slateSmartSheetsSpreadsheetsHost = 'true';
+      host.style.cssText = 'display:flex;flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;background:#14171b;';
+
+      const destinationFrame = doc.createElement('iframe');
+      destinationFrame.title = 'Spreadsheets';
+      destinationFrame.style.cssText = 'display:block;width:100%;height:100%;flex:1 1 auto;border:0;background:#14171b;';
+      destinationFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
+      const spreadsheets = appById.get('spreadsheets');
+      destinationFrame.src = new URL(spreadsheets?.src || './project-records/spreadsheets.html', window.location.href).href;
+      host.appendChild(destinationFrame);
+      main.parentElement.appendChild(host);
+    }
+
+    main.dataset.slateSmartSheetsOriginalDisplay = main.dataset.slateSmartSheetsOriginalDisplay || main.style.display || '';
+    main.hidden = true;
+    main.style.display = 'none';
+    host.hidden = false;
+    doc.querySelector('[data-slate-smart-sheets-view="spreadsheets"]')?.setAttribute('aria-selected', 'true');
+  };
+
+  let smartSheetsViewBridgeObserver = null;
+  const installSmartSheetsViewBridge = () => {
+    if (!smartSheetsViewBridgeObserver && document.body) {
+      smartSheetsViewBridgeObserver = new MutationObserver(() => {
+        if (state.activeAppId === 'smart-sheets') installSmartSheetsViewBridge();
+      });
+      smartSheetsViewBridgeObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    const frame = findSmartSheetsFrame();
+    if (!frame) return;
+    const attach = () => {
+      const doc = frame.contentDocument;
+      const nav = doc?.querySelector('aside nav');
+      const main = doc?.querySelector('main');
+      if (!doc || !nav || !main) return;
+
+      let button = nav.querySelector('[data-slate-smart-sheets-view="spreadsheets"]');
+      if (!button) {
+        button = doc.createElement('button');
+        button.type = 'button';
+        button.title = 'Spreadsheets';
+        button.setAttribute('aria-label', 'Spreadsheets');
+        button.dataset.slateSmartSheetsView = 'spreadsheets';
+        const template = nav.querySelectorAll('button')[1] || nav.querySelector('button');
+        button.className = template?.className || 'w-10 h-10 rounded flex items-center justify-center text-slate-400 hover:bg-white/5 hover:text-white transition-all';
+        button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path></svg>';
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          showSmartSheetsSpreadsheets(frame);
+        }, true);
+        nav.appendChild(button);
+      }
+
+      if (nav.dataset.slateSmartSheetsViewBridge !== 'true') {
+        nav.dataset.slateSmartSheetsViewBridge = 'true';
+        nav.addEventListener('click', (event) => {
+          if (event.target.closest?.('[data-slate-smart-sheets-view="spreadsheets"]')) return;
+          if (event.isTrusted) setSmartSheetsBaseVisible(doc);
+        }, true);
+      }
+    };
+
+    if (frame.dataset.wpSmartSheetsViewBridge !== 'true') {
+      frame.addEventListener('load', attach);
+      frame.dataset.wpSmartSheetsViewBridge = 'true';
+    }
+    attach();
+  };
+
   const showFrame = (app) => {
     const host = ensureHost();
     if (!host) return;
     const frameId = getFrameId(app);
     state.activeFrameId = frameId;
     host.style.display = 'block';
-    ensureFrame(app);
+    const frameRecord = ensureFrame(app);
+    if (app.id === HOME_APP_ID && frameRecord) installHomeFrameBridge(frameRecord.frame);
+    if (frameId === 'slate-workspace' && frameRecord) {
+      workspaceWanted = app.workspaceSection || null;
+      offerPlanPlace(frameRecord, app.inDestination ? null : app.workspaceSection);
+      showWorkspaceSection(frameRecord.frame);
+    }
     state.frames.forEach((record, id) => {
       const isActive = id === frameId;
       record.wrapper.hidden = !isActive;
@@ -2138,27 +2567,6 @@
     state.activeFrameId = null;
     if (state.host) state.host.style.display = 'none';
     updateCenterFrameSizing();
-  };
-
-  const activateHome = (options = {}) => {
-    const { focusHome = false, record = true } = options;
-    hideNotionReturnBar();
-    state.activeDepartmentId = null;
-    state.activeAppId = HOME_APP_ID;
-    showFrame(homeApp);
-    renderDepartmentBar();
-    renderAppBar();
-    syncOverviewSubview(false);
-    syncProfileSubview(false);
-    syncOpportunitySubview(false);
-    syncDocumentStudioSubview(false);
-    syncOpportunitiesSubview(false);
-    applyPanelLayout({ notifyResize: true });
-    renderFooterStatus();
-    if (record) recordActivity('navigate', 'Opened Home', HOME_APP_ID);
-    if (focusHome && state.homeButton && typeof state.homeButton.focus === 'function') {
-      state.homeButton.focus();
-    }
   };
 
   const applyNativeNavTransforms = () => {
@@ -2240,11 +2648,93 @@
     const dept = departmentById.get(deptId);
     if (!dept) return null;
     const remembered = state.lastAppByDepartment[deptId];
-    if (remembered && dept.appIds.includes(remembered)) {
+    if (remembered && tabIds(dept).includes(remembered)) {
       const rememberedApp = appById.get(remembered);
       if (rememberedApp && !rememberedApp.isModalTrigger) return remembered;
     }
     return dept.appIds[0];
+  };
+
+  const activateHome = (options = {}) => {
+    const { focusHome = false, record = true } = options;
+    hideNotionReturnBar();
+    state.activeDepartmentId = null;
+    state.activeAppId = HOME_APP_ID;
+    tellShell(HOME_APP_ID);
+    showFrame(homeApp);
+    renderDepartmentBar();
+    renderAppBar();
+    syncOverviewSubview(false);
+    syncProfileSubview(false);
+    syncOpportunitySubview(false);
+    syncDocumentStudioSubview(false);
+    syncOpportunitiesSubview(false);
+    applyPanelLayout({ notifyResize: true });
+    renderFooterStatus();
+    syncTitlesInRoot(findShell().center);
+    if (record) recordActivity('navigate', 'Opened Home', HOME_APP_ID);
+    if (focusHome) state.homeButton?.focus();
+  };
+
+  // Data Steward opens the existing Data Matrix tab. It draws itself in a shadow root, which page
+  // observers cannot see into, so while it is open the button is checked for twice a second.
+  const linkDataMatrix = () => {
+    if (state.activeAppId !== 'dataSteward') return;
+    const root = [...document.querySelectorAll('main.ce-body div')].find((e) => e.shadowRoot)?.shadowRoot;
+    if (!root || root.getElementById('swpOpenDataMatrix')) return;
+    const run = [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Run inspection');
+    if (!run) return;
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.id = 'swpOpenDataMatrix';
+    link.textContent = 'Open Data Matrix';
+    link.className = run.previousElementSibling?.className || run.className;
+    link.addEventListener('click', () => activateApp('dataMatrix', { departmentId: 'command-center', scrollIntoView: true }));
+    run.before(link);
+  };
+  window.setInterval(linkDataMatrix, 500);
+
+  // Inside the Slate shell window the shell's tabs choose the view, and the shell draws the title bar.
+  let shellApp = null;
+  const hostedByShell = () => window.parent !== window && shellApp !== null;
+  const tellShell = (appId) => {
+    if (!hostedByShell() || appId === shellApp || !appById.has(appId)) return;
+    shellApp = appId;
+    window.parent.postMessage({ type: 'swp-shell:active', appId, label: appById.get(appId).label }, window.location.origin);
+  };
+  const placeOverviewBrand = () => {
+    const overview = document.querySelector('[aria-label="Slate Workspace Pro Overview Dashboard"]');
+    if (!overview || overview.querySelector(':scope > .wp-overview-brand')) return;
+    const brand = document.createElement('div');
+    brand.className = 'wp-overview-brand';
+    brand.style.cssText = 'display:flex;gap:10px;align-items:center;padding:14px 18px 4px;font:600 16px system-ui,sans-serif;';
+    // The mark is dark, so it keeps the header's badge behind it.
+    const mark = document.createElement('span');
+    const header = document.querySelector('.ce-logo-badge');
+    mark.style.cssText = 'display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;';
+    mark.style.background = header ? getComputedStyle(header).background : '#e8833a';
+    mark.append(createSvgIcon('brand'));
+    brand.append(mark, Object.assign(document.createElement('span'), { textContent: SHELL_BRAND_NAME }));
+    overview.prepend(brand);
+  };
+  const hideShellDuplicates = () => {
+    const style = document.createElement('style');
+    style.textContent = 'html[data-swp-shell] .ce-logo-badge, html[data-swp-shell] h1.wp-brand-title { display: none !important; }';
+    document.head.appendChild(style);
+    document.documentElement.dataset.swpShell = '';
+    new MutationObserver(placeOverviewBrand).observe(document.body, { childList: true, subtree: true });
+    placeOverviewBrand();
+  };
+  const listenToShell = () => {
+    if (window.parent === window) return;
+    window.addEventListener('message', (event) => {
+      if (event.source !== window.parent || event.origin !== window.location.origin || event.data?.type !== 'swp-shell:open') return;
+      if (!appById.has(event.data.appId)) return;
+      if (shellApp === null) hideShellDuplicates();
+      shellApp = event.data.appId;
+      activateApp(event.data.appId, { scrollIntoView: true });
+    });
+    window.parent.postMessage({ type: 'swp-shell:ready' }, window.location.origin);
   };
 
   const activateApp = (appId, options = {}) => {
@@ -2255,15 +2745,15 @@
       focusTab = false,
     } = options;
 
+    const app = appById.get(appId);
+    if (!app) return;
     if (appId === HOME_APP_ID) {
       activateHome(options);
       return;
     }
-
-    const app = appById.get(appId);
-    if (!app) return;
-    const deptId = appToDepartmentId.get(appId);
+    const deptId = departmentFor(appId, options.departmentId);
     if (!deptId) return;
+    tellShell(appId);
 
     if (app.isModalTrigger) {
       if (skipModal) return;
@@ -2338,6 +2828,7 @@
     }
 
     recordActivity('navigate', `Opened ${app.label}`, app.id);
+    if (state.viewBar) state.viewBar.dataset.app = '';
     renderDepartmentBar({ scrollDeptId: scrollIntoView ? deptId : null });
     renderAppBar({ focusAppId: focusTab ? app.id : null, scrollAppId: scrollIntoView ? app.id : null });
     syncOverviewSubview(app.id === 'mainUi');
@@ -2348,6 +2839,51 @@
     applyPanelLayout({ notifyResize: true });
     renderFooterStatus();
     syncTitlesInRoot(findShell().center);
+    window.dispatchEvent(new CustomEvent('swp-workspace-app-activated', { detail: { appId: app.id } }));
+  };
+
+  const homeLauncherRoutes = [
+    { appId: 'slate-calendar', labels: ['Calendar / Lesson Planner', 'Slate Calendar'] },
+    { appId: 'slate-notes', labels: ['Sticky Notes', 'Slate Notes'] },
+    { appId: 'fileBrowser', labels: ['Files', 'File Browser'] },
+    { appId: 'aichat', labels: ['AI Chat'] },
+    { appId: 'jobs', labels: ['Job Link', 'Saved Jobs'] },
+    { appId: 'coverLetter', labels: ['Tailor', 'Cover Letter'] },
+    { appId: 'steps', labels: ['Career Engine Task', 'Checklist Steps'] },
+    { appId: 'dataMatrix', labels: ['Data Matrix', 'Grades'] },
+    { appId: 'apps', labels: ['Apps'] },
+  ];
+  const normalizeHomeLabel = (value) => String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const installHomeFrameBridge = (frame) => {
+    if (!frame || frame.dataset.wpHomeBridge === 'true') return;
+    const routes = new Map();
+    homeLauncherRoutes.forEach(({ appId, labels }) => labels.forEach((label) => routes.set(normalizeHomeLabel(label), appId)));
+    const attachDocument = (doc) => {
+      if (!doc || !doc.documentElement || doc.documentElement.dataset.wpHomeBridge === 'true') return;
+      doc.addEventListener('click', (event) => {
+        const target = event.target && typeof event.target.closest === 'function'
+          ? event.target.closest('button, a, [role="button"]') : null;
+        if (!target) return;
+        const explicitAppId = target.getAttribute('data-workspace-pro-app');
+        const label = normalizeHomeLabel(explicitAppId || target.getAttribute('aria-label') || target.getAttribute('title') || target.textContent);
+        const appId = explicitAppId && appById.has(explicitAppId) ? explicitAppId : routes.get(label);
+        if (!appId || !appById.has(appId)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        recordActivity('home-launcher', `Opened ${appById.get(appId).label} from Home`, appId);
+        activateApp(appId, { scrollIntoView: true });
+      }, true);
+      doc.documentElement.dataset.wpHomeBridge = 'true';
+      doc.querySelectorAll('iframe').forEach((childFrame) => {
+        const attachChild = () => { try { attachDocument(childFrame.contentDocument); } catch { /* cross-origin: source-owned */ } };
+        childFrame.addEventListener('load', attachChild);
+        attachChild();
+      });
+    };
+    const attach = () => { try { attachDocument(frame.contentDocument); } catch { /* fail closed */ } };
+    frame.addEventListener('load', attach);
+    attach();
+    frame.dataset.wpHomeBridge = 'true';
   };
 
   const activateDepartment = (deptId, options = {}) => {
@@ -2356,7 +2892,7 @@
     if (!dept) return;
     const targetAppId = getPreferredAppIdForDepartment(deptId);
     if (!targetAppId) return;
-    activateApp(targetAppId, { scrollIntoView, triggerNative: true, skipModal: true });
+    activateApp(targetAppId, { scrollIntoView, triggerNative: true, skipModal: true, departmentId: deptId });
     if (focusDept) {
       const deptBtn = state.deptButtons.get(deptId);
       if (deptBtn && typeof deptBtn.focus === 'function') deptBtn.focus();
@@ -2394,19 +2930,20 @@
       if (deptBtn && typeof deptBtn.focus === 'function') deptBtn.focus();
       return;
     }
-    const buttons = dept.appIds.map((id) => state.appButtons.get(id)).filter(Boolean);
+    const navIds = tabIds(dept);
+    const buttons = navIds.map((id) => state.appButtons.get(id)).filter(Boolean);
     const focusedIndex = buttons.indexOf(document.activeElement);
-    const activeIndex = dept.appIds.indexOf(state.activeAppId);
+    const activeIndex = navIds.indexOf(state.activeAppId);
     const currentIndex = focusedIndex >= 0 ? focusedIndex : Math.max(0, activeIndex);
     let nextIndex = -1;
-    if (key === 'ArrowRight') nextIndex = (currentIndex + 1) % dept.appIds.length;
-    else if (key === 'ArrowLeft') nextIndex = (currentIndex - 1 + dept.appIds.length) % dept.appIds.length;
+    if (key === 'ArrowRight') nextIndex = (currentIndex + 1) % navIds.length;
+    else if (key === 'ArrowLeft') nextIndex = (currentIndex - 1 + navIds.length) % navIds.length;
     else if (key === 'Home') nextIndex = 0;
-    else if (key === 'End') nextIndex = dept.appIds.length - 1;
+    else if (key === 'End') nextIndex = navIds.length - 1;
 
     if (nextIndex >= 0) {
       event.preventDefault();
-      const nextAppId = dept.appIds[nextIndex];
+      const nextAppId = tabIds(dept)[nextIndex];
       const nextApp = appById.get(nextAppId);
       const nextBtn = state.appButtons.get(nextAppId);
       if (nextApp && nextApp.isModalTrigger) {
@@ -2430,16 +2967,17 @@
     if (state.deptButtons.size !== departments.length) {
       bar.innerHTML = '';
       state.deptButtons.clear();
-      state.homeButton = document.createElement('button');
-      state.homeButton.type = 'button';
-      state.homeButton.className = 'wp-dept-tab wp-home-tab';
-      state.homeButton.setAttribute('role', 'tab');
-      state.homeButton.setAttribute('aria-controls', APP_BAR_ID);
-      state.homeButton.dataset.workspaceProHome = 'true';
-      state.homeButton.textContent = 'Home';
-      state.homeButton.setAttribute('title', 'Home');
-      state.homeButton.addEventListener('click', () => activateHome({ focusHome: true }));
-      bar.appendChild(state.homeButton);
+      const homeButton = document.createElement('button');
+      homeButton.type = 'button';
+      homeButton.className = 'wp-dept-tab wp-home-tab';
+      homeButton.setAttribute('role', 'tab');
+      homeButton.setAttribute('aria-controls', APP_BAR_ID);
+      homeButton.textContent = 'HOME';
+      homeButton.title = 'Home';
+      homeButton.dataset.workspaceProHome = 'true';
+      homeButton.addEventListener('click', () => activateHome({ focusHome: true }));
+      bar.appendChild(homeButton);
+      state.homeButton = homeButton;
       departments.forEach((dept) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -2479,14 +3017,23 @@
   };
 
   const renderAppBar = (options = {}) => {
+    drawViews();
+    installFileBrowserViewBridge();
+    installSmartSheetsViewBridge();
+    if (state.activeAppId === 'fileBrowser') {
+      [0, 250, 750, 1500].forEach((delay) => window.setTimeout(installFileBrowserViewBridge, delay));
+    }
+    if (state.activeAppId === 'smart-sheets') {
+      [0, 250, 750, 1500].forEach((delay) => window.setTimeout(installSmartSheetsViewBridge, delay));
+    }
     const bar = state.appBar;
     if (!bar) return;
     const dept = departmentById.get(state.activeDepartmentId);
     if (!dept) {
       bar.innerHTML = '';
       bar.dataset.renderedDeptId = '';
-      state.appButtons.clear();
       bar.hidden = true;
+      state.appButtons.clear();
       return;
     }
     bar.hidden = false;
@@ -2498,7 +3045,7 @@
       bar.innerHTML = '';
       bar.dataset.renderedDeptId = dept.id;
       state.appButtons.clear();
-      dept.appIds.forEach((appId) => {
+      tabIds(dept).forEach((appId) => {
         const app = appById.get(appId);
         if (!app) return;
         const button = document.createElement('button');
@@ -2509,7 +3056,7 @@
         button.textContent = app.label;
         button.setAttribute('title', app.label);
         button.addEventListener('click', () => {
-          activateApp(app.id, { scrollIntoView: true });
+          activateApp(app.id, { scrollIntoView: true, departmentId: dept.id });
         });
         bar.appendChild(button);
         state.appButtons.set(app.id, button);
@@ -2523,6 +3070,11 @@
       button.setAttribute('aria-selected', String(isActive));
       button.tabIndex = isActive ? 0 : -1;
     });
+    // A hidden app on screen selects no tab; the first stays reachable by keyboard.
+    if (!state.appButtons.has(activeInDept)) {
+      const first = state.appButtons.values().next().value;
+      if (first) first.tabIndex = 0;
+    }
 
     if (options.focusAppId) {
       const focusBtn = state.appButtons.get(options.focusAppId);
@@ -2569,6 +3121,14 @@
     container.appendChild(deptBar);
     container.appendChild(appBar);
 
+    const viewBar = document.createElement('div');
+    viewBar.id = 'swpViews';
+    viewBar.setAttribute('role', 'group');
+    viewBar.setAttribute('aria-label', 'Views of this application');
+    viewBar.style.cssText = 'display:none;gap:6px;padding:4px 12px;background:#15171c;border-bottom:1px solid #262c34;';
+    container.appendChild(viewBar);
+    state.viewBar = viewBar;
+
     topbar.parentNode.insertBefore(container, topbar.nextSibling);
 
     state.shellNavContainer = container;
@@ -2608,7 +3168,7 @@
     const app = nativeAppByCeLabel.get(original);
     if (!app) return;
 
-    const deptId = appToDepartmentId.get(app.id);
+    const deptId = departmentFor(app.id);
     if (!deptId) return;
 
     const currentApp = appById.get(state.activeAppId);
@@ -2753,6 +3313,7 @@
 
       applyBranding();
       applyNativeNavTransforms();
+      cleanDuplicateOuterWindowTabs();
       ensureTwoLevelNav();
       ensurePanelToggleButtons();
       bindNativePanelCollapseInterceptors();
@@ -2837,6 +3398,7 @@
     if (typeof window.addEventListener === 'function') {
       window.addEventListener('resize', () => syncChromeMetrics());
     }
+    listenToShell();
   };
 
   window.__SWP_SHELL__ = {
@@ -2860,7 +3422,7 @@
         activeAppsCount: appRegistry.length,
         embeddedFramesCount: appRegistry.filter((a) => a.kind === 'framed' || a.kind === 'hosted').length,
         activeDepartmentId: state.activeDepartmentId,
-        activeDepartmentLabel: dept ? dept.label : 'Home',
+        activeDepartmentLabel: dept ? dept.label : '',
         activeAppId: state.activeAppId,
         activeAppLabel: app ? app.label : '',
         overviewSubview: state.overviewSubview,

@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slate OS — Document Control</title>
+  <style>
+    /* =====================================================================
+       Design Tokens — Minimalist Dark-Graphite Industrial Aesthetic
+       Zero external dependencies; system font stacks only.
+    ===================================================================== */
+    :root {
+      --bg-base: #17191C;
+      --bg-surface: #222427;
+      --bg-elevated: #292C30;
+      --bg-hover: #30343A;
+      --bg-glass: rgba(23, 25, 28, 0.86);
+
+      --border: #34383E;
+      --border-strong: #454B54;
+
+      --text-primary: #E6E8EB;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6E7681;
+
+      --blue: #3B82F6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --cyan: #06B6D4;
+      --cyan-soft: rgba(6, 182, 212, 0.14);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --slate: #64748B;
+      --slate-soft: rgba(100, 116, 139, 0.18);
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-pill: 999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    .mono { font-family: var(--font-mono); }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #383D45; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4B525E; }
+
+    /* =====================================================================
+       Sticky Glassmorphic Top Command Bar
+    ===================================================================== */
+    .command-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-sub { font-size: 11px; color: var(--text-secondary); }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      max-width: 360px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input, .select {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 9px;
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+    .input:focus, .select:focus { border-color: var(--blue); }
+    .search-box .input { width: 100%; padding-left: 30px; }
+
+    .cmd-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .clock-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #2563EB; border-color: #2563EB; }
+    .btn-cyan { background: var(--cyan-soft); border-color: rgba(6, 182, 212, 0.45); color: #67E8F9; }
+    .btn-cyan:hover { background: rgba(6, 182, 212, 0.24); }
+    .btn-emerald { background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.45); color: #6EE7B7; }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.24); }
+    .btn-amber { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.45); color: #FCD34D; }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.24); }
+    .btn-danger { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.45); color: #FCA5A5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-icon { padding: 4px 6px; font-size: 11px; }
+
+    /* =====================================================================
+       Filter Strip
+    ===================================================================== */
+    .filter-strip {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .filter-strip .select { font-size: 11.5px; padding: 4px 8px; }
+    .filter-count {
+      margin-left: auto;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       Summary KPI Strip
+    ===================================================================== */
+    .kpi-strip {
+      padding: 12px 18px 0;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(130px, 1fr));
+      gap: 9px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 9px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .kpi-card:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
+    .kpi-card.active { border-color: var(--cyan); background: rgba(6, 182, 212, 0.08); }
+    .kpi-label { font-size: 10.5px; color: var(--text-secondary); }
+    .kpi-val { font-family: var(--font-mono); font-size: 19px; font-weight: 600; color: var(--text-primary); line-height: 1.2; }
+    .kpi-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* =====================================================================
+       Badges & Provenance
+    ===================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .b-emerald { background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.35); color: #6EE7B7; }
+    .b-amber { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.35); color: #FCD34D; }
+    .b-red { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.35); color: #FCA5A5; }
+    .b-blue { background: var(--blue-soft); border-color: rgba(59, 130, 246, 0.35); color: #93C5FD; }
+    .b-cyan { background: var(--cyan-soft); border-color: rgba(6, 182, 212, 0.35); color: #67E8F9; }
+    .b-slate { background: var(--slate-soft); border-color: rgba(100, 116, 139, 0.35); color: #CBD5E1; }
+
+    .rev-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .tag-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .prov-sample {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      color: #93C5FD;
+      white-space: nowrap;
+    }
+    .prov-manual {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.42);
+      color: #67E8F9;
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       Main Split Workspace (Table + Fixed 380px Inspector)
+    ===================================================================== */
+    .workspace {
+      padding: 12px 18px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 12px;
+      align-items: start;
+    }
+    .workspace.inspector-hidden { grid-template-columns: 1fr; }
+
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    table.doc-table th, table.doc-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+
+    table.doc-table th {
+      background: var(--bg-elevated);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    table.doc-table th:hover { color: var(--text-primary); }
+    table.doc-table th.no-sort { cursor: default; }
+
+    table.doc-table tbody tr {
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+    table.doc-table tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+    table.doc-table tbody tr.selected {
+      background: rgba(6, 182, 212, 0.09);
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+
+    .doc-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #67E8F9;
+      white-space: nowrap;
+    }
+
+    .doc-title-cell { display: flex; flex-direction: column; gap: 3px; }
+    .doc-title-text { font-weight: 600; color: var(--text-primary); line-height: 1.25; }
+    .doc-sub-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+    /* Right-Side Fixed Metadata Inspector (380px) */
+    .inspector {
+      position: sticky;
+      top: 108px;
+      width: 380px;
+      max-height: calc(100vh - 124px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .workspace.inspector-hidden .inspector { display: none; }
+
+    .insp-header {
+      padding: 12px 14px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .insp-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    .insp-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .insp-tab:hover { color: var(--text-primary); }
+    .insp-tab.active {
+      color: #67E8F9;
+      border-bottom-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.05);
+    }
+
+    .insp-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .insp-sec-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .meta-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+    }
+    .meta-box.full { grid-column: 1 / -1; }
+    .meta-k { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .meta-v { font-size: 11.8px; color: var(--text-primary); font-weight: 500; margin-top: 1px; word-break: break-word; }
+
+    .approval-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Preview Sheet Viewer */
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-viewport {
+      background: #121417;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      overflow: auto;
+      max-height: 430px;
+    }
+
+    .sheet-scale-wrap {
+      transform-origin: top left;
+      transition: transform 150ms ease;
+    }
+
+    .doc-page {
+      position: relative;
+      background: #1C1F24;
+      border: 1px solid #3C424B;
+      border-radius: 4px;
+      padding: 18px;
+      color: var(--text-primary);
+      min-width: 310px;
+      overflow: hidden;
+    }
+
+    .watermark {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-24deg);
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      padding: 4px 14px;
+      border: 3px solid currentColor;
+      border-radius: 6px;
+      opacity: 0.14;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Revision Timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+      padding-left: 14px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+    .tl-item {
+      position: relative;
+      padding: 0 0 12px 12px;
+    }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -13px;
+      top: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg-surface);
+    }
+    .tl-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Version Comparison Diff */
+    .diff-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 11.2px;
+    }
+    .diff-cell {
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-base);
+      word-break: break-word;
+    }
+    .diff-added { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #A7F3D0; }
+    .diff-removed { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #FECACA; text-decoration: line-through; }
+    .diff-mod { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); color: #FDE68A; }
+
+    /* =====================================================================
+       Modals & Toasts
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-card.fullscreen {
+      max-width: 1080px;
+      width: 96vw;
+      height: 90vh;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .modal-title { margin: 0; font-size: 15px; font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-label { font-size: 11px; color: var(--text-secondary); }
+    textarea.input { resize: vertical; min-height: 64px; }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      padding: 40px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 1180px) {
+      .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+      .workspace { grid-template-columns: 1fr; }
+      .inspector {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        max-height: 100vh;
+        width: min(400px, 100vw);
+        z-index: 70;
+        border-radius: 0;
+        border-top: none;
+        border-bottom: none;
+        border-right: none;
+        box-shadow: -12px 0 32px rgba(0, 0, 0, 0.5);
+      }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .filter-count { margin-left: 0; width: 100%; }
+    }
+  </style>
+<style data-slate-theme>:root{--bg-base:#17191c!important;--bg:#17191c!important;--slate-bg:#17191c!important;--bg-surface:#222427!important;--surface:#222427!important;--slate-panel-solid:#222427!important;--bg-elevated:#292c30!important;--elevated:#292c30!important;--border:#35383c!important;--slate-border:#35383c!important;--border-strong:#4b4f55!important;--text-primary:#e5e7eb!important;--slate-text:#e5e7eb!important;--text-secondary:#9ca3af!important;--slate-muted:#9ca3af!important;}</style>
+</head>
+<body>
+
+  <!-- Sticky Top Command Bar -->
+  <header class="command-bar">
+    <div class="cmd-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Slate OS — Document Control</h1>
+          <div class="brand-sub">Controlled Register · Revisions · Technical Previews · Approvals</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" class="input" id="searchInput" placeholder="Search doc #, title, author, discipline, tags..." />
+      </div>
+
+      <div class="cmd-actions">
+        <span class="clock-pill" title="America/New_York">
+          <span class="clock-dot"></span>
+          <span id="etClock">ET --:--</span>
+        </span>
+        <button type="button" class="btn btn-primary" id="btnRegisterDoc">+ Register Document</button>
+        <button type="button" class="btn" id="btnExportCsv">Export CSV</button>
+        <button type="button" class="btn" id="btnExportJson">Export JSON</button>
+        <button type="button" class="btn btn-danger" id="btnResetData">Reset Data</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter Strip (6 Dropdowns + Clear Filters + Active Count) -->
+  <section class="filter-strip" aria-label="Document Filters">
+    <select class="select" id="fProject" aria-label="Project Filter"></select>
+    <select class="select" id="fType" aria-label="Document Type Filter">
+      <option value="ALL">All Types</option>
+      <option>Drawing</option><option>Specification</option><option>Contract</option>
+      <option>Submittal</option><option>Report</option><option>Safety File</option>
+    </select>
+    <select class="select" id="fDiscipline" aria-label="Discipline Filter">
+      <option value="ALL">All Disciplines</option>
+      <option>Civil</option><option>Electrical</option><option>Structural</option>
+      <option>Mechanical/BIM</option><option>Architectural</option><option>Safety/HSE</option><option>Commercial</option>
+    </select>
+    <select class="select" id="fRevision" aria-label="Revision Filter">
+      <option value="ALL">All Revisions</option>
+      <option>Rev 0</option><option>Rev A</option><option>Rev B</option>
+      <option>Rev 1</option><option>Rev 2</option><option>Rev 3</option>
+    </select>
+    <select class="select" id="fStatus" aria-label="Status Filter">
+      <option value="ALL">All Statuses</option>
+      <option>Draft</option><option>For Review</option><option>Issued for Bid</option>
+      <option>Issued for Construction</option><option>Superseded</option><option>Archived</option>
+    </select>
+    <select class="select" id="fApproval" aria-label="Approval State Filter">
+      <option value="ALL">All States</option>
+      <option>Approved</option><option>Pending Review</option><option>Revision Requested</option>
+      <option>Rejected</option><option>Not Required</option>
+    </select>
+    <button type="button" class="btn btn-sm" id="btnClearFilters">Clear Filters</button>
+    <span class="filter-count" id="filterCount">14 / 14 docs</span>
+  </section>
+
+  <!-- Summary KPI Strip -->
+  <section class="kpi-strip" id="kpiStrip" aria-label="Document KPIs"></section>
+
+  <!-- Main Split Workspace -->
+  <main class="workspace" id="mainWorkspace">
+    <div class="table-card" id="registerContainer"></div>
+    <aside class="inspector" id="inspectorPanel" aria-label="Document Metadata Inspector"></aside>
+  </main>
+
+  <!-- Modal: Register Document -->
+  <div class="modal-backdrop" id="registerModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">+ Register Controlled Document <span class="prov-manual">MANUAL IMPORT</span></h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <form id="registerForm" class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="rdNum">Doc Number</label>
+          <input type="text" class="input mono" id="rdNum" placeholder="e.g., DWG-EL-104-009" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="rdRev">Initial Revision</label>
+          <select class="select" id="rdRev">
+            <option>Rev 0</option><option>Rev A</option><option>Rev B</option><option>Rev 1</option><option>Rev 2</option><option>Rev 3</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="rdTitle">Title</label>
+          <input type="text" class="input" id="rdTitle" placeholder="e.g., Switchgear Relay Three-Line Schematic" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="rdProject">Project</label>
+          <select class="select" id="rdProject" required></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="rdType">Document Type</label>
+          <select class="select" id="rdType">
+            <option>Drawing</option><option>Specification</option><option>Contract</option>
+            <option>Submittal</option><option>Report</option><option>Safety File</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="rdDisc">Discipline</label>
+          <select class="select" id="rdDisc">
+            <option>Civil</option><option>Electrical</option><option>Structural</option>
+            <option>Mechanical/BIM</option><option>Architectural</option><option>Safety/HSE</option><option>Commercial</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="rdStatus">Status</label>
+          <select class="select" id="rdStatus">
+            <option>Draft</option><option>For Review</option><option>Issued for Bid</option>
+            <option>Superseded</option><option>Archived</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="rdAuthor">Author</label>
+          <input type="text" class="input" id="rdAuthor" placeholder="e.g., M. Vance, PE" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="rdTags">Tags (comma-separated)</label>
+          <input type="text" class="input" id="rdTags" placeholder="e.g., 138kV, Relay, IFC" />
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="rdSummary">Summary / Notes</label>
+          <textarea class="input" id="rdSummary" placeholder="Brief scope, clause summary, or revision purpose..."></textarea>
+        </div>
+        <div class="form-field full" style="flex-direction:row; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Register Document</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Fullscreen Preview -->
+  <div class="modal-backdrop" id="fullscreenModal" role="dialog" aria-modal="true">
+    <div class="modal-card fullscreen">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="fsTitle">Document Preview</h2>
+          <div style="font-size:11px; color:var(--text-secondary);" id="fsSubtitle"></div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" id="btnFsPrint">Print / Save PDF</button>
+          <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+        </div>
+      </div>
+      <div id="fsBody" style="flex:1; overflow:auto; background:#121417; border:1px solid var(--border); border-radius:6px; padding:18px;"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Reset Data -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:410px;">
+      <div class="modal-head">
+        <h2 class="modal-title">Reset Sample Data?</h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <p style="margin:0; font-size:12.5px; color:var(--text-secondary);">
+        This will clear all registered documents, edits, and approval state changes stored in <code class="mono">localStorage</code> and restore the 14 default sample records.
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmReset">Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "slate_doc_control_v1";
+      const PROJECTS = [
+        { code: "PRJ-104", name: "PRJ-104 Columbus Substation Expansion" },
+        { code: "PRJ-112", name: "PRJ-112 Buckeye Rail Yard Grading" },
+        { code: "PRJ-118", name: "PRJ-118 Scioto River Pump Station" },
+        { code: "PRJ-125", name: "PRJ-125 Olentangy Campus BIM Retrofit" }
+      ];
+
+      function nowEt() {
+        try {
+          return new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+          }).format(new Date()) + " ET";
+        } catch (e) {
+          return "Dec 26, 3:39 PM ET";
+        }
+      }
+
+      function todayIso() {
+        return new Date().toLocaleDateString("en-CA");
+      }
+
+      function createSeedDocs() {
+        return [
+          {
+            id: "DWG-EL-104-001", title: "138kV Single-Line Diagram & Relay Zone", type: "Drawing",
+            discipline: "Electrical", revision: "Rev 2", status: "Issued for Construction", approvalState: "Approved",
+            author: "M. Vance, PE", reviewer: "S. Novak, PE", date: "2026-12-22", updatedEt: "Dec 22, 4:15 PM ET",
+            project: "PRJ-104", format: "PDF / DWG · 4.8 MB", distribution: "Owner, GC, Relay Crew",
+            tags: ["138kV", "IFC", "Protection"], provenance: "SAMPLE",
+            notes: "Stamped IFC copy distributed to field trailer and relay commissioning team.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-11-10", author: "M. Vance, PE", status: "Draft", approvalState: "Not Required", summary: "Initial concept single-line diagram.", clauses: ["Bus A/B tie breaker rated 2000A", "Relay zone 1 provisional CT ratio 1200:5"] },
+              { rev: "Rev A", date: "2026-11-28", author: "M. Vance, PE", status: "For Review", approvalState: "Revision Requested", summary: "Added grounding transformer and updated fault duty.", clauses: ["Bus A/B tie breaker rated 2000A", "Relay zone 1 CT ratio 2000:5", "Added 13.8kV grounding transformer bank"] },
+              { rev: "Rev 2", date: "2026-12-22", author: "M. Vance, PE", status: "Issued for Construction", approvalState: "Approved", summary: "Final PE stamped IFC sheet with interlock table.", clauses: ["Bus A/B tie breaker rated 2000A", "Relay zone 1 CT ratio 2000:5", "Added 13.8kV grounding transformer bank", "Breaker interlock table verified per utility spec"] }
+            ],
+            approvalLog: [{ time: "Dec 22, 4:15 PM ET", actor: "S. Novak, PE", action: "Approved", note: "PE sign-off complete for IFC release." }]
+          },
+          {
+            id: "DWG-CV-112-014", title: "Rail Yard Subgrade Grading & Drainage Plan", type: "Drawing",
+            discipline: "Civil", revision: "Rev 1", status: "For Review", approvalState: "Pending Review",
+            author: "R. Patel, PE", reviewer: "M. Vance, PE", date: "2026-12-24", updatedEt: "Dec 24, 1:40 PM ET",
+            project: "PRJ-112", format: "PDF / DWG · 6.2 MB", distribution: "Civil Lead, Earthwork Sub",
+            tags: ["Grading", "Drainage"], provenance: "SAMPLE",
+            notes: "Updated culvert invert elevations along Track 3 east turnout.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-11-20", author: "R. Patel, PE", status: "Draft", approvalState: "Not Required", summary: "Preliminary grading contours.", clauses: ["Track 3 ballast shoulder slope 2:1", "Culvert C-4 invert 742.50 ft"] },
+              { rev: "Rev 1", date: "2026-12-24", author: "R. Patel, PE", status: "For Review", approvalState: "Pending Review", summary: "Revised culvert invert and detention basin weir.", clauses: ["Track 3 ballast shoulder slope 2:1", "Culvert C-4 invert lowered to 741.80 ft", "Detention basin weir crest set at 748.20 ft"] }
+            ],
+            approvalLog: [{ time: "Dec 24, 1:40 PM ET", actor: "R. Patel, PE", action: "Submitted", note: "Uploaded for engineering peer review." }]
+          },
+          {
+            id: "DWG-ST-118-008", title: "Pump Station Wet-Well Rebar & Mat Foundation", type: "Drawing",
+            discipline: "Structural", revision: "Rev 3", status: "Issued for Construction", approvalState: "Approved",
+            author: "D. Brooks", reviewer: "M. Vance, PE", date: "2026-12-20", updatedEt: "Dec 20, 3:05 PM ET",
+            project: "PRJ-118", format: "PDF / RVT · 5.4 MB", distribution: "Structural, Concrete Sub",
+            tags: ["Concrete", "Rebar", "IFC"], provenance: "SAMPLE",
+            notes: "Clear cover verified at 3 inches for submerged wet-well exposure.",
+            revisions: [
+              { rev: "Rev 1", date: "2026-11-05", author: "D. Brooks", status: "For Review", approvalState: "Revision Requested", summary: "Issued 60% mat foundation layout.", clauses: ["Mat slab thickness 36 in", "#8 @ 8 in EW top/bottom mat"] },
+              { rev: "Rev 3", date: "2026-12-20", author: "D. Brooks", status: "Issued for Construction", approvalState: "Approved", summary: "Added waterstop joint detail and dowel splice lengths.", clauses: ["Mat slab thickness 36 in", "#8 @ 8 in EW top/bottom mat", "Hydrophilic waterstop at wall construction joint", "Minimum 3 in clear cover all submerged faces"] }
+            ],
+            approvalLog: []
+          },
+          {
+            id: "DWG-BM-125-022", title: "Level 3 Federated MEP / Structural BIM Plan", type: "Drawing",
+            discipline: "Mechanical/BIM", revision: "Rev B", status: "For Review", approvalState: "Revision Requested",
+            author: "E. Chen, RA", reviewer: "S. Novak, PE", date: "2026-12-25", updatedEt: "Dec 25, 2:50 PM ET",
+            project: "PRJ-125", format: "NWD / PDF · 14.2 MB", distribution: "BIM Coordinator, MEP Sub",
+            tags: ["BIM", "LOD350", "Clash"], provenance: "SAMPLE",
+            notes: "14 hard clashes flagged in east corridor; mechanical trunk shift requested.",
+            revisions: [
+              { rev: "Rev A", date: "2026-12-08", author: "E. Chen, RA", status: "For Review", approvalState: "Pending Review", summary: "Initial LOD 300 federated view.", clauses: ["Primary supply duct 24x18 at EL 112'-6\"", "Sprinkler branch routed north of beam B-14"] },
+              { rev: "Rev B", date: "2026-12-25", author: "E. Chen, RA", status: "For Review", approvalState: "Revision Requested", summary: "Flagged 14 hard clashes near surgical riser shaft.", clauses: ["Primary supply duct 24x18 lowered to EL 111'-10\"", "Sprinkler branch routed north of beam B-14", "Riser shaft clearance conflict requires RFI-214"] }
+            ],
+            approvalLog: [{ time: "Dec 25, 2:50 PM ET", actor: "S. Novak, PE", action: "Revision Requested", note: "Resolve east corridor duct hanger clash before IFC." }]
+          },
+          {
+            id: "DWG-AR-125-005", title: "Architectural Reflected Ceiling Plan — Wing B", type: "Drawing",
+            discipline: "Architectural", revision: "Rev 1", status: "Issued for Bid", approvalState: "Approved",
+            author: "E. Chen, RA", reviewer: "Owner Rep", date: "2026-12-18", updatedEt: "Dec 18, 11:20 AM ET",
+            project: "PRJ-125", format: "PDF / DWG · 3.1 MB", distribution: "Bidding Contractors",
+            tags: ["RCP", "IFB"], provenance: "SAMPLE",
+            notes: "Acoustic tile grid aligned with LED linear fixtures.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-11-30", author: "E. Chen, RA", status: "Draft", approvalState: "Not Required", summary: "Preliminary ceiling layout.", clauses: ["2x4 ACT grid at 9'-6\" AFF"] },
+              { rev: "Rev 1", date: "2026-12-18", author: "E. Chen, RA", status: "Issued for Bid", approvalState: "Approved", summary: "Added diffuser and linear fixture schedule.", clauses: ["2x4 ACT grid at 9'-6\" AFF", "Linear LED slots coordinated with corridor centerline"] }
+            ],
+            approvalLog: []
+          },
+          {
+            id: "SPEC-EL-104-003", title: "Section 26 13 00 — Medium-Voltage Switchgear", type: "Specification",
+            discipline: "Electrical", revision: "Rev 2", status: "Issued for Construction", approvalState: "Approved",
+            author: "S. Novak, PE", reviewer: "M. Vance, PE", date: "2026-12-19", updatedEt: "Dec 19, 10:12 AM ET",
+            project: "PRJ-104", format: "PDF · 1.4 MB", distribution: "Procurement, Electrical Sub",
+            tags: ["CSI", "Switchgear"], provenance: "SAMPLE",
+            notes: "Updated arc-flash labeling requirements per IEEE 1584.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-10-25", author: "S. Novak, PE", status: "Draft", approvalState: "Not Required", summary: "Base CSI specification draft.", clauses: ["1.1 Scope: 15kV metal-clad switchgear", "2.1 Enclosure: NEMA 3R outdoor walk-in"] },
+              { rev: "Rev 2", date: "2026-12-19", author: "S. Novak, PE", status: "Issued for Construction", approvalState: "Approved", summary: "Added factory witness test and IEEE 1584 labels.", clauses: ["1.1 Scope: 15kV metal-clad switchgear", "2.1 Enclosure: NEMA 3R outdoor walk-in", "3.2 Arc-flash labeling per IEEE 1584-2018", "3.4 Owner witness FAT required prior to shipment"] }
+            ],
+            approvalLog: []
+          },
+          {
+            id: "SPEC-CV-118-002", title: "Section 31 23 19 — Trench Dewatering & Control", type: "Specification",
+            discipline: "Civil", revision: "Rev 1", status: "For Review", approvalState: "Pending Review",
+            author: "R. Patel, PE", reviewer: "Owner Rep", date: "2026-12-23", updatedEt: "Dec 23, 2:30 PM ET",
+            project: "PRJ-118", format: "PDF · 0.9 MB", distribution: "Civil, Environmental",
+            tags: ["Dewatering", "OEPA"], provenance: "SAMPLE",
+            notes: "Clarified sediment filter bag discharge limit.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-11-15", author: "R. Patel, PE", status: "Draft", approvalState: "Not Required", summary: "Initial dewatering spec.", clauses: ["Maintain groundwater 2 ft below excavation bottom"] },
+              { rev: "Rev 1", date: "2026-12-23", author: "R. Patel, PE", status: "For Review", approvalState: "Pending Review", summary: "Added turbidity monitoring requirement.", clauses: ["Maintain groundwater 2 ft below excavation bottom", "Daily discharge turbidity log < 50 NTU"] }
+            ],
+            approvalLog: []
+          },
+          {
+            id: "CON-CM-104-001", title: "Prime Construction Contract — Substation GC", type: "Contract",
+            discipline: "Commercial", revision: "Rev 1", status: "Issued for Construction", approvalState: "Approved",
+            author: "H. Mercer", reviewer: "Legal Counsel", date: "2026-11-14", updatedEt: "Nov 14, 5:00 PM ET",
+            project: "PRJ-104", format: "PDF · 3.6 MB", distribution: "Executive, PM, Legal",
+            tags: ["Executed", "GMP"], provenance: "SAMPLE",
+            notes: "Executed GMP agreement with Amendment #1 for long-lead breakers.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-10-01", author: "H. Mercer", status: "Issued for Bid", approvalState: "Not Required", summary: "Standard AIA draft agreement.", clauses: ["Substantial completion: 2027-06-30", "Retainage: 10% until 50% complete"] },
+              { rev: "Rev 1", date: "2026-11-14", author: "H. Mercer", status: "Issued for Construction", approvalState: "Approved", summary: "Executed GMP with milestone incentives.", clauses: ["Substantial completion: 2027-06-30", "Retainage: 5% after 50% completion milestone", "GMP Cap: $4.80M including Amendment #1"] }
+            ],
+            approvalLog: []
+          },
+          {
+            id: "CON-CM-112-004", title: "Change Order #02 — Rock Excavation Allowance", type: "Contract",
+            discipline: "Commercial", revision: "Rev A", status: "For Review", approvalState: "Pending Review",
+            author: "H. Mercer", reviewer: "Owner Rep", date: "2026-12-26", updatedEt: "Dec 26, 9:45 AM ET",
+            project: "PRJ-112", format: "PDF · 0.6 MB", distribution: "Commercial, PM",
+            tags: ["Change Order", "Budget"], provenance: "SAMPLE",
+            notes: "Covers unforeseen limestone seam encountered at Track 2 north.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-12-19", author: "H. Mercer", status: "Draft", approvalState: "Not Required", summary: "Initial contractor pricing.", clauses: ["Allowance request: $142,000", "Schedule impact: +8 calendar days"] },
+              { rev: "Rev A", date: "2026-12-26", author: "H. Mercer", status: "For Review", approvalState: "Pending Review", summary: "Negotiated unit rate adjustment.", clauses: ["Negotiated amount: $118,500", "Schedule impact: +5 calendar days"] }
+            ],
+            approvalLog: []
+          },
+          {
+            id: "SUB-EL-104-019", title: "Submittal — 138kV Surge Arrester Cut Sheets", type: "Submittal",
+            discipline: "Electrical", revision: "Rev 1", status: "For Review", approvalState: "Pending Review",
+            author: "C. Dawson", reviewer: "M. Vance, PE", date: "2026-12-25", updatedEt: "Dec 25, 11:10 AM ET",
+            project: "PRJ-104", format: "PDF · 2.2 MB", distribution: "Electrical Lead, Vendor",
+            tags: ["Vendor", "Submittal"], provenance: "SAMPLE",
+            notes: "Confirm mounting bracket bolt pattern matches steel riser.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-12-12", author: "C. Dawson", status: "For Review", approvalState: "Rejected", summary: "Missing seismic mounting calculations.", clauses: ["Rated voltage: 108kV MCOV", "Polymer housing color: ANSI 70 gray"] },
+              { rev: "Rev 1", date: "2026-12-25", author: "C. Dawson", status: "For Review", approvalState: "Pending Review", summary: "Resubmitted with stamped seismic bracket calcs.", clauses: ["Rated voltage: 108kV MCOV", "Polymer housing color: ANSI 70 gray", "Seismic mounting calculation sheet attached"] }
+            ],
+            approvalLog: []
+          },
+          {
+            id: "SUB-ST-118-011", title: "Submittal — 4,500 PSI Cold-Weather Concrete Mix", type: "Submittal",
+            discipline: "Structural", revision: "Rev 0", status: "Issued for Construction", approvalState: "Approved",
+            author: "A. Lopez", reviewer: "D. Brooks", date: "2026-12-21", updatedEt: "Dec 21, 3:18 PM ET",
+            project: "PRJ-118", format: "PDF · 1.1 MB", distribution: "Concrete Sub, Testing Lab",
+            tags: ["Mix Design", "ACI"], provenance: "SAMPLE",
+            notes: "Includes non-chloride accelerator for ambient temps < 40°F.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-12-21", author: "A. Lopez", status: "Issued for Construction", approvalState: "Approved", summary: "Approved mix design for winter mat pour.", clauses: ["Target strength: 4,500 PSI @ 28 days", "Air entrainment: 6.0% +/- 1.5%", "Non-chloride accelerator approved"] }
+            ],
+            approvalLog: []
+          },
+          {
+            id: "RPT-CV-112-007", title: "Geotechnical Boring & Compaction Report W51", type: "Report",
+            discipline: "Civil", revision: "Rev 1", status: "Issued for Construction", approvalState: "Not Required",
+            author: "J. Kowalski", reviewer: "R. Patel, PE", date: "2026-12-23", updatedEt: "Dec 23, 4:00 PM ET",
+            project: "PRJ-112", format: "PDF · 2.9 MB", distribution: "Civil, QA/QC",
+            tags: ["Geotech", "QA"], provenance: "SAMPLE",
+            notes: "All nuclear density tests passed >= 98% Standard Proctor.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-12-16", author: "J. Kowalski", status: "Draft", approvalState: "Not Required", summary: "Field density logs raw data.", clauses: ["Average compaction: 98.4%", "Moisture variance: -0.8%"] },
+              { rev: "Rev 1", date: "2026-12-23", author: "J. Kowalski", status: "Issued for Construction", approvalState: "Not Required", summary: "Added boring log appendix B-14 to B-18.", clauses: ["Average compaction: 98.4%", "Moisture variance: -0.8%", "Appendix B-14 to B-18 stamped logs included"] }
+            ],
+            approvalLog: []
+          },
+          {
+            id: "HSE-SF-104-002", title: "Site-Specific Safety Plan (SSSP) & LOTO Procedure", type: "Safety File",
+            discipline: "Safety/HSE", revision: "Rev 2", status: "Issued for Construction", approvalState: "Approved",
+            author: "T. Morales", reviewer: "Safety Director", date: "2026-12-20", updatedEt: "Dec 20, 8:50 AM ET",
+            project: "PRJ-104", format: "PDF · 2.1 MB", distribution: "All Site Personnel",
+            tags: ["OSHA", "LOTO", "HSE"], provenance: "SAMPLE",
+            notes: "Mandatory orientation handout for all electrical and civil crews.",
+            revisions: [
+              { rev: "Rev 1", date: "2026-11-02", author: "T. Morales", status: "Superseded", approvalState: "Approved", summary: "Base substation SSSP.", clauses: ["Daily tailboard required at 7:00 AM", "Minimum PPE: Class E hard hat, FR shirt"] },
+              { rev: "Rev 2", date: "2026-12-20", author: "T. Morales", status: "Issued for Construction", approvalState: "Approved", summary: "Added winter frostbite protocol and energized bay LOTO.", clauses: ["Daily tailboard required at 7:00 AM", "Minimum PPE: Class E hard hat, FR shirt", "Dual-lock LOTO verification for 138kV tie-in", "Cold-stress warm-up rotation below 25°F wind chill"] }
+            ],
+            approvalLog: []
+          },
+          {
+            id: "HSE-SF-118-009", title: "Confined Space Entry Permit — Wet-Well Chamber", type: "Safety File",
+            discipline: "Safety/HSE", revision: "Rev 0", status: "Superseded", approvalState: "Rejected",
+            author: "D. Brooks", reviewer: "Safety Director", date: "2026-12-17", updatedEt: "Dec 17, 1:15 PM ET",
+            project: "PRJ-118", format: "PDF · 0.7 MB", distribution: "Safety File Archive",
+            tags: ["Confined Space", "Archived"], provenance: "SAMPLE",
+            notes: "Superseded due to missing 4-gas monitor calibration certificate.",
+            revisions: [
+              { rev: "Rev 0", date: "2026-12-17", author: "D. Brooks", status: "Superseded", approvalState: "Rejected", summary: "Rejected pending current gas detector calibration.", clauses: ["Standby attendant assigned", "Missing 4-gas calibration tag date"] }
+            ],
+            approvalLog: [{ time: "Dec 17, 1:15 PM ET", actor: "Safety Director", action: "Rejected", note: "Resubmit with valid gas detector calibration certificate." }]
+          }
+        ];
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { docs: createSeedDocs(), selectedId: "DWG-EL-104-001" };
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.docs)) return { docs: createSeedDocs(), selectedId: "DWG-EL-104-001" };
+          return parsed;
+        } catch (e) {
+          return { docs: createSeedDocs(), selectedId: "DWG-EL-104-001" };
+        }
+      }
+
+      let state = loadState();
+      let filters = {
+        search: "", project: "ALL", type: "ALL", discipline: "ALL",
+        revision: "ALL", status: "ALL", approval: "ALL", kpi: null
+      };
+      let sortState = { key: "date", dir: "desc" };
+      let inspectorTab = "metadata"; // metadata | preview | history | compare
+      let inspectorOpen = true;
+      let previewZoom = 1;
+      let compareBase = "";
+      let compareTarget = "";
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function toast(msg, color = "#10B981") {
+        const wrap = document.getElementById("toastWrap");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${color};flex-shrink:0;"></span><span>${esc(msg)}</span>`;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function statusBadge(st) {
+        const m = {
+          "Issued for Construction": "b-emerald",
+          "Issued for Bid": "b-blue",
+          "For Review": "b-amber",
+          "Draft": "b-slate",
+          "Superseded": "b-slate",
+          "Archived": "b-slate"
+        };
+        return `<span class="badge ${m[st] || "b-slate"}">${esc(st)}</span>`;
+      }
+
+      function approvalBadge(st) {
+        const m = {
+          "Approved": "b-emerald",
+          "Pending Review": "b-amber",
+          "Revision Requested": "b-amber",
+          "Rejected": "b-red",
+          "Not Required": "b-slate"
+        };
+        return `<span class="badge ${m[st] || "b-slate"}">${esc(st)}</span>`;
+      }
+
+      function provBadge(p) {
+        return p === "MANUAL IMPORT"
+          ? `<span class="prov-manual">MANUAL IMPORT</span>`
+          : `<span class="prov-sample">SAMPLE</span>`;
+      }
+
+      function getFilteredDocs() {
+        const q = filters.search.trim().toLowerCase();
+        const list = state.docs.filter((d) => {
+          if (filters.project !== "ALL" && d.project !== filters.project) return false;
+          if (filters.type !== "ALL" && d.type !== filters.type) return false;
+          if (filters.discipline !== "ALL" && d.discipline !== filters.discipline) return false;
+          if (filters.revision !== "ALL" && d.revision !== filters.revision) return false;
+          if (filters.status !== "ALL" && d.status !== filters.status) return false;
+          if (filters.approval !== "ALL" && d.approvalState !== filters.approval) return false;
+          if (filters.kpi === "drawings" && d.type !== "Drawing" && d.discipline !== "Mechanical/BIM") return false;
+          if (filters.kpi === "safety" && d.type !== "Safety File" && d.type !== "Contract") return false;
+          if (!q) return true;
+          return `${d.id} ${d.title} ${d.author} ${d.discipline} ${d.project} ${d.type} ${(d.tags || []).join(" ")}`.toLowerCase().includes(q);
+        });
+
+        const dir = sortState.dir === "asc" ? 1 : -1;
+        list.sort((a, b) => {
+          const av = String(a[sortState.key] || "");
+          const bv = String(b[sortState.key] || "");
+          return av.localeCompare(bv) * dir;
+        });
+        return list;
+      }
+
+      function projectLabel(code) {
+        return (PROJECTS.find((p) => p.code === code) || { name: code }).name;
+      }
+
+      function populateProjectSelects() {
+        const fp = document.getElementById("fProject");
+        fp.innerHTML = `<option value="ALL">All Projects</option>` +
+          PROJECTS.map((p) => `<option value="${p.code}">${esc(p.name)}</option>`).join("");
+        fp.value = filters.project;
+
+        document.getElementById("rdProject").innerHTML =
+          PROJECTS.map((p) => `<option value="${p.code}">${esc(p.name)}</option>`).join("");
+      }
+
+      function renderKPIs() {
+        const docs = state.docs;
+        const total = docs.length;
+        const pending = docs.filter((d) => d.approvalState === "Pending Review").length;
+        const approved = docs.filter((d) => d.approvalState === "Approved" || d.status === "Issued for Construction").length;
+        const revReq = docs.filter((d) => d.approvalState === "Revision Requested").length;
+        const drawings = docs.filter((d) => d.type === "Drawing" || d.discipline === "Mechanical/BIM").length;
+        const safetyContracts = docs.filter((d) => d.type === "Safety File" || d.type === "Contract").length;
+
+        const strip = document.getElementById("kpiStrip");
+        strip.innerHTML = `
+          <button type="button" class="kpi-card ${filters.kpi === "total" ? "active" : ""}" data-kpi="total">
+            <div><div class="kpi-label">Total Controlled Docs</div><div class="kpi-val">${total}</div></div>
+            <span class="kpi-dot" style="background:var(--cyan);"></span>
+          </button>
+          <button type="button" class="kpi-card ${filters.kpi === "pending" ? "active" : ""}" data-kpi="pending">
+            <div><div class="kpi-label">Pending Approval</div><div class="kpi-val" style="color:var(--amber);">${pending}</div></div>
+            <span class="kpi-dot" style="background:var(--amber);"></span>
+          </button>
+          <button type="button" class="kpi-card ${filters.kpi === "approved" ? "active" : ""}" data-kpi="approved">
+            <div><div class="kpi-label">Approved / IFC</div><div class="kpi-val" style="color:var(--emerald);">${approved}</div></div>
+            <span class="kpi-dot" style="background:var(--emerald);"></span>
+          </button>
+          <button type="button" class="kpi-card ${filters.kpi === "revreq" ? "active" : ""}" data-kpi="revreq">
+            <div><div class="kpi-label">Revision Requested</div><div class="kpi-val" style="color:var(--amber);">${revReq}</div></div>
+            <span class="kpi-dot" style="background:var(--red);"></span>
+          </button>
+          <button type="button" class="kpi-card ${filters.kpi === "drawings" ? "active" : ""}" data-kpi="drawings">
+            <div><div class="kpi-label">Drawings &amp; BIM</div><div class="kpi-val">${drawings}</div></div>
+            <span class="kpi-dot" style="background:var(--blue);"></span>
+          </button>
+          <button type="button" class="kpi-card ${filters.kpi === "safety" ? "active" : ""}" data-kpi="safety">
+            <div><div class="kpi-label">Safety &amp; Contracts</div><div class="kpi-val">${safetyContracts}</div></div>
+            <span class="kpi-dot" style="background:var(--slate);"></span>
+          </button>
+        `;
+
+        strip.querySelectorAll("[data-kpi]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.getAttribute("data-kpi");
+            filters = { search: filters.search, project: "ALL", type: "ALL", discipline: "ALL", revision: "ALL", status: "ALL", approval: "ALL", kpi: k };
+            if (k === "pending") filters.approval = "Pending Review";
+            if (k === "approved") filters.approval = "Approved";
+            if (k === "revreq") filters.approval = "Revision Requested";
+            if (k === "total") filters.kpi = null;
+            syncFilterControls();
+            renderAll();
+          });
+        });
+      }
+
+      function syncFilterControls() {
+        document.getElementById("searchInput").value = filters.search;
+        document.getElementById("fProject").value = filters.project;
+        document.getElementById("fType").value = filters.type;
+        document.getElementById("fDiscipline").value = filters.discipline;
+        document.getElementById("fRevision").value = filters.revision;
+        document.getElementById("fStatus").value = filters.status;
+        document.getElementById("fApproval").value = filters.approval;
+      }
+
+      function renderTable(docs) {
+        const mount = document.getElementById("registerContainer");
+        document.getElementById("filterCount").textContent = `${docs.length} / ${state.docs.length} docs`;
+
+        if (!docs.length) {
+          mount.innerHTML = `<div class="empty-state">
+            <div>No controlled documents match the current filters.</div>
+            <button type="button" class="btn btn-cyan" id="btnEmptyClear">Clear Filters</button>
+          </div>`;
+          document.getElementById("btnEmptyClear")?.addEventListener("click", clearAllFilters);
+          return;
+        }
+
+        const arrow = (k) => sortState.key === k ? (sortState.dir === "asc" ? " ▲" : " ▼") : "";
+
+        mount.innerHTML = `<div class="table-wrap"><table class="doc-table">
+          <thead><tr>
+            <th data-sort="id">Doc Number${arrow("id")}</th>
+            <th data-sort="title">Title${arrow("title")}</th>
+            <th data-sort="discipline">Discipline${arrow("discipline")}</th>
+            <th data-sort="revision">Rev${arrow("revision")}</th>
+            <th data-sort="status">Status${arrow("status")}</th>
+            <th data-sort="author">Author${arrow("author")}</th>
+            <th data-sort="date">Date${arrow("date")}</th>
+            <th data-sort="approvalState">Approval${arrow("approvalState")}</th>
+            <th data-sort="project">Project${arrow("project")}</th>
+            <th class="no-sort">Actions</th>
+          </tr></thead>
+          <tbody>
+            ${docs.map((d) => `
+              <tr data-doc-id="${esc(d.id)}" class="${d.id === state.selectedId ? "selected" : ""}">
+                <td class="doc-num">${esc(d.id)}</td>
+                <td>
+                  <div class="doc-title-cell">
+                    <span class="doc-title-text">${esc(d.title)}</span>
+                    <div class="doc-sub-row">
+                      <span class="badge b-blue" style="font-size:9.5px; padding:1px 5px;">${esc(d.type)}</span>
+                      ${(d.tags || []).slice(0, 2).map((t) => `<span class="tag-pill">${esc(t)}</span>`).join("")}
+                    </div>
+                  </div>
+                </td>
+                <td>${esc(d.discipline)}</td>
+                <td><span class="rev-pill">${esc(d.revision)}</span></td>
+                <td>${statusBadge(d.status)}</td>
+                <td>${esc(d.author)}</td>
+                <td class="mono" style="color:var(--text-secondary); white-space:nowrap;">${esc(d.date)}</td>
+                <td>${approvalBadge(d.approvalState)}</td>
+                <td class="mono">${esc(projectLabel(d.project))}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn btn-icon" data-quick-preview="${esc(d.id)}" title="Preview Document">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                  <button type="button" class="btn btn-icon" data-quick-compare="${esc(d.id)}" title="Compare Revisions">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                  </button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table></div>`;
+
+        mount.querySelectorAll("th[data-sort]").forEach((th) => {
+          th.addEventListener("click", () => {
+            const k = th.getAttribute("data-sort");
+            if (sortState.key === k) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+            else { sortState.key = k; sortState.dir = "asc"; }
+            renderAll();
+          });
+        });
+
+        mount.querySelectorAll("tr[data-doc-id]").forEach((tr) => {
+          tr.addEventListener("click", (e) => {
+            if (e.target.closest("button")) return;
+            state.selectedId = tr.getAttribute("data-doc-id");
+            inspectorOpen = true;
+            compareBase = "";
+            compareTarget = "";
+            saveState();
+            renderAll();
+          });
+        });
+
+        mount.querySelectorAll("[data-quick-preview]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.selectedId = btn.getAttribute("data-quick-preview");
+            inspectorTab = "preview";
+            inspectorOpen = true;
+            saveState();
+            renderAll();
+          });
+        });
+
+        mount.querySelectorAll("[data-quick-compare]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.selectedId = btn.getAttribute("data-quick-compare");
+            inspectorTab = "compare";
+            inspectorOpen = true;
+            compareBase = "";
+            compareTarget = "";
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      /* =================================================================
+         Realistic Document Preview Renderer (SVG Blueprint / Formatted Sheet)
+      ================================================================= */
+      function buildPreviewMarkup(d) {
+        if (window.slateLive) return `<div class="doc-page" data-slate-file="${esc(d.file ? d.file.relativePath : "")}">Loading…</div>`;
+        const wmColor = d.approvalState === "Approved" ? "#10B981" : d.approvalState === "Rejected" ? "#EF4444" : d.status === "Superseded" ? "#94A3B8" : "#F59E0B";
+        const wmText = d.status === "Superseded" ? "SUPERSEDED" : d.approvalState === "Approved" ? "APPROVED" : d.approvalState === "Rejected" ? "REJECTED" : "FOR REVIEW";
+        const curRev = (d.revisions || [])[d.revisions.length - 1] || { clauses: [] };
+
+        if (d.type === "Drawing") {
+          const accent = d.discipline === "Electrical" ? "#06B6D4" : d.discipline === "Structural" ? "#3B82F6" : d.discipline === "Civil" ? "#10B981" : "#F59E0B";
+          return `
+            <div class="doc-page" style="padding:10px; background:#14171B;">
+              <div class="watermark" style="color:${wmColor};">${esc(wmText)}</div>
+              <svg viewBox="0 0 600 400" width="100%" style="display:block; background:#121519; border:1px solid #2F3640; border-radius:4px;">
+                <g stroke="#20262E" stroke-width="1">
+                  ${[50,100,150,200,250,300,350].map((y) => `<line x1="0" y1="${y}" x2="600" y2="${y}"/>`).join("")}
+                  ${[60,120,180,240,300,360,420,480,540].map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="400"/>`).join("")}
+                </g>
+                <rect x="18" y="18" width="564" height="364" fill="none" stroke="${accent}" stroke-width="2"/>
+                <rect x="64" y="62" width="320" height="190" fill="none" stroke="${accent}" stroke-width="1.5" stroke-dasharray="8 4"/>
+                <circle cx="224" cy="157" r="46" fill="none" stroke="${accent}" stroke-width="1.5"/>
+                <line x1="64" y1="157" x2="384" y2="157" stroke="${accent}" stroke-width="1" stroke-dasharray="4 4"/>
+                <line x1="224" y1="62" x2="224" y2="252" stroke="${accent}" stroke-width="1" stroke-dasharray="4 4"/>
+                <path d="M90 210 L170 110 L278 110 L358 210" fill="none" stroke="#E6E8EB" stroke-width="1.5"/>
+                <text x="224" y="280" fill="#9CA3AF" font-family="monospace" font-size="11" text-anchor="middle">${esc(d.discipline.toUpperCase())} CAD SCHEMATIC — ${esc(d.id)}</text>
+                <rect x="396" y="286" width="186" height="96" fill="#1B1F24" stroke="${accent}" stroke-width="1.5"/>
+                <line x1="396" y1="312" x2="582" y2="312" stroke="#34383E" stroke-width="1"/>
+                <line x1="396" y1="344" x2="582" y2="344" stroke="#34383E" stroke-width="1"/>
+                <text x="406" y="303" fill="#67E8F9" font-family="monospace" font-size="11" font-weight="bold">SLATE ENGINEERING</text>
+                <text x="406" y="326" fill="#E6E8EB" font-family="monospace" font-size="10">${esc(d.id)} · ${esc(d.revision)}</text>
+                <text x="406" y="338" fill="#9CA3AF" font-family="monospace" font-size="9">PRJ: ${esc(projectLabel(d.project))} | ${esc(d.date)}</text>
+                <text x="406" y="361" fill="#E6E8EB" font-family="sans-serif" font-size="9.5">${esc(d.title.slice(0, 32))}</text>
+                <text x="406" y="374" fill="#9CA3AF" font-family="monospace" font-size="8.5">DRAWN: ${esc(d.author)} | ${esc(d.approvalState)}</text>
+              </svg>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="doc-page">
+            <div class="watermark" style="color:${wmColor};">${esc(wmText)}</div>
+            <div style="border-bottom:2px solid var(--border-strong); padding-bottom:10px; margin-bottom:12px; display:flex; justify-content:space-between; gap:8px;">
+              <div>
+                <div class="mono" style="font-size:10.5px; color:#67E8F9;">${esc(d.id)} · ${esc(d.type.toUpperCase())}</div>
+                <div style="font-size:14.5px; font-weight:700; margin-top:2px;">${esc(d.title)}</div>
+              </div>
+              <div style="text-align:right;" class="mono">
+                <div style="font-size:11px; font-weight:700;">${esc(d.revision)}</div>
+                <div style="font-size:10px; color:var(--text-muted);">${esc(d.date)}</div>
+              </div>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:12px;">
+              <strong>Project:</strong> ${esc(projectLabel(d.project))} &nbsp;|&nbsp; <strong>Discipline:</strong> ${esc(d.discipline)} &nbsp;|&nbsp; <strong>Author:</strong> ${esc(d.author)}
+            </div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:6px;">Key Controlled Clauses &amp; Requirements</div>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">
+              ${(curRev.clauses || []).map((c, idx) => `
+                <div style="padding:6px 9px; background:#252930; border:1px solid #34383E; border-radius:4px; font-size:11.8px;">
+                  <span class="mono" style="color:#67E8F9; margin-right:6px;">${idx + 1}.0</span>${esc(c)}
+                </div>
+              `).join("")}
+            </div>
+            <div style="font-size:11px; color:var(--text-secondary); border-top:1px solid var(--border); padding-top:8px;">
+              <strong>Controlled Notes:</strong> ${esc(d.notes || "No additional notes.")}
+            </div>
+          </div>
+        `;
+      }
+
+      /* =================================================================
+         Right-Side Fixed Metadata Inspector (380px)
+      ================================================================= */
+      function renderInspector() {
+        const ws = document.getElementById("mainWorkspace");
+        const panel = document.getElementById("inspectorPanel");
+        const d = state.docs.find((x) => x.id === state.selectedId);
+
+        if (!inspectorOpen || !d) {
+          ws.classList.add("inspector-hidden");
+          return;
+        }
+        ws.classList.remove("inspector-hidden");
+
+        let bodyHtml = "";
+        if (inspectorTab === "metadata") {
+          bodyHtml = `
+            <div>
+              <div class="insp-sec-title">Controlled Metadata</div>
+              <div class="meta-grid">
+                <div class="meta-box"><div class="meta-k">Doc Number</div><div class="meta-v mono" style="color:#67E8F9;">${esc(d.id)}</div></div>
+                <div class="meta-box"><div class="meta-k">Project</div><div class="meta-v mono">${esc(projectLabel(d.project))}</div></div>
+                <div class="meta-box"><div class="meta-k">Type</div><div class="meta-v">${esc(d.type)}</div></div>
+                <div class="meta-box"><div class="meta-k">Discipline</div><div class="meta-v">${esc(d.discipline)}</div></div>
+                <div class="meta-box"><div class="meta-k">Revision</div><div class="meta-v mono">${esc(d.revision)}</div></div>
+                <div class="meta-box"><div class="meta-k">Approval State</div><div class="meta-v">${approvalBadge(d.approvalState)}</div></div>
+                <div class="meta-box"><div class="meta-k">Author</div><div class="meta-v">${esc(d.author)}</div></div>
+                <div class="meta-box"><div class="meta-k">Reviewer</div><div class="meta-v">${esc(d.reviewer || "Unassigned")}</div></div>
+                <div class="meta-box full"><div class="meta-k">Last Updated (ET)</div><div class="meta-v mono">${esc(d.updatedEt)}</div></div>
+                <div class="meta-box"><div class="meta-k">Format / Size</div><div class="meta-v mono" style="font-size:10.8px;">${esc(d.format)}</div></div>
+                <div class="meta-box"><div class="meta-k">Distribution</div><div class="meta-v">${esc(d.distribution)}</div></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="insp-sec-title">Approval Controls</div>
+              <div class="approval-actions">
+                <button type="button" class="btn btn-sm btn-emerald" data-approval-act="Approved">✓ Approve</button>
+                <button type="button" class="btn btn-sm btn-amber" data-approval-act="Revision Requested">↺ Request Revision</button>
+                <button type="button" class="btn btn-sm btn-danger" data-approval-act="Rejected">✕ Reject</button>
+                <button type="button" class="btn btn-sm" data-approval-act="Superseded">⤓ Mark Superseded</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="insp-sec-title">Document Status &amp; Notes</div>
+              <select class="select" id="inspStatusSel" style="width:100%; margin-bottom:7px;">
+                ${["Draft", "For Review", "Issued for Bid", "Issued for Construction", "Superseded", "Archived"].map((s) => `<option ${d.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <textarea class="input" id="inspNotesInput" style="width:100%;" placeholder="Controlled notes or review comments...">${esc(d.notes || "")}</textarea>
+              <button type="button" class="btn btn-sm btn-primary" id="btnSaveNotes" style="margin-top:6px;">Save Notes &amp; Status</button>
+            </div>
+
+            <div>
+              <div class="insp-sec-title">Export Record</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <button type="button" class="btn btn-sm" id="btnDownloadTxt">Download Summary (TXT)</button>
+                <button type="button" class="btn btn-sm" id="btnDownloadRecJson">Export Record (JSON)</button>
+              </div>
+            </div>
+          `;
+        } else if (inspectorTab === "preview") {
+          bodyHtml = `
+            <div class="preview-toolbar">
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="btn btn-sm" id="btnZoomOut">−</button>
+                <button type="button" class="btn btn-sm mono" id="btnZoomReset">${Math.round(previewZoom * 100)}%</button>
+                <button type="button" class="btn btn-sm" id="btnZoomIn">+</button>
+              </div>
+              <button type="button" class="btn btn-sm btn-cyan" id="btnOpenFs">Open Fullscreen Preview</button>
+            </div>
+            <div class="sheet-viewport">
+              <div class="sheet-scale-wrap" style="transform:scale(${previewZoom});">
+                ${buildPreviewMarkup(d)}
+              </div>
+            </div>
+          `;
+        } else if (inspectorTab === "history") {
+          const revs = [...(d.revisions || [])].reverse();
+          bodyHtml = `
+            <div class="insp-sec-title">Revision History (${revs.length})</div>
+            <div class="timeline">
+              ${revs.map((r, idx) => `
+                <div class="tl-item">
+                  <div class="tl-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                      <span class="rev-pill">${esc(r.rev)}</span>
+                      ${approvalBadge(r.approvalState)}
+                    </div>
+                    <div style="font-size:11px; color:var(--text-muted);" class="mono">${esc(r.date)} · ${esc(r.author)}</div>
+                    <div style="font-size:11.8px;">${esc(r.summary)}</div>
+                    ${idx > 0 ? `<button type="button" class="btn btn-sm" data-cmp-with-cur="${esc(r.rev)}" style="align-self:flex-start; margin-top:3px;">Compare with Current</button>` : `<span style="font-size:10px; color:#67E8F9;">Current Revision</span>`}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            ${(d.approvalLog || []).length ? `
+              <div>
+                <div class="insp-sec-title">Approval Activity Log</div>
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                  ${d.approvalLog.map((l) => `
+                    <div class="meta-box">
+                      <div class="mono" style="font-size:9.5px; color:var(--text-muted);">${esc(l.time)} · ${esc(l.actor)}</div>
+                      <div style="font-size:11.5px;"><strong>${esc(l.action)}:</strong> ${esc(l.note)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+          `;
+        } else if (inspectorTab === "compare") {
+          const revs = d.revisions || [];
+          if (!compareTarget && revs.length) compareTarget = revs[revs.length - 1].rev;
+          if (!compareBase && revs.length) compareBase = revs.length > 1 ? revs[revs.length - 2].rev : revs[0].rev;
+          const rBase = revs.find((x) => x.rev === compareBase) || revs[0];
+          const rTgt = revs.find((x) => x.rev === compareTarget) || revs[revs.length - 1];
+
+          const baseClauses = rBase?.clauses || [];
+          const tgtClauses = rTgt?.clauses || [];
+          const removed = baseClauses.filter((c) => !tgtClauses.includes(c));
+          const added = tgtClauses.filter((c) => !baseClauses.includes(c));
+          const same = tgtClauses.filter((c) => baseClauses.includes(c));
+
+          bodyHtml = `
+            <div class="meta-grid">
+              <div>
+                <label class="insp-sec-title" for="cmpBaseSel" style="display:block;">Base Revision</label>
+                <select class="select" id="cmpBaseSel" style="width:100%;">
+                  ${revs.map((r) => `<option ${r.rev === compareBase ? "selected" : ""}>${esc(r.rev)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="insp-sec-title" for="cmpTgtSel" style="display:block;">Target Revision</label>
+                <select class="select" id="cmpTgtSel" style="width:100%;">
+                  ${revs.map((r) => `<option ${r.rev === compareTarget ? "selected" : ""}>${esc(r.rev)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="insp-sec-title">Metadata Diff</div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              ${["status", "approvalState", "date", "author"].map((field) => {
+                const bv = rBase?.[field] || "—";
+                const tv = rTgt?.[field] || "—";
+                const changed = bv !== tv;
+                return `<div class="diff-row">
+                  <div class="diff-cell ${changed ? "diff-mod" : ""}"><strong>${esc(field)}:</strong> ${esc(bv)}</div>
+                  <div class="diff-cell ${changed ? "diff-mod" : ""}"><strong>${esc(field)}:</strong> ${esc(tv)}</div>
+                </div>`;
+              }).join("")}
+            </div>
+
+            <div class="insp-sec-title">Clause / Scope Diff</div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              ${removed.map((c) => `<div class="diff-cell diff-removed">− ${esc(c)}</div>`).join("")}
+              ${added.map((c) => `<div class="diff-cell diff-added">+ ${esc(c)}</div>`).join("")}
+              ${same.map((c) => `<div class="diff-cell">${esc(c)}</div>`).join("")}
+              ${!removed.length && !added.length && !same.length ? `<div class="diff-cell">No diffable clauses recorded.</div>` : ""}
+            </div>
+          `;
+        }
+
+        panel.innerHTML = `
+          <div class="insp-header">
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="doc-num">${esc(d.id)}</span>
+                <span class="badge b-blue" style="font-size:9.5px; padding:1px 5px;">${esc(d.type)}</span>
+                ${provBadge(d.provenance)}
+              </div>
+              <div style="font-weight:600; font-size:13px; margin-top:3px;">${esc(d.title)}</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnCloseInspector" aria-label="Close Inspector">✕</button>
+          </div>
+          <div class="insp-tabs">
+            <button type="button" class="insp-tab ${inspectorTab === "metadata" ? "active" : ""}" data-itab="metadata">Metadata</button>
+            <button type="button" class="insp-tab ${inspectorTab === "preview" ? "active" : ""}" data-itab="preview">Preview</button>
+            <button type="button" class="insp-tab ${inspectorTab === "history" ? "active" : ""}" data-itab="history">History</button>
+            <button type="button" class="insp-tab ${inspectorTab === "compare" ? "active" : ""}" data-itab="compare">Compare</button>
+          </div>
+          <div class="insp-body">${bodyHtml}</div>
+        `;
+
+        document.getElementById("btnCloseInspector").addEventListener("click", () => {
+          inspectorOpen = false;
+          renderInspector();
+        });
+
+        panel.querySelectorAll("[data-itab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            inspectorTab = btn.getAttribute("data-itab");
+            renderInspector();
+          });
+        });
+
+        panel.querySelectorAll("[data-approval-act]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.getAttribute("data-approval-act");
+            if (d.approvalState === "Approved" && act !== "Superseded") { toast("This revision is approved. Register a new revision instead.", "#F59E0B"); return; }
+            if (act === "Approved" && window.slateLive && !d.file) { toast("Link a Business File before approving.", "#EF4444"); return; }
+            const currentRev = (d.revisions || []).find((r) => r.rev === d.revision);
+            if (currentRev && act !== "Superseded") currentRev.approvalState = act;
+            if (act === "Approved") d.reviewer = "You";
+            if (act === "Superseded") {
+              d.status = "Superseded";
+            } else {
+              d.approvalState = act;
+              if (act === "Approved") d.status = "Issued for Construction";
+            }
+            d.updatedEt = nowEt();
+            if (!d.approvalLog) d.approvalLog = [];
+            d.approvalLog.unshift({ time: d.updatedEt, actor: "You", action: act, note: `Updated via Inspector Approval Controls.` });
+            saveState();
+            renderAll();
+            toast(`${d.id} marked ${act}`, act === "Rejected" ? "#EF4444" : act === "Approved" ? "#10B981" : "#F59E0B");
+          });
+        });
+
+        document.getElementById("btnSaveNotes")?.addEventListener("click", () => {
+          const chosen = document.getElementById("inspStatusSel").value;
+          if (chosen === "Issued for Construction" && d.approvalState !== "Approved") { toast("Approve the document first.", "#EF4444"); return; }
+          d.status = chosen;
+          d.notes = document.getElementById("inspNotesInput").value.trim();
+          d.updatedEt = nowEt();
+          saveState();
+          renderAll();
+          toast("Notes & status saved");
+        });
+
+        document.getElementById("btnDownloadTxt")?.addEventListener("click", () => {
+          const text = [
+            `SLATE OS — DOCUMENT SUMMARY`,
+            `Doc Number: ${d.id}`,
+            `Title: ${d.title}`,
+            `Project: ${d.project}`,
+            `Type: ${d.type} | Discipline: ${d.discipline}`,
+            `Revision: ${d.revision} | Status: ${d.status} | Approval: ${d.approvalState}`,
+            `Author: ${d.author} | Date: ${d.date}`,
+            `Notes: ${d.notes || ""}`
+          ].join("\n");
+          triggerDownload(text, `${d.id}-summary.txt`, "text/plain");
+          toast(`Downloaded ${d.id}-summary.txt`);
+        });
+
+        document.getElementById("btnDownloadRecJson")?.addEventListener("click", () => {
+          triggerDownload(JSON.stringify(d, null, 2), `${d.id}.json`, "application/json");
+          toast(`Exported ${d.id}.json`);
+        });
+
+        document.getElementById("btnZoomIn")?.addEventListener("click", () => { previewZoom = Math.min(2, previewZoom + 0.15); renderInspector(); });
+        document.getElementById("btnZoomOut")?.addEventListener("click", () => { previewZoom = Math.max(0.6, previewZoom - 0.15); renderInspector(); });
+        document.getElementById("btnZoomReset")?.addEventListener("click", () => { previewZoom = 1; renderInspector(); });
+        document.getElementById("btnOpenFs")?.addEventListener("click", () => {
+          document.getElementById("fsTitle").textContent = `${d.id} — ${d.title}`;
+          document.getElementById("fsSubtitle").textContent = `${projectLabel(d.project)} · ${d.type} · ${d.revision} · ${d.approvalState}`;
+          document.getElementById("fsBody").innerHTML = buildPreviewMarkup(d);
+          document.getElementById("fullscreenModal").classList.add("open");
+        });
+
+        panel.querySelectorAll("[data-cmp-with-cur]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            compareBase = btn.getAttribute("data-cmp-with-cur");
+            compareTarget = (d.revisions || [])[d.revisions.length - 1]?.rev || d.revision;
+            inspectorTab = "compare";
+            renderInspector();
+          });
+        });
+
+        document.getElementById("cmpBaseSel")?.addEventListener("change", (e) => { compareBase = e.target.value; renderInspector(); });
+        document.getElementById("cmpTgtSel")?.addEventListener("change", (e) => { compareTarget = e.target.value; renderInspector(); });
+      }
+
+      function triggerDownload(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function clearAllFilters() {
+        filters = { search: "", project: "ALL", type: "ALL", discipline: "ALL", revision: "ALL", status: "ALL", approval: "ALL", kpi: null };
+        syncFilterControls();
+        renderAll();
+        toast("Filters cleared", "#06B6D4");
+      }
+
+      function renderAll() {
+        populateProjectSelects();
+        renderKPIs();
+        const docs = getFilteredDocs();
+        renderTable(docs);
+        renderInspector();
+      }
+
+      function closeModals() {
+        document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+      }
+
+      function updateClock() {
+        try {
+          const t = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            hour: "numeric", minute: "2-digit", second: "2-digit"
+          }).format(new Date());
+          document.getElementById("etClock").textContent = `${t} ET`;
+        } catch (e) {
+          document.getElementById("etClock").textContent = "ET Active";
+        }
+      }
+
+      /* =================================================================
+         Event Listeners
+      ================================================================= */
+      document.getElementById("searchInput").addEventListener("input", (e) => { filters.search = e.target.value; renderAll(); });
+      document.getElementById("fProject").addEventListener("change", (e) => { filters.project = e.target.value; filters.kpi = null; renderAll(); });
+      document.getElementById("fType").addEventListener("change", (e) => { filters.type = e.target.value; filters.kpi = null; renderAll(); });
+      document.getElementById("fDiscipline").addEventListener("change", (e) => { filters.discipline = e.target.value; filters.kpi = null; renderAll(); });
+      document.getElementById("fRevision").addEventListener("change", (e) => { filters.revision = e.target.value; filters.kpi = null; renderAll(); });
+      document.getElementById("fStatus").addEventListener("change", (e) => { filters.status = e.target.value; filters.kpi = null; renderAll(); });
+      document.getElementById("fApproval").addEventListener("change", (e) => { filters.approval = e.target.value; filters.kpi = null; renderAll(); });
+      document.getElementById("btnClearFilters").addEventListener("click", clearAllFilters);
+
+      document.getElementById("btnRegisterDoc").addEventListener("click", () => {
+        populateProjectSelects();
+        document.getElementById("registerModal").classList.add("open");
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const docs = getFilteredDocs();
+        const header = ["Doc Number", "Title", "Type", "Discipline", "Revision", "Status", "Author", "Date", "Approval State", "Project"];
+        const rows = docs.map((d) => [d.id, d.title, d.type, d.discipline, d.revision, d.status, d.author, d.date, d.approvalState, d.project]
+          .map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+        triggerDownload([header.join(","), ...rows].join("\n"), "slate-document-register.csv", "text/csv");
+        toast(`Exported ${docs.length} docs to CSV`);
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const docs = getFilteredDocs();
+        triggerDownload(JSON.stringify({ exportedAt: nowEt(), count: docs.length, documents: docs }, null, 2), "slate-document-register.json", "application/json");
+        toast(`Exported ${docs.length} docs to JSON`);
+      });
+
+      document.getElementById("btnResetData").addEventListener("click", () => {
+        document.getElementById("resetModal").classList.add("open");
+      });
+
+      document.getElementById("btnConfirmReset").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = { docs: createSeedDocs(), selectedId: "DWG-EL-104-001" };
+        saveState();
+        closeModals();
+        clearAllFilters();
+        toast("Sample document register restored", "#06B6D4");
+      });
+
+      document.getElementById("btnFsPrint").addEventListener("click", () => window.print());
+
+      document.getElementById("registerForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const num = document.getElementById("rdNum").value.trim().toUpperCase();
+        const rev = document.getElementById("rdRev").value;
+        const summary = document.getElementById("rdSummary").value.trim() || "Initial controlled registration.";
+        const tags = document.getElementById("rdTags").value.split(",").map((t) => t.trim()).filter(Boolean);
+        const projectId = document.getElementById("rdProject").value;
+        const linked = window.slateFile ? window.slateFile() : undefined;
+        if (linked === null) { toast("Pick a file from the Business Files results, or leave it empty.", "#EF4444"); return; }
+        const existing = state.docs.find((x) => x.id === num);
+        if (existing && existing.project !== projectId) { toast(`${num} belongs to another project.`, "#EF4444"); return; }
+        if (existing && (existing.revisions || []).some((r) => r.rev === rev)) { toast(`${num} already has ${rev}.`, "#EF4444"); return; }
+
+        const newDoc = {
+          file: linked && linked.ref,
+          id: num,
+          title: document.getElementById("rdTitle").value.trim(),
+          project: document.getElementById("rdProject").value,
+          type: document.getElementById("rdType").value,
+          discipline: document.getElementById("rdDisc").value,
+          revision: rev,
+          status: document.getElementById("rdStatus").value,
+          approvalState: "Pending Review",
+          author: document.getElementById("rdAuthor").value.trim(),
+          reviewer: "Pending Assignment",
+          date: todayIso(),
+          updatedEt: nowEt(),
+          format: linked ? linked.format : "No file linked",
+          distribution: "Project Team",
+          tags,
+          provenance: "MANUAL IMPORT",
+          notes: summary,
+          revisions: [{ rev, date: todayIso(), author: document.getElementById("rdAuthor").value.trim(), status: document.getElementById("rdStatus").value, approvalState: "Pending Review", summary, clauses: [summary], file: linked && linked.ref }],
+          approvalLog: [{ time: nowEt(), actor: "You", action: "Registered", note: "Added to Document Control register." }]
+        };
+        if (existing) {
+          newDoc.revisions = [...(existing.revisions || []), ...newDoc.revisions];
+          newDoc.approvalLog = [{ time: nowEt(), actor: "You", action: `Registered ${rev}`, note: summary }, ...(existing.approvalLog || [])];
+          state.docs = state.docs.filter((x) => x.id !== num);
+        }
+        state.docs.unshift(newDoc);
+        state.selectedId = newDoc.id;
+        inspectorOpen = true;
+        inspectorTab = "metadata";
+        saveState();
+        closeModals();
+        e.target.reset();
+        renderAll();
+        toast(`Registered ${newDoc.id}`);
+      });
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => btn.addEventListener("click", closeModals));
+      document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+        bg.addEventListener("click", (e) => { if (e.target === bg) closeModals(); });
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModals(); });
+
+      // Live mode: documents point at files in the read-only Business Files service; nothing is copied.
+      const found = new Map();
+      const fileUrl = (action, params) => `/api/business-files/${action}?rootId=businessRoot&` + new URLSearchParams(params);
+
+      function addFilePicker() {
+        if (document.getElementById("rdFile")) return;
+        const field = document.createElement("div");
+        field.className = "form-field full";
+        field.innerHTML = `<label class="form-label" for="rdFile">Business file</label><input type="text" class="input" id="rdFile" list="rdFiles" autocomplete="off" placeholder="Type part of a file name to search" /><datalist id="rdFiles"></datalist>`;
+        document.getElementById("rdSummary").closest(".form-field").before(field);
+        let timer;
+        field.querySelector("input").addEventListener("input", (e) => {
+          clearTimeout(timer);
+          const query = e.target.value.trim();
+          if (query.length < 2 || found.has(query)) return;
+          timer = setTimeout(async () => {
+            const r = await fetch(fileUrl("search", { query, limit: 30 }));
+            if (!r.ok) return;
+            const files = (await r.json()).files.filter((f) => f.kind === "file");
+            files.forEach((f) => found.set(f.relativePath, f));
+            document.getElementById("rdFiles").replaceChildren(...files.map((f) => Object.assign(document.createElement("option"), { value: f.relativePath })));
+          }, 250);
+        });
+      }
+
+      async function fillPreview(box) {
+        box.dataset.loaded = "1";
+        const note = (message) => { box.textContent = message; };
+        if (!box.dataset.slateFile) return note("No file is linked to this revision.");
+        try {
+          const r = await fetch(fileUrl("preview", { relativePath: box.dataset.slateFile }));
+          const result = await r.json();
+          if (!r.ok || !result.ok) return note("The file could not be opened. It may have been moved or removed.");
+          if (result.state !== "READY") return note(`${result.message || "No preview for this file type."} Open it in File Browser: ${box.dataset.slateFile}`);
+          if (result.preview.kind === "image") {
+            box.replaceChildren(Object.assign(document.createElement("img"), { src: result.preview.dataUrl, alt: box.dataset.slateFile, style: "max-width:100%" }));
+          } else {
+            const pre = Object.assign(document.createElement("pre"), { textContent: result.preview.text });
+            pre.style.cssText = "white-space:pre-wrap;margin:0;font-size:12px";
+            box.replaceChildren(pre);
+          }
+        } catch (e) { note("The file service is not reachable."); }
+      }
+
+      window.slatePanel = {
+        space: "documents",
+        projectKey: "project",
+        keys: ["docs"],
+        guard: (current, changes) => window.SlateRecords.checkDocuments(current, changes),
+        get: () => state,
+        show(lists, projects) {
+          state.docs = lists.docs;
+          PROJECTS.splice(0, PROJECTS.length, ...projects.map((p) => ({ code: p.projectId, name: p.name })));
+          if (!PROJECTS.some((p) => p.code === filters.project)) filters.project = "ALL";
+          if (!state.docs.some((d) => d.id === state.selectedId)) state.selectedId = state.docs[0]?.id || null;
+          if (!window.slateLive) {
+            window.slateLive = true;
+            window.slateFile = () => {
+              const value = document.getElementById("rdFile").value.trim();
+              if (!value) return undefined;
+              const file = found.get(value);
+              return file ? { ref: { rootId: "businessRoot", relativePath: file.relativePath }, format: `${file.extension.slice(1).toUpperCase()} · ${Math.ceil(file.size / 1024)} KB` } : null;
+            };
+            addFilePicker();
+            new MutationObserver(() => document.querySelectorAll("[data-slate-file]:not([data-loaded])").forEach(fillPreview))
+              .observe(document.body, { childList: true, subtree: true });
+          }
+          saveState();
+          populateProjectSelects();
+          renderAll();
+        }
+      };
+
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+    })();
+  </script>
+<script>
+// Added to integration copies only; the supplied originals are never edited.
+(function () {
+  var NAMES = { inspStatusSel: 'Document status', inspMtgStatus: 'Meeting status' };
+  function nameFields() {
+    document.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea').forEach(function (f) {
+      if ((f.labels && f.labels.length) || f.getAttribute('aria-label') || f.title || f.placeholder) return;
+      var prev = f.previousElementSibling;
+      var text = NAMES[f.id] || (prev && prev.textContent.trim().slice(0, 60)) || f.name || (f.options && f.options[0] && f.options[0].textContent.trim()) || f.type || 'Field';
+      f.setAttribute('aria-label', text);
+    });
+  }
+  function start() {
+    var pill = document.createElement('div');
+    pill.setAttribute('data-slate-sample', '');
+    pill.setAttribute('role', 'note');
+    pill.textContent = 'Sample data — not connected to live records';
+    pill.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;pointer-events:none;padding:3px 8px;border-radius:6px;background:#3a2c08;color:#ffd978;border:1px solid #8a6a18;font:600 11px system-ui,sans-serif';
+    document.body.appendChild(pill);
+    var drawer = document.getElementById('inspectorDrawer');
+    if (drawer) {
+      var sync = function () { drawer.inert = !drawer.classList.contains('open'); };
+      new MutationObserver(sync).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    }
+    if (innerWidth < 900) {
+      var close = document.querySelector('#inspectorPanel #btnCloseInsp, #inspectorPanel #btnCloseInspector');
+      if (close) close.click();
+    }
+    nameFields();
+    new MutationObserver(nameFields).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+</script>
+<script src="./records.js"></script>
+<script src="./panel.js"></script>
+</body>
+</html>

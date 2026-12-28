@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slate OS — Construction Management</title>
+  <style>
+    /* =====================================================================
+       Slate OS Design Tokens — Dark-Graphite Industrial Aesthetic
+       Zero external CDN dependencies; system font stacks only.
+    ===================================================================== */
+    :root {
+      --bg-base: #17191C;
+      --bg-surface: #222427;
+      --bg-elevated: #292C30;
+      --bg-hover: #30343A;
+      --bg-glass: rgba(23, 25, 28, 0.85);
+      --bg-drawer: rgba(30, 32, 36, 0.98);
+
+      --border: #34383E;
+      --border-strong: #3D4249;
+
+      --text-primary: #E8EAED;
+      --text-secondary: #A0A6B0;
+      --text-muted: #6B7280;
+
+      --blue: #4B8FE2;
+      --blue-soft: rgba(75, 143, 226, 0.14);
+      --cyan: #2EC4D6;
+      --cyan-soft: rgba(46, 196, 214, 0.14);
+      --emerald: #2FB380;
+      --emerald-soft: rgba(47, 179, 128, 0.14);
+      --amber: #E0A13B;
+      --amber-soft: rgba(224, 161, 59, 0.14);
+      --red: #E05A5A;
+      --red-soft: rgba(224, 90, 90, 0.14);
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-pill: 999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    .mono { font-family: var(--font-mono); }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #3A3F47; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4B525D; }
+
+    /* =====================================================================
+       Sticky Glassmorphic Top Command Bar
+    ===================================================================== */
+    .command-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px 0;
+    }
+
+    .cmd-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cmd-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-sub { font-size: 11px; color: var(--text-secondary); }
+
+    .cmd-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .clock-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #3B7FD4; border-color: #3B7FD4; }
+    .btn-cyan { background: var(--cyan-soft); border-color: rgba(46, 196, 214, 0.45); color: var(--cyan); }
+    .btn-cyan:hover { background: rgba(46, 196, 214, 0.24); }
+    .btn-emerald { background: var(--emerald-soft); border-color: rgba(47, 179, 128, 0.45); color: #7EE4BA; }
+    .btn-emerald:hover { background: rgba(47, 179, 128, 0.24); }
+    .btn-danger { background: var(--red-soft); border-color: rgba(224, 90, 90, 0.45); color: #F5A3A3; }
+    .btn-danger:hover { background: rgba(224, 90, 90, 0.24); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* Filters Row */
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input, .select {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--blue); }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 190px;
+      max-width: 280px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-wrap .input { width: 100%; padding-left: 29px; }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 13px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .nav-tab.active .tab-count {
+      background: var(--cyan-soft);
+      border-color: rgba(46, 196, 214, 0.4);
+      color: var(--cyan);
+    }
+
+    /* Persistent Provenance Notice Strip */
+    .provenance-strip {
+      background: rgba(75, 143, 226, 0.08);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 18px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .provenance-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .provenance-inner strong { color: var(--text-primary); }
+
+    /* =====================================================================
+       Provenance & Status Badges
+    ===================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+    .b-blue { background: var(--blue-soft); border-color: rgba(75, 143, 226, 0.35); color: #9FC4F2; }
+    .b-cyan { background: var(--cyan-soft); border-color: rgba(46, 196, 214, 0.35); color: var(--cyan); }
+    .b-emerald { background: var(--emerald-soft); border-color: rgba(47, 179, 128, 0.35); color: #7EE4BA; }
+    .b-amber { background: var(--amber-soft); border-color: rgba(224, 161, 59, 0.35); color: #F2C97D; }
+    .b-red { background: var(--red-soft); border-color: rgba(224, 90, 90, 0.35); color: #F5A3A3; }
+    .b-muted { background: var(--bg-elevated); border-color: var(--border-strong); color: var(--text-secondary); }
+
+    .prov-sample {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(75, 143, 226, 0.12);
+      border: 1px solid rgba(75, 143, 226, 0.32);
+      color: #9FC4F2;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .prov-manual {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(46, 196, 214, 0.12);
+      border: 1px solid rgba(46, 196, 214, 0.45);
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       Main Workspace
+    ===================================================================== */
+    .workspace {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 16px 18px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .kpi-card:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
+    .kpi-label { font-size: 11px; color: var(--text-secondary); }
+    .kpi-val { font-family: var(--font-mono); font-size: 21px; font-weight: 600; color: var(--text-primary); line-height: 1.15; }
+    .kpi-sub { font-size: 10.5px; color: var(--text-muted); }
+
+    /* Site Cards Grid */
+    .sites-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .site-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .site-card:hover { background: #26292E; border-color: var(--border-strong); }
+    .site-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .site-code { font-family: var(--font-mono); font-size: 11px; color: var(--cyan); font-weight: 600; }
+    .site-name { margin: 2px 0 0; font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
+    .site-loc { font-size: 11.5px; color: var(--text-secondary); }
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .progress-row { display: flex; flex-direction: column; gap: 4px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-secondary); }
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-base);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: var(--radius-pill); }
+
+    .site-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .site-foot {
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Dashboard Lower Split Grid */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .panel-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+
+    .mini-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mini-card.clickable { cursor: pointer; transition: border-color 140ms ease; }
+    .mini-card.clickable:hover { border-color: var(--border-strong); }
+
+    .insp-count-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .ic-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .ic-num { font-family: var(--font-mono); font-size: 16px; font-weight: 600; }
+    .ic-lbl { font-size: 10px; color: var(--text-muted); }
+
+    /* Daily Logs */
+    .logs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+      gap: 12px;
+    }
+    .weather-block {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .w-k { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .w-v { font-family: var(--font-mono); color: var(--text-primary); font-weight: 600; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table.slate-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+    table.slate-table th, table.slate-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+    table.slate-table th {
+      background: var(--bg-elevated);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    table.slate-table tbody tr { transition: background 120ms ease; }
+    table.slate-table tbody tr.clickable { cursor: pointer; }
+    table.slate-table tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+
+    /* =====================================================================
+       Slide-Over Drawers (Inspection Detail View & Site Quick Summary)
+    ===================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(3px);
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 70;
+      width: min(680px, 100vw);
+      height: 100vh;
+      background: var(--bg-drawer);
+      border-left: 1px solid var(--border-strong);
+      transform: translateX(100%);
+      transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.narrow { width: min(460px, 100vw); }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .meta-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .meta-k { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
+    .meta-v { font-size: 12px; color: var(--text-primary); font-weight: 500; }
+
+    .checklist-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .chk-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chk-toggles { display: inline-flex; gap: 4px; }
+    .chk-btn {
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-base);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .chk-btn.act-Pass { background: var(--emerald-soft); border-color: var(--emerald); color: #7EE4BA; }
+    .chk-btn.act-Fail { background: var(--red-soft); border-color: var(--red); color: #F5A3A3; }
+    .chk-btn.act-NA { background: rgba(160, 166, 176, 0.16); border-color: var(--text-secondary); color: var(--text-primary); }
+    .chk-btn.act-Pending { background: var(--amber-soft); border-color: var(--amber); color: #F2C97D; }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .photo-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-thumb {
+      width: 100%;
+      height: 112px;
+      background: #1B1E22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-meta { padding: 7px 8px; display: flex; flex-direction: column; gap: 3px; }
+    .photo-cap { font-size: 11.5px; color: var(--text-primary); font-weight: 500; }
+    .photo-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+
+    /* =====================================================================
+       Modals & Toasts
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { margin: 0; font-size: 15px; font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-label { font-size: 11px; color: var(--text-secondary); }
+    textarea.input { resize: vertical; min-height: 68px; }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      padding: 34px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .sites-grid, .logs-grid, .meta-grid, .form-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .weather-block { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+<style data-slate-theme>:root{--bg-base:#17191c!important;--bg:#17191c!important;--slate-bg:#17191c!important;--bg-surface:#222427!important;--surface:#222427!important;--slate-panel-solid:#222427!important;--bg-elevated:#292c30!important;--elevated:#292c30!important;--border:#35383c!important;--slate-border:#35383c!important;--border-strong:#4b4f55!important;--text-primary:#e5e7eb!important;--slate-text:#e5e7eb!important;--text-secondary:#9ca3af!important;--slate-muted:#9ca3af!important;}</style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       Sticky Glassmorphic Top Command Bar
+  ==================================================================== -->
+  <header class="command-bar">
+    <div class="cmd-inner">
+      <div class="cmd-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 20h20"></path>
+              <path d="M5 20V8l7-4 7 4v12"></path>
+              <path d="M9 20v-6h6v6"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">SLATE OS</h1>
+            <div class="brand-sub">Construction Management</div>
+          </div>
+        </div>
+
+        <div class="cmd-actions">
+          <span class="clock-pill" title="America/New_York">
+            <span class="clock-dot"></span>
+            <span id="etClock">ET --:--</span>
+          </span>
+          <button type="button" class="btn btn-primary" id="btnNewLog">+ New Daily Log</button>
+          <button type="button" class="btn btn-cyan" id="btnNewInsp">+ New Inspection</button>
+          <button type="button" class="btn" id="btnImportJson">Import JSON</button>
+          <button type="button" class="btn" id="btnExportJson">Export JSON</button>
+          <button type="button" class="btn btn-danger" id="btnResetData">Reset Sample Data</button>
+        </div>
+      </div>
+
+      <div class="filters-row">
+        <div class="search-wrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" class="input" id="searchInput" placeholder="Search sites, logs, inspections, issues..." />
+        </div>
+
+        <select class="select" id="siteFilter" aria-label="Filter by Site">
+          <option value="ALL">All Sites</option>
+        </select>
+
+        <select class="select" id="provFilter" aria-label="Filter by Provenance">
+          <option value="ALL">Provenance: All</option>
+          <option value="SAMPLE">SAMPLE Only</option>
+          <option value="MANUAL IMPORT">MANUAL IMPORT Only</option>
+        </select>
+      </div>
+
+      <nav class="nav-tabs" id="navTabs" role="tablist">
+        <button type="button" class="nav-tab active" data-tab="dashboard" role="tab">Dashboard</button>
+        <button type="button" class="nav-tab" data-tab="logs" role="tab">Daily Logs <span class="tab-count" id="cntLogs">0</span></button>
+        <button type="button" class="nav-tab" data-tab="inspections" role="tab">Inspections <span class="tab-count" id="cntInsp">0</span></button>
+        <button type="button" class="nav-tab" data-tab="issues" role="tab">Field Issues <span class="tab-count" id="cntIssues">0</span></button>
+        <button type="button" class="nav-tab" data-tab="equipment" role="tab">Equipment <span class="tab-count" id="cntEquip">0</span></button>
+        <button type="button" class="nav-tab" data-tab="subcontractors" role="tab">Subcontractors <span class="tab-count" id="cntSubs">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Persistent Data Provenance Notice Strip -->
+  <div class="provenance-strip" role="note">
+    <div class="provenance-inner">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4B8FE2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <span><strong>Data Provenance Notice:</strong> All site records, inspections, logs, equipment, and subcontractor entries shown are clearly marked as <span class="prov-sample">SAMPLE</span> or <span class="prov-manual">MANUAL IMPORT</span>. No live ERP or field-sensor sync is connected.</span>
+    </div>
+  </div>
+
+  <!-- Dynamic Tab Content -->
+  <main class="workspace" id="mainWorkspace"></main>
+
+  <!-- ===================================================================
+       Slide-Over Drawers: Inspection Detail View & Site Quick Summary
+  ==================================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="inspDrawer" role="dialog" aria-modal="true" aria-label="Inspection Detail View"></aside>
+  <aside class="drawer narrow" id="siteDrawer" role="dialog" aria-modal="true" aria-label="Site Summary"></aside>
+
+  <!-- ===================================================================
+       Modals: New Daily Log, New Inspection, New Issue, Import JSON, Reset
+  ==================================================================== -->
+  <div class="modal-backdrop" id="logModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">+ New Daily Log <span class="prov-manual">MANUAL IMPORT</span></h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <form id="logForm" class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="lfSite">Site</label>
+          <select class="select" id="lfSite" required></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="lfDate">Date</label>
+          <input type="date" class="input" id="lfDate" value="" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="lfAuthor">Author / Superintendent</label>
+          <input type="text" class="input" id="lfAuthor" placeholder="e.g., M. Vance" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="lfCrew">Crew Count On Site</label>
+          <input type="number" class="input" id="lfCrew" min="1" value="" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="lfHigh">High / Low Temp (°F)</label>
+          <input type="text" class="input" id="lfHigh" value="" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="lfWind">Wind / Precip</label>
+          <input type="text" class="input" id="lfWind" value="" required />
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="lfGround">Ground Condition &amp; Weather Impact</label>
+          <input type="text" class="input" id="lfGround" value="" />
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="lfProgress">Progress Updates (one per line)</label>
+          <textarea class="input" id="lfProgress" placeholder="Completed pad rebar tie-in&#10;Staged switchgear conduit rack" required></textarea>
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="lfSafety">Safety Note</label>
+          <input type="text" class="input" id="lfSafety" value="" />
+        </div>
+        <div class="form-field full" style="flex-direction:row; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Daily Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="inspModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">+ New Inspection <span class="prov-manual">MANUAL IMPORT</span></h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <form id="inspForm" class="form-grid">
+        <div class="form-field full">
+          <label class="form-label" for="ifTitle">Inspection Title</label>
+          <input type="text" class="input" id="ifTitle" placeholder="e.g., Substation Conduit Trench Compaction Check" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="ifSite">Site</label>
+          <select class="select" id="ifSite" required></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="ifCat">Category</label>
+          <select class="select" id="ifCat">
+            <option>Safety</option><option>Structural</option><option>Electrical</option><option>Trenching</option><option>Concrete</option><option>BIM Clash Check</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="ifStatus">Status</label>
+          <select class="select" id="ifStatus">
+            <option>Scheduled</option><option>Passed</option><option>Conditional</option><option>Action Required</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="ifDue">Due Date</label>
+          <input type="date" class="input" id="ifDue" value="" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="ifOwner">Responsible Person</label>
+          <input type="text" class="input" id="ifOwner" placeholder="e.g., T. Morales" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="ifLoc">Location / Zone</label>
+          <input type="text" class="input" id="ifLoc" placeholder="e.g., Zone B — East Yard" required />
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="ifNotes">Notes</label>
+          <textarea class="input" id="ifNotes" placeholder="Initial scope or inspection criteria..."></textarea>
+        </div>
+        <div class="form-field full" style="flex-direction:row; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-cyan">Create Inspection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="issueModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">+ New Field Issue <span class="prov-manual">MANUAL IMPORT</span></h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <form id="issueForm" class="form-grid">
+        <div class="form-field full">
+          <label class="form-label" for="isfTitle">Issue Summary</label>
+          <input type="text" class="input" id="isfTitle" placeholder="e.g., Exposed water service conflict at manhole MH-4" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="isfSite">Site</label>
+          <select class="select" id="isfSite" required></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="isfSev">Severity</label>
+          <select class="select" id="isfSev">
+            <option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="isfOwner">Owner</label>
+          <input type="text" class="input" id="isfOwner" placeholder="e.g., R. Patel, PE" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="isfDue">Due Date</label>
+          <input type="date" class="input" id="isfDue" value="" required />
+        </div>
+        <div class="form-field full" style="flex-direction:row; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Field Issue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">Import JSON <span class="prov-manual">MANUAL IMPORT</span></h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <p style="margin:0; font-size:12px; color:var(--text-secondary);">
+        Paste a Slate Construction JSON object containing any of: <code class="mono">dailyLogs</code>, <code class="mono">inspections</code>, <code class="mono">fieldIssues</code>, <code class="mono">equipment</code>, or <code class="mono">subcontractors</code>. All imported items are automatically tagged <span class="prov-manual">MANUAL IMPORT</span>.
+      </p>
+      <textarea class="input mono" id="importTextarea" style="min-height:150px; font-size:11.5px;" placeholder='{"fieldIssues":[{"title":"Rebar chair spacing check","siteCode":"SITE-01","severity":"Medium","owner":"D. Brooks","dueDate":"2026-12-30"}]}'></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-cyan" id="btnConfirmImport">Import Records</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <h2 class="modal-title">Reset Sample Data?</h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <p style="margin:0; font-size:12.5px; color:var(--text-secondary);">
+        This will clear all <span class="prov-manual">MANUAL IMPORT</span> records, uploaded photos, checklist edits, and notes stored in <code class="mono">localStorage</code>, restoring the original <span class="prov-sample">SAMPLE</span> dataset.
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmReset">Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "slate_os_construction_mgmt_v1";
+
+      function makeSvgDataThumb(label, sub, accent) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+          <rect width="320" height="200" fill="#1B1E22"/>
+          <g stroke="#2C3138" stroke-width="1">
+            <line x1="0" y1="40" x2="320" y2="40"/><line x1="0" y1="80" x2="320" y2="80"/>
+            <line x1="0" y1="120" x2="320" y2="120"/><line x1="0" y1="160" x2="320" y2="160"/>
+            <line x1="64" y1="0" x2="64" y2="200"/><line x1="128" y1="0" x2="128" y2="200"/>
+            <line x1="192" y1="0" x2="192" y2="200"/><line x1="256" y1="0" x2="256" y2="200"/>
+          </g>
+          <rect x="28" y="32" width="264" height="118" rx="6" fill="none" stroke="${accent}" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="160" cy="91" r="22" fill="none" stroke="${accent}" stroke-width="2"/>
+          <line x1="138" y1="91" x2="182" y2="91" stroke="${accent}" stroke-width="1.5"/>
+          <line x1="160" y1="69" x2="160" y2="113" stroke="${accent}" stroke-width="1.5"/>
+          <text x="160" y="168" fill="#E8EAED" font-family="monospace" font-size="11" text-anchor="middle">${label}</text>
+          <text x="160" y="184" fill="#6B7280" font-family="monospace" font-size="9.5" text-anchor="middle">${sub}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      function nowEt() {
+        try {
+          return new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          }).format(new Date()) + " ET";
+        } catch (e) {
+          return "Dec 26, 3:36 PM ET";
+        }
+      }
+
+      function createSeedState() {
+        const sites = [
+          {
+            code: "SITE-01",
+            name: "Scioto River Substation Expansion",
+            region: "Franklin County, OH",
+            superintendent: "M. Vance, PE",
+            progress: 74,
+            weather: { temp: "39°F", wind: "8 mph NW", cond: "Overcast" },
+            lastUpdate: "Dec 26, 2:10 PM ET · Pad B rebar tied & inspected",
+            provenance: "SAMPLE"
+          },
+          {
+            code: "SITE-02",
+            name: "Northgate 138kV Transmission Corridor",
+            region: "Delaware County, OH",
+            superintendent: "T. Morales",
+            progress: 61,
+            weather: { temp: "37°F", wind: "12 mph W", cond: "Partly Cloudy" },
+            lastUpdate: "Dec 26, 1:45 PM ET · Structure #18 anchor bolts set",
+            provenance: "SAMPLE"
+          },
+          {
+            code: "SITE-03",
+            name: "Polaris Mixed-Use Steel Package",
+            region: "Columbus, OH",
+            superintendent: "E. Chen, RA",
+            progress: 82,
+            weather: { temp: "40°F", wind: "6 mph SW", cond: "Clear" },
+            lastUpdate: "Dec 25, 4:30 PM ET · Level 3 transfer beam bolted",
+            provenance: "SAMPLE"
+          },
+          {
+            code: "SITE-04",
+            name: "Buckeye Fiber Ring Phase 2",
+            region: "Westerville, OH",
+            superintendent: "D. Brooks",
+            progress: 48,
+            weather: { temp: "38°F", wind: "10 mph NW", cond: "Light Mist" },
+            lastUpdate: "Dec 26, 11:20 AM ET · HDD bore shot 420 ft complete",
+            provenance: "SAMPLE"
+          }
+        ];
+
+        const dailyLogs = [
+          {
+            id: "LOG-261",
+            siteCode: "SITE-01",
+            date: "2026-12-26",
+            author: "M. Vance, PE",
+            crewCount: 22,
+            subCount: 3,
+            equipmentUsed: "EX-104 Excavator, CP-08 Concrete Pump, TS-02 Total Station",
+            weather: { highLow: "41 / 28 °F", wind: "8 mph NW", precip: "None", ground: "Firm / Frozen early", impact: "No delay" },
+            progressUpdates: [
+              "Completed #57 aggregate compaction inside Bay 2 foundation perimeter.",
+              "Staged 480 LF of 4-inch PVC Schedule 40 conduit bank."
+            ],
+            safetyNote: "Tailboard briefing on trench egress and winter slip hazards. Zero incidents.",
+            provenance: "SAMPLE"
+          },
+          {
+            id: "LOG-262",
+            siteCode: "SITE-02",
+            date: "2026-12-26",
+            author: "T. Morales",
+            crewCount: 16,
+            subCount: 2,
+            equipmentUsed: "BL-201 Boom Lift, HV-05 Hydro-Vac",
+            weather: { highLow: "39 / 25 °F", wind: "12 mph W", precip: "Trace", ground: "Damp clay", impact: "Brief crane hold 9:15 AM" },
+            progressUpdates: [
+              "Potholed existing fiber optic crossing near Structure #19.",
+              "Completed vertical clearance check on spans #14 through #17."
+            ],
+            safetyNote: "Overhead energized line clearance monitor assigned continuously.",
+            provenance: "SAMPLE"
+          },
+          {
+            id: "LOG-263",
+            siteCode: "SITE-03",
+            date: "2026-12-25",
+            author: "E. Chen, RA",
+            crewCount: 19,
+            subCount: 2,
+            equipmentUsed: "BL-204 Boom Lift, SS-12 Skid Steer",
+            weather: { highLow: "42 / 30 °F", wind: "6 mph SW", precip: "None", ground: "Dry slab", impact: "No delay" },
+            progressUpdates: [
+              "Level 3 MEP/structural BIM clash walk completed on east wing.",
+              "Torqued 64 high-strength A490 bolts on transfer girder G-12."
+            ],
+            safetyNote: "100% tie-off verified on elevated steel erection deck.",
+            provenance: "SAMPLE"
+          },
+          {
+            id: "LOG-264",
+            siteCode: "SITE-04",
+            date: "2026-12-26",
+            author: "D. Brooks",
+            crewCount: 11,
+            subCount: 2,
+            equipmentUsed: "HV-03 Hydro-Vac, SS-15 Skid Steer",
+            weather: { highLow: "40 / 29 °F", wind: "10 mph NW", precip: "Light Mist", ground: "Soft shoulder", impact: "Silt fence reinforced" },
+            progressUpdates: [
+              "Horizontal directional drill completed 420 LF under State St.",
+              "Installed handhole vault HH-14 with traffic-rated lid."
+            ],
+            safetyNote: "Traffic control arrow board and flaggers verified per permit.",
+            provenance: "SAMPLE"
+          }
+        ];
+
+        const inspections = [
+          {
+            id: "INS-401",
+            title: "Trench Shoring & Excavation Safety",
+            siteCode: "SITE-01",
+            category: "Trenching",
+            status: "Action Required",
+            responsible: "M. Vance, PE",
+            inspector: "R. Patel, PE",
+            scheduledDate: "2026-12-26",
+            dueDate: "2026-12-27",
+            zone: "East Conduit Trench (Sta 4+20)",
+            correctiveStatus: "Open",
+            notes: "Groundwater seepage noted near east toe wall. Dewatering pump staged; re-inspect after 12h drawdown.",
+            provenance: "SAMPLE",
+            checklist: [
+              { id: "c1", text: "Sloping/shoring matches 5ft+ soil Type C table", status: "Pass", note: "Trench box seated flush." },
+              { id: "c2", text: "Ladder egress within 25 ft of active crew", status: "Pass", note: "Two ladders verified." },
+              { id: "c3", text: "Spoil piles set back minimum 2 ft from edge", status: "Fail", note: "North pile at 18 in — crew pulling back." },
+              { id: "c4", text: "Active dewatering & standing water control", status: "Pending", note: "Pump running continuously." }
+            ],
+            photos: [
+              { id: "p1", caption: "East trench wall & shoring box", ts: "Dec 26, 10:14 AM ET", meta: "Zone E · Cam-02", dataUrl: makeSvgDataThumb("TRENCH BOX STA 4+20", "SAMPLE FIELD SCHEMATIC", "#E0A13B"), provenance: "SAMPLE" },
+              { id: "p2", caption: "North spoil pile setback measurement", ts: "Dec 26, 10:21 AM ET", meta: "Zone E · Cam-02", dataUrl: makeSvgDataThumb("SETBACK CHECK: 18 IN", "SAMPLE FIELD SCHEMATIC", "#E05A5A"), provenance: "SAMPLE" }
+            ],
+            caLog: [
+              { time: "Dec 26, 10:35 AM ET", author: "R. Patel, PE", text: "Issued corrective action to pull north spoil pile back to 36 in minimum." }
+            ]
+          },
+          {
+            id: "INS-402",
+            title: "BIM Level 3 MEP / Steel Clash Check",
+            siteCode: "SITE-03",
+            category: "BIM Clash Check",
+            status: "Conditional",
+            responsible: "E. Chen, RA",
+            inspector: "S. Novak, PE",
+            scheduledDate: "2026-12-25",
+            dueDate: "2026-12-29",
+            zone: "Level 3 East Mechanical Zone",
+            correctiveStatus: "In Progress",
+            notes: "3 minor duct hanger conflicts remain pending revised shop drawing upload.",
+            provenance: "SAMPLE",
+            checklist: [
+              { id: "c5", text: "Primary HVAC trunk clears transfer beams by 2 in", status: "Pass", note: "" },
+              { id: "c6", text: "Fire sprinkler branch clears cable tray", status: "Pass", note: "" },
+              { id: "c7", text: "Hanger rod penetrations logged in Revit model", status: "Pending", note: "Waiting on sub PDF." }
+            ],
+            photos: [
+              { id: "p3", caption: "Revit viewpoint L3-E14 clash clearance", ts: "Dec 25, 2:10 PM ET", meta: "BIM Export · LOD 350", dataUrl: makeSvgDataThumb("BIM L3-E14 VIEWPOINT", "SAMPLE COORDINATION CAPTURE", "#2EC4D6"), provenance: "SAMPLE" }
+            ],
+            caLog: [
+              { time: "Dec 25, 3:00 PM ET", author: "E. Chen, RA", text: "Assigned remaining 3 hanger tags to MEP detailer." }
+            ]
+          },
+          {
+            id: "INS-403",
+            title: "138kV Grounding Grid Continuity Test",
+            siteCode: "SITE-02",
+            category: "Electrical",
+            status: "Passed",
+            responsible: "T. Morales",
+            inspector: "S. Novak, PE",
+            scheduledDate: "2026-12-24",
+            dueDate: "2026-12-24",
+            zone: "Structures #14 – #17",
+            correctiveStatus: "N/A",
+            notes: "All ground rod fall-of-potential readings below 1.0 ohm spec.",
+            provenance: "SAMPLE",
+            checklist: [
+              { id: "c8", text: "Exothermic weld connections visually verified", status: "Pass", note: "No voids." },
+              { id: "c9", text: "Continuity resistance under 1.0 ohm", status: "Pass", note: "0.42 ohm avg." }
+            ],
+            photos: [
+              { id: "p4", caption: "Ground grid test lead setup", ts: "Dec 24, 1:18 PM ET", meta: "Struct #15 · Cam-01", dataUrl: makeSvgDataThumb("GROUND GRID 0.42 OHM", "SAMPLE FIELD SCHEMATIC", "#2FB380"), provenance: "SAMPLE" }
+            ],
+            caLog: []
+          },
+          {
+            id: "INS-404",
+            title: "Concrete Cylinder Break & Slump Check",
+            siteCode: "SITE-01",
+            category: "Concrete",
+            status: "Scheduled",
+            responsible: "M. Vance, PE",
+            inspector: "R. Patel, PE",
+            scheduledDate: "2026-12-28",
+            dueDate: "2026-12-28",
+            zone: "Bay 2 Transformer Pad",
+            correctiveStatus: "N/A",
+            notes: "Scheduled ahead of Monday 4,500 PSI mat pour.",
+            provenance: "SAMPLE",
+            checklist: [
+              { id: "c10", text: "Cold-weather curing blankets staged", status: "Pending", note: "" },
+              { id: "c11", text: "Batch ticket mix design matches spec", status: "Pending", note: "" }
+            ],
+            photos: [],
+            caLog: []
+          },
+          {
+            id: "INS-405",
+            title: "HDD Entry Pit & Traffic Control Audit",
+            siteCode: "SITE-04",
+            category: "Safety",
+            status: "Passed",
+            responsible: "D. Brooks",
+            inspector: "M. Vance, PE",
+            scheduledDate: "2026-12-26",
+            dueDate: "2026-12-26",
+            zone: "State St. Crossing",
+            correctiveStatus: "Verified",
+            notes: "Cones, arrow board, and bore pit perimeter fencing verified compliant.",
+            provenance: "SAMPLE",
+            checklist: [
+              { id: "c12", text: "Arrow board spacing meets municipal permit", status: "Pass", note: "" },
+              { id: "c13", text: "Bore fluid containment berm intact", status: "Pass", note: "" }
+            ],
+            photos: [],
+            caLog: [
+              { time: "Dec 26, 9:50 AM ET", author: "D. Brooks", text: "All traffic control items closed and verified." }
+            ]
+          }
+        ];
+
+        const fieldIssues = [
+          { id: "ISS-101", title: "North spoil pile setback < 2 ft at east trench", siteCode: "SITE-01", severity: "High", status: "Open", owner: "M. Vance, PE", dueDate: "2026-12-27", linkedInsp: "INS-401", provenance: "SAMPLE" },
+          { id: "ISS-102", title: "Pending structural response on girder G-12 hanger clip", siteCode: "SITE-03", severity: "Medium", status: "In Progress", owner: "E. Chen, RA", dueDate: "2026-12-29", linkedInsp: "INS-402", provenance: "SAMPLE" },
+          { id: "ISS-103", title: "De-watering pump hose freeze risk overnight", siteCode: "SITE-01", severity: "Critical", status: "Open", owner: "M. Vance, PE", dueDate: "2026-12-26", linkedInsp: "INS-401", provenance: "SAMPLE" },
+          { id: "ISS-104", title: "Temporary easement gate latch damaged", siteCode: "SITE-02", severity: "Low", status: "Blocked", owner: "T. Morales", dueDate: "2026-12-30", linkedInsp: "", provenance: "SAMPLE" },
+          { id: "ISS-105", title: "Fiber pothole log signed off at Struct #19", siteCode: "SITE-04", severity: "Low", status: "Resolved", owner: "D. Brooks", dueDate: "2026-12-24", linkedInsp: "INS-405", provenance: "SAMPLE" }
+        ];
+
+        const equipment = [
+          { id: "EX-104", name: "CAT 320 Excavator", type: "Excavator", siteCode: "SITE-01", status: "Active", operator: "K. Lindholm", hours: "1,428 h", nextInsp: "2027-01-05", provenance: "SAMPLE" },
+          { id: "CP-08", name: "Schwing 38m Concrete Pump", type: "Concrete Pump", siteCode: "SITE-01", status: "Mobilizing", operator: "J. Ramirez", hours: "642 h", nextInsp: "2026-12-28", provenance: "SAMPLE" },
+          { id: "BL-201", name: "JLG 600S Boom Lift", type: "Boom Lift", siteCode: "SITE-02", status: "Active", operator: "T. Morales", hours: "894 h", nextInsp: "2027-01-12", provenance: "SAMPLE" },
+          { id: "HV-05", name: "Vactor HXX Hydro-Vac", type: "Hydro-Vac", siteCode: "SITE-02", status: "Standby", operator: "B. Carter", hours: "2,110 h", nextInsp: "2026-12-31", provenance: "SAMPLE" },
+          { id: "TS-02", name: "Trimble S7 Total Station", type: "Total Station", siteCode: "SITE-01", status: "Active", operator: "M. Vance, PE", hours: "312 h", nextInsp: "2027-02-01", provenance: "SAMPLE" },
+          { id: "SS-12", name: "Bobcat T76 Skid Steer", type: "Skid Steer", siteCode: "SITE-03", status: "Maintenance", operator: "Unassigned", hours: "1,055 h", nextInsp: "2026-12-27", provenance: "SAMPLE" }
+        ];
+
+        const subcontractors = [
+          { id: "SUB-01", company: "Midwest High Voltage LLC", trade: "Electrical", foreman: "C. Dawson", crewCount: 10, compliance: "COI Valid", siteCode: "SITE-01", provenance: "SAMPLE" },
+          { id: "SUB-02", company: "Buckeye Earthwork Corp", trade: "Civil/Excavation", foreman: "L. Kowalski", crewCount: 8, compliance: "COI Valid", siteCode: "SITE-01", provenance: "SAMPLE" },
+          { id: "SUB-03", company: "Heartland Steel Erectors", trade: "Structural Steel", foreman: "G. Miller", crewCount: 12, compliance: "COI Valid", siteCode: "SITE-03", provenance: "SAMPLE" },
+          { id: "SUB-04", company: "Capitol Concrete Group", trade: "Concrete", foreman: "A. Lopez", crewCount: 6, compliance: "Pending Renewal", siteCode: "SITE-01", provenance: "SAMPLE" },
+          { id: "SUB-05", company: "Tri-State Utility Locators", trade: "Utility Locating", foreman: "B. Carter", crewCount: 4, compliance: "COI Valid", siteCode: "SITE-02", provenance: "SAMPLE" },
+          { id: "SUB-06", company: "FiberLink Midwest Inc", trade: "Fiber Splicing", foreman: "N. Gomez", crewCount: 7, compliance: "COI Valid", siteCode: "SITE-04", provenance: "SAMPLE" }
+        ];
+
+        return {
+          activeTab: "dashboard",
+          search: "",
+          siteFilter: "ALL",
+          provFilter: "ALL",
+          issueSevFilter: "ALL",
+          issueStatusFilter: "ALL",
+          sites,
+          dailyLogs,
+          inspections,
+          fieldIssues,
+          equipment,
+          subcontractors
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createSeedState();
+          const parsed = JSON.parse(raw);
+          return { ...createSeedState(), ...parsed };
+        } catch (e) {
+          return createSeedState();
+        }
+      }
+
+      let state = loadState();
+      let activeInspId = null;
+      let activeSiteCode = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function provBadge(p) {
+        if (p === "SLATE") return "";
+        return p === "MANUAL IMPORT"
+          ? `<span class="prov-manual">MANUAL IMPORT</span>`
+          : `<span class="prov-sample">SAMPLE</span>`;
+      }
+
+      function siteName(code) {
+        const s = state.sites.find((x) => x.code === code);
+        return s ? s.name : code;
+      }
+
+      function statusBadge(st) {
+        const m = {
+          "Passed": "b-emerald", "Verified": "b-emerald", "Closed/Verified": "b-emerald", "Resolved": "b-emerald", "Active": "b-emerald", "COI Valid": "b-emerald",
+          "Conditional": "b-amber", "In Progress": "b-blue", "Pending Re-inspection": "b-amber", "Standby": "b-muted", "Mobilizing": "b-cyan", "Pending Renewal": "b-amber",
+          "Action Required": "b-red", "Open": "b-red", "Blocked": "b-red", "Maintenance": "b-red",
+          "Scheduled": "b-blue", "N/A": "b-muted"
+        };
+        return `<span class="badge ${m[st] || "b-muted"}">${esc(st)}</span>`;
+      }
+
+      function sevBadge(sev) {
+        const m = { Critical: "b-red", High: "b-amber", Medium: "b-blue", Low: "b-muted" };
+        return `<span class="badge ${m[sev] || "b-muted"}">${esc(sev)}</span>`;
+      }
+
+      function toast(msg, color = "#2FB380") {
+        const wrap = document.getElementById("toastWrap");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${color};flex-shrink:0;"></span><span>${esc(msg)}</span>`;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function filterCommon(arr, textFn) {
+        const q = state.search.trim().toLowerCase();
+        return arr.filter((item) => {
+          const sCode = item.siteCode || item.code;
+          if (state.siteFilter !== "ALL" && sCode !== state.siteFilter) return false;
+          if (state.provFilter !== "ALL" && item.provenance !== state.provFilter) return false;
+          if (!q) return true;
+          return textFn(item).toLowerCase().includes(q);
+        });
+      }
+
+      function checklistPct(insp) {
+        const list = insp.checklist || [];
+        if (!list.length) return 0;
+        const done = list.filter((c) => c.status === "Pass" || c.status === "Fail" || c.status === "N/A").length;
+        return Math.round((done / list.length) * 100);
+      }
+
+      function populateSiteSelects() {
+        const sf = document.getElementById("siteFilter");
+        sf.innerHTML = `<option value="ALL">All Sites</option>` +
+          state.sites.map((s) => `<option value="${s.code}">${s.code} — ${esc(s.name)}</option>`).join("");
+        sf.value = state.siteFilter;
+
+        const opts = state.sites.map((s) => `<option value="${s.code}">${s.code} — ${esc(s.name)}</option>`).join("");
+        document.getElementById("lfSite").innerHTML = opts;
+        document.getElementById("ifSite").innerHTML = opts;
+        document.getElementById("isfSite").innerHTML = opts;
+      }
+
+      /* =================================================================
+         Render: Dashboard Tab
+      ================================================================= */
+      function renderDashboard(mount) {
+        const sites = filterCommon(state.sites, (s) => `${s.code} ${s.name} ${s.region} ${s.superintendent}`);
+        const logs = filterCommon(state.dailyLogs, (l) => `${l.id} ${l.siteCode} ${l.author} ${l.progressUpdates.join(" ")}`);
+        const insps = filterCommon(state.inspections, (i) => `${i.id} ${i.title} ${i.category} ${i.responsible}`);
+        const issues = filterCommon(state.fieldIssues, (x) => `${x.id} ${x.title} ${x.owner} ${x.severity}`);
+        const equips = filterCommon(state.equipment, (e) => `${e.id} ${e.name} ${e.type} ${e.operator}`);
+        const subs = filterCommon(state.subcontractors, (b) => `${b.company} ${b.trade} ${b.foreman}`);
+
+        const openIssues = issues.filter((x) => x.status !== "Resolved");
+        const pendFailInsps = insps.filter((i) => i.status === "Action Required" || i.status === "Conditional" || i.status === "Scheduled");
+        const activeEquip = equips.filter((e) => e.status === "Active");
+        const crewTotal = subs.reduce((sum, b) => sum + (Number(b.crewCount) || 0), 0);
+
+        const inspPass = insps.filter((i) => i.status === "Passed").length;
+        const inspCond = insps.filter((i) => i.status === "Conditional").length;
+        const inspAct = insps.filter((i) => i.status === "Action Required").length;
+        const inspSched = insps.filter((i) => i.status === "Scheduled").length;
+
+        mount.innerHTML = `
+          <section class="kpi-grid">
+            <button type="button" class="kpi-card" data-jump="dashboard">
+              <span class="kpi-label">Active Sites</span>
+              <span class="kpi-val">${sites.length}</span>
+              <span class="kpi-sub">Project locations</span>
+            </button>
+            <button type="button" class="kpi-card" data-jump="issues">
+              <span class="kpi-label">Open Field Issues</span>
+              <span class="kpi-val" style="color:${openIssues.length ? "var(--red)" : "var(--emerald)"};">${openIssues.length}</span>
+              <span class="kpi-sub">Click to view board</span>
+            </button>
+            <button type="button" class="kpi-card" data-jump="inspections">
+              <span class="kpi-label">Pending / Failed Inspections</span>
+              <span class="kpi-val" style="color:${pendFailInsps.length ? "var(--amber)" : "var(--emerald)"};">${pendFailInsps.length}</span>
+              <span class="kpi-sub">Click to inspect</span>
+            </button>
+            <button type="button" class="kpi-card" data-jump="logs">
+              <span class="kpi-label">Daily Logs</span>
+              <span class="kpi-val">${logs.length}</span>
+              <span class="kpi-sub">Weather &amp; progress</span>
+            </button>
+            <button type="button" class="kpi-card" data-jump="equipment">
+              <span class="kpi-label">Active Equipment</span>
+              <span class="kpi-val">${activeEquip.length}</span>
+              <span class="kpi-sub">${equips.length} total units</span>
+            </button>
+            <button type="button" class="kpi-card" data-jump="subcontractors">
+              <span class="kpi-label">On-Site Crew Count</span>
+              <span class="kpi-val" style="color:var(--cyan);">${crewTotal}</span>
+              <span class="kpi-sub">${subs.length} subcontractors</span>
+            </button>
+          </section>
+
+          <section class="sites-grid">
+            ${sites.length ? sites.map((s) => {
+              const sOpen = state.fieldIssues.filter((x) => x.siteCode === s.code && x.status !== "Resolved").length;
+              const sInsps = state.inspections.filter((i) => i.siteCode === s.code);
+              const sAct = sInsps.filter((i) => i.status === "Action Required").length;
+              const sSubs = state.subcontractors.filter((b) => b.siteCode === s.code).length;
+              return `
+                <article class="site-card" data-open-site="${s.code}">
+                  <div class="site-head">
+                    <div>
+                      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span class="site-code">${esc(s.code)}</span>
+                        ${provBadge(s.provenance)}
+                      </div>
+                      <h3 class="site-name">${esc(s.name)}</h3>
+                      <div class="site-loc">${esc(s.region)} · Supt: ${esc(s.superintendent)}</div>
+                    </div>
+                    <span class="weather-pill">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+                      ${esc(s.weather.temp)} · ${esc(s.weather.wind)}
+                    </span>
+                  </div>
+                  <div class="progress-row">
+                    <div class="progress-meta"><span>Overall Completion</span><span class="mono">${s.progress === null ? "Not set" : s.progress + "%"}</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${s.progress || 0}%; background:var(--blue);"></div></div>
+                  </div>
+                  <div class="site-stats">
+                    <span class="badge ${sOpen ? "b-red" : "b-emerald"}">${sOpen} Open Issues</span>
+                    <span class="badge ${sAct ? "b-amber" : "b-blue"}">${sInsps.length} Inspections${sAct ? ` (${sAct} Action Req)` : ""}</span>
+                    <span class="badge b-muted">${sSubs} Subcontractors</span>
+                  </div>
+                  <div class="site-foot">
+                    <span>${esc(s.lastUpdate)}</span>
+                    <span style="color:var(--cyan);">Quick Summary →</span>
+                  </div>
+                </article>
+              `;
+            }).join("") : `<div class="panel empty-state" style="grid-column:1/-1;">No sites match current filters.</div>`}
+          </section>
+
+          <section class="lower-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <h2 class="panel-title">Active Field Issues</h2>
+                <button type="button" class="btn btn-sm" data-jump="issues">View All</button>
+              </div>
+              <div class="panel-body">
+                ${openIssues.length ? openIssues.slice(0, 4).map((x) => `
+                  <div class="mini-card">
+                    <div style="display:flex; justify-content:space-between; gap:6px; align-items:center; flex-wrap:wrap;">
+                      <div style="display:flex; gap:5px; align-items:center;">${sevBadge(x.severity)} ${provBadge(x.provenance)}</div>
+                      <button type="button" class="btn btn-sm btn-emerald" data-resolve-issue="${x.id}">Resolve</button>
+                    </div>
+                    <div style="font-weight:600; font-size:12.5px;">${esc(x.title)}</div>
+                    <div style="font-size:11px; color:var(--text-secondary);">${esc(x.siteCode)} · ${esc(x.owner)} · Due <span class="mono">${esc(x.dueDate)}</span></div>
+                  </div>
+                `).join("") : `<div class="empty-state" style="padding:18px;">No active field issues.</div>`}
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2 class="panel-title">Inspection Status</h2>
+                <button type="button" class="btn btn-sm" data-jump="inspections">View All</button>
+              </div>
+              <div class="panel-body">
+                <div class="insp-count-grid">
+                  <div class="ic-box"><div class="ic-num" style="color:var(--emerald);">${inspPass}</div><div class="ic-lbl">Pass</div></div>
+                  <div class="ic-box"><div class="ic-num" style="color:var(--amber);">${inspCond}</div><div class="ic-lbl">Cond.</div></div>
+                  <div class="ic-box"><div class="ic-num" style="color:var(--red);">${inspAct}</div><div class="ic-lbl">Action</div></div>
+                  <div class="ic-box"><div class="ic-num" style="color:var(--blue);">${inspSched}</div><div class="ic-lbl">Sched.</div></div>
+                </div>
+                ${insps.slice(0, 4).map((i) => `
+                  <div class="mini-card clickable" data-open-insp="${i.id}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                      <span class="mono" style="color:var(--cyan); font-size:11px;">${esc(i.id)}</span>
+                      <div style="display:flex; gap:5px;">${statusBadge(i.status)} ${provBadge(i.provenance)}</div>
+                    </div>
+                    <div style="font-weight:600; font-size:12.5px;">${esc(i.title)}</div>
+                    <div style="font-size:11px; color:var(--text-secondary);">${esc(i.siteCode)} · ${esc(i.responsible)} · Due <span class="mono">${esc(i.dueDate)}</span></div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2 class="panel-title">Recent Daily Reports</h2>
+                <button type="button" class="btn btn-sm" data-jump="logs">View All</button>
+              </div>
+              <div class="panel-body">
+                ${logs.length ? logs.slice(0, 4).map((l) => `
+                  <div class="mini-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                      <span class="mono" style="font-size:11px; color:var(--cyan);">${esc(l.id)} · ${esc(l.date)}</span>
+                      ${provBadge(l.provenance)}
+                    </div>
+                    <div style="font-size:11.5px; color:var(--text-secondary);">${esc(l.siteCode)} · Crew: <strong>${l.crewCount}</strong> · ${esc(l.weather.highLow)}</div>
+                    <div style="font-size:12px;">${esc(l.progressUpdates[0] || "No update text.")}</div>
+                  </div>
+                `).join("") : `<div class="empty-state" style="padding:18px;">No daily logs match filters.</div>`}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      /* =================================================================
+         Render: Daily Logs Tab
+      ================================================================= */
+      function renderLogs(mount) {
+        const logs = filterCommon(state.dailyLogs, (l) => `${l.id} ${l.siteCode} ${l.author} ${l.safetyNote} ${l.progressUpdates.join(" ")}`);
+        if (!logs.length) {
+          mount.innerHTML = `<div class="panel empty-state">No daily logs match current filters. Click "+ New Daily Log" to add one.</div>`;
+          return;
+        }
+        mount.innerHTML = `<div class="logs-grid">
+          ${logs.map((l) => `
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="mono" style="color:var(--cyan); font-weight:600; font-size:11.5px;">${esc(l.id)} · ${esc(l.date)}</span>
+                  <div style="font-weight:600; font-size:13.5px;">${esc(siteName(l.siteCode))}</div>
+                </div>
+                ${provBadge(l.provenance)}
+              </div>
+              <div class="panel-body">
+                <div style="font-size:11.5px; color:var(--text-secondary);">Author: <strong style="color:var(--text-primary);">${esc(l.author)}</strong> · Crew: <strong>${l.crewCount}</strong> · Subcontractors: <strong>${l.subCount}</strong></div>
+                <div class="weather-block">
+                  <div><div class="w-k">High / Low</div><div class="w-v">${esc(l.weather.highLow)}</div></div>
+                  <div><div class="w-k">Wind</div><div class="w-v">${esc(l.weather.wind)}</div></div>
+                  <div><div class="w-k">Precip</div><div class="w-v">${esc(l.weather.precip)}</div></div>
+                  <div><div class="w-k">Ground</div><div class="w-v" style="font-family:var(--font-sans); font-weight:500;">${esc(l.weather.ground)}</div></div>
+                </div>
+                <div style="font-size:11.5px; color:var(--text-secondary);">Weather Impact: ${esc(l.weather.impact)}</div>
+                <div>
+                  <div class="w-k" style="margin-bottom:4px;">Progress Updates</div>
+                  <ul style="margin:0; padding-left:18px; font-size:12px; color:var(--text-primary);">
+                    ${l.progressUpdates.map((u) => `<li style="margin-bottom:2px;">${esc(u)}</li>`).join("")}
+                  </ul>
+                </div>
+                <div style="font-size:11.5px; color:var(--text-secondary);">Equipment: ${esc(l.equipmentUsed)}</div>
+                <div style="font-size:11.5px; padding:7px 9px; border-radius:6px; background:var(--emerald-soft); border:1px solid rgba(47,179,128,0.3); color:#B8F2DB;">Safety: ${esc(l.safetyNote)}</div>
+              </div>
+            </article>
+          `).join("")}
+        </div>`;
+      }
+
+      /* =================================================================
+         Render: Inspections Tab
+      ================================================================= */
+      function renderInspections(mount) {
+        const insps = filterCommon(state.inspections, (i) => `${i.id} ${i.title} ${i.category} ${i.responsible} ${i.zone}`);
+        mount.innerHTML = `<div class="panel"><div class="table-wrap"><table class="slate-table">
+          <thead><tr>
+            <th>ID</th><th>Title</th><th>Site</th><th>Category</th><th>Status</th>
+            <th>Responsible</th><th>Due Date</th><th>Corrective Action</th><th>Checklist</th><th>Photos</th><th>Provenance</th>
+          </tr></thead>
+          <tbody>
+            ${insps.length ? insps.map((i) => {
+              const pct = checklistPct(i);
+              return `<tr class="clickable" data-open-insp="${i.id}">
+                <td class="mono" style="color:var(--cyan); font-weight:600;">${esc(i.id)}</td>
+                <td style="font-weight:600;">${esc(i.title)}</td>
+                <td class="mono">${esc(i.siteCode)}</td>
+                <td>${esc(i.category)}</td>
+                <td>${statusBadge(i.status)}</td>
+                <td>${esc(i.responsible)}</td>
+                <td class="mono">${esc(i.dueDate)}</td>
+                <td>${statusBadge(i.correctiveStatus)}</td>
+                <td style="min-width:110px;">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${pct === 100 ? "var(--emerald)" : "var(--cyan)"};"></div></div>
+                    <span class="mono" style="font-size:10.5px;">${pct}%</span>
+                  </div>
+                </td>
+                <td class="mono">${(i.photos || []).length}</td>
+                <td>${provBadge(i.provenance)}</td>
+              </tr>`;
+            }).join("") : `<tr><td colspan="11" class="empty-state">No inspections match current filters.</td></tr>`}
+          </tbody>
+        </table></div></div>`;
+      }
+
+      /* =================================================================
+         Render: Field Issues Tab
+      ================================================================= */
+      function renderIssues(mount) {
+        let issues = filterCommon(state.fieldIssues, (x) => `${x.id} ${x.title} ${x.owner} ${x.severity} ${x.linkedInsp}`);
+        if (state.issueSevFilter !== "ALL") issues = issues.filter((x) => x.severity === state.issueSevFilter);
+        if (state.issueStatusFilter !== "ALL") issues = issues.filter((x) => x.status === state.issueStatusFilter);
+
+        mount.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select class="select" id="issSevSel">
+                <option value="ALL">All Severities</option>
+                ${["Critical", "High", "Medium", "Low"].map((s) => `<option ${state.issueSevFilter === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <select class="select" id="issStatSel">
+                <option value="ALL">All Statuses</option>
+                ${["Open", "In Progress", "Blocked", "Resolved"].map((s) => `<option ${state.issueStatusFilter === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnNewIssue">+ Add Field Issue</button>
+          </div>
+          <div class="panel"><div class="table-wrap"><table class="slate-table">
+            <thead><tr><th>ID</th><th>Issue</th><th>Site</th><th>Severity</th><th>Status</th><th>Owner</th><th>Due Date</th><th>Inspection</th><th>Provenance</th><th>Action</th></tr></thead>
+            <tbody>
+              ${issues.length ? issues.map((x) => `<tr>
+                <td class="mono" style="color:var(--cyan); font-weight:600;">${esc(x.id)}</td>
+                <td style="font-weight:500;">${esc(x.title)}</td>
+                <td class="mono">${esc(x.siteCode)}</td>
+                <td>${sevBadge(x.severity)}</td>
+                <td>${statusBadge(x.status)}</td>
+                <td>${esc(x.owner)}</td>
+                <td class="mono">${esc(x.dueDate)}</td>
+                <td>${x.linkedInsp ? `<button type="button" class="btn btn-sm btn-cyan" data-open-insp="${esc(x.linkedInsp)}">${esc(x.linkedInsp)}</button>` : "—"}</td>
+                <td>${provBadge(x.provenance)}</td>
+                <td>${x.status === "Resolved"
+                  ? `<button type="button" class="btn btn-sm" data-reopen-issue="${x.id}">Reopen</button>`
+                  : `<button type="button" class="btn btn-sm btn-emerald" data-resolve-issue="${x.id}">Resolve</button>`}</td>
+              </tr>`).join("") : `<tr><td colspan="10" class="empty-state">No field issues match current filters.</td></tr>`}
+            </tbody>
+          </table></div></div>
+        `;
+      }
+
+      /* =================================================================
+         Render: Equipment & Subcontractors Tabs
+      ================================================================= */
+      function renderEquipment(mount) {
+        const list = filterCommon(state.equipment, (e) => `${e.id} ${e.name} ${e.type} ${e.operator}`);
+        mount.innerHTML = `<div class="panel"><div class="table-wrap"><table class="slate-table">
+          <thead><tr><th>Unit ID</th><th>Name / Type</th><th>Assigned Site</th><th>Status</th><th>Operator</th><th>Engine Hours</th><th>Next Insp Due</th><th>Provenance</th></tr></thead>
+          <tbody>
+            ${list.length ? list.map((e) => `<tr>
+              <td class="mono" style="color:var(--cyan); font-weight:600;">${esc(e.id)}</td>
+              <td style="font-weight:500;">${esc(e.name)} <span style="color:var(--text-muted); font-size:11px;">(${esc(e.type)})</span></td>
+              <td class="mono">${esc(e.siteCode)}</td>
+              <td>${statusBadge(e.status)}</td>
+              <td>${esc(e.operator)}</td>
+              <td class="mono">${esc(e.hours)}</td>
+              <td class="mono">${esc(e.nextInsp)}</td>
+              <td>${provBadge(e.provenance)}</td>
+            </tr>`).join("") : `<tr><td colspan="8" class="empty-state">No equipment matches current filters.</td></tr>`}
+          </tbody>
+        </table></div></div>`;
+      }
+
+      function renderSubcontractors(mount) {
+        const list = filterCommon(state.subcontractors, (b) => `${b.company} ${b.trade} ${b.foreman}`);
+        mount.innerHTML = `<div class="panel"><div class="table-wrap"><table class="slate-table">
+          <thead><tr><th>Company</th><th>Trade</th><th>Foreman</th><th>Crew On Site</th><th>COI / Safety</th><th>Assigned Site</th><th>Provenance</th></tr></thead>
+          <tbody>
+            ${list.length ? list.map((b) => `<tr>
+              <td style="font-weight:600;">${esc(b.company)}</td>
+              <td>${esc(b.trade)}</td>
+              <td>${esc(b.foreman)}</td>
+              <td class="mono" style="color:var(--cyan); font-weight:600;">${b.crewCount}</td>
+              <td>${statusBadge(b.compliance)}</td>
+              <td class="mono">${esc(b.siteCode)}</td>
+              <td>${provBadge(b.provenance)}</td>
+            </tr>`).join("") : `<tr><td colspan="7" class="empty-state">No subcontractors match current filters.</td></tr>`}
+          </tbody>
+        </table></div></div>`;
+      }
+
+      /* =================================================================
+         Inspection Detail View Drawer (Key Feature)
+      ================================================================= */
+      function openInspectionDrawer(id) {
+        activeInspId = id;
+        activeSiteCode = null;
+        document.getElementById("siteDrawer").classList.remove("open");
+        renderInspectionDrawer();
+        document.getElementById("drawerBackdrop").classList.add("open");
+        document.getElementById("inspDrawer").classList.add("open");
+      }
+
+      function renderInspectionDrawer() {
+        const insp = state.inspections.find((i) => i.id === activeInspId);
+        if (!insp) return;
+        const pct = checklistPct(insp);
+        const drawer = document.getElementById("inspDrawer");
+
+        drawer.innerHTML = `
+          <div class="drawer-head">
+            <div>
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <span class="mono" style="color:var(--cyan); font-weight:700;">${esc(insp.id)}</span>
+                ${provBadge(insp.provenance)}
+              </div>
+              <h2 style="margin:4px 0 0; font-size:15.5px;">${esc(insp.title)}</h2>
+              <div style="font-size:11.5px; color:var(--text-secondary);">${esc(siteName(insp.siteCode))} · ${esc(insp.category)}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn btn-sm" id="btnCopyInspSummary">Copy Summary</button>
+              <button type="button" class="btn btn-sm" data-close-drawer aria-label="Close">✕</button>
+            </div>
+          </div>
+          <div class="drawer-body">
+            <div class="meta-grid">
+              <div class="meta-box">
+                <div class="meta-k">Inspection Status</div>
+                <select class="select" id="dInspStatus" style="width:100%; margin-top:2px;">
+                  ${["Passed", "Conditional", "Action Required", "Scheduled"].map((s) => `<option ${insp.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <div class="meta-box">
+                <div class="meta-k">Corrective Action</div>
+                <select class="select" id="dCaStatus" style="width:100%; margin-top:2px;">
+                  ${["N/A", "Open", "In Progress", "Pending Re-inspection", "Closed/Verified"].map((s) => `<option ${insp.correctiveStatus === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <div class="meta-box"><div class="meta-k">Responsible</div><div class="meta-v">${esc(insp.responsible)}</div></div>
+              <div class="meta-box"><div class="meta-k">Inspector</div><div class="meta-v">${esc(insp.inspector)}</div></div>
+              <div class="meta-box"><div class="meta-k">Due / Scheduled</div><div class="meta-v mono">${esc(insp.dueDate)}</div></div>
+              <div class="meta-box"><div class="meta-k">Location / Zone</div><div class="meta-v">${esc(insp.zone)}</div></div>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span class="w-k">Checklist Items (${(insp.checklist || []).length})</span>
+                <span class="mono" style="font-size:11.5px; color:var(--cyan);">${pct}% Complete</span>
+              </div>
+              <div class="bar-track" style="margin-bottom:10px;"><div class="bar-fill" style="width:${pct}%; background:${pct === 100 ? "var(--emerald)" : "var(--cyan)"};"></div></div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${(insp.checklist || []).map((c) => `
+                  <div class="checklist-item">
+                    <div class="chk-top">
+                      <span style="font-size:12px; font-weight:500; flex:1;">${esc(c.text)}</span>
+                      <div class="chk-toggles">
+                        ${["Pass", "Fail", "N/A", "Pending"].map((st) => {
+                          const key = st === "N/A" ? "NA" : st;
+                          return `<button type="button" class="chk-btn ${c.status === st ? `act-${key}` : ""}" data-chk-id="${esc(c.id)}" data-chk-val="${st}">${st}</button>`;
+                        }).join("")}
+                      </div>
+                    </div>
+                    <input type="text" class="input" data-chk-note="${esc(c.id)}" value="${esc(c.note || "")}" placeholder="Inline item note..." style="font-size:11.5px; padding:4px 8px;" />
+                  </div>
+                `).join("")}
+              </div>
+              <form id="addChkForm" style="display:flex; gap:6px; margin-top:8px;">
+                <input type="text" class="input" id="addChkInput" placeholder="+ Add checklist item requirement..." style="flex:1;" />
+                <button type="submit" class="btn btn-sm btn-primary">Add Item</button>
+              </form>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                <span class="w-k">Site Photos (${(insp.photos || []).length})</span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input type="text" class="input" id="photoCaptionInput" placeholder="Photo caption..." style="padding:4px 8px; font-size:11.5px; width:150px;" />
+                  <label class="btn btn-sm btn-cyan" style="cursor:pointer;">
+                    + Attach Photo
+                    <input type="file" id="photoFileInput" accept="image/*" style="display:none;" />
+                  </label>
+                </div>
+              </div>
+              <div class="photos-grid">
+                ${(insp.photos || []).length ? insp.photos.map((p) => `
+                  <div class="photo-card">
+                    <div class="photo-thumb"><img src="${p.dataUrl}" alt="${esc(p.caption)}" /></div>
+                    <div class="photo-meta">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                        <span class="photo-cap">${esc(p.caption)}</span>
+                      </div>
+                      <div class="photo-sub">${esc(p.ts)} · ${esc(p.meta || "Uploaded")}</div>
+                      <div style="margin-top:2px;">${provBadge(p.provenance || "SAMPLE")}</div>
+                    </div>
+                  </div>
+                `).join("") : `<div class="mini-card" style="grid-column:1/-1; color:var(--text-muted); font-size:12px;">No photos attached yet. Use "+ Attach Photo" to upload a local image.</div>`}
+              </div>
+            </div>
+
+            <div>
+              <label class="w-k" for="dInspNotes" style="display:block; margin-bottom:5px;">Inspection Notes</label>
+              <textarea class="input" id="dInspNotes" style="width:100%;">${esc(insp.notes || "")}</textarea>
+            </div>
+
+            <div>
+              <span class="w-k" style="display:block; margin-bottom:6px;">Corrective Action Log</span>
+              <form id="caLogForm" style="display:flex; gap:6px; margin-bottom:8px;">
+                <input type="text" class="input" id="caLogInput" placeholder="Post corrective action update..." style="flex:1;" />
+                <button type="submit" class="btn btn-sm btn-primary">+ Post Update</button>
+              </form>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                ${(insp.caLog || []).length ? insp.caLog.map((entry) => `
+                  <div class="mini-card" style="padding:8px 10px;">
+                    <div class="mono" style="font-size:10px; color:var(--text-muted);">${esc(entry.time)} · ${esc(entry.author)}</div>
+                    <div style="font-size:12px;">${esc(entry.text)}</div>
+                  </div>
+                `).join("") : `<div style="font-size:11.5px; color:var(--text-muted);">No corrective action updates logged yet.</div>`}
+              </div>
+            </div>
+          </div>
+        `;
+
+        drawer.querySelector("[data-close-drawer]").addEventListener("click", closeDrawers);
+        document.getElementById("btnCopyInspSummary").addEventListener("click", () => {
+          const text = `${insp.id} — ${insp.title} (${insp.siteCode})\nStatus: ${insp.status} | Corrective Action: ${insp.correctiveStatus}\nChecklist: ${pct}% | Provenance: ${insp.provenance}\nNotes: ${insp.notes}`;
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast("Inspection summary copied");
+        });
+
+        document.getElementById("dInspStatus").addEventListener("change", (e) => {
+          insp.status = e.target.value;
+          saveState();
+          renderAll();
+          toast(`${insp.id} status → ${insp.status}`);
+        });
+
+        document.getElementById("dCaStatus").addEventListener("change", (e) => {
+          insp.correctiveStatus = e.target.value;
+          saveState();
+          renderAll();
+          toast(`Corrective action → ${insp.correctiveStatus}`);
+        });
+
+        document.getElementById("dInspNotes").addEventListener("change", (e) => {
+          insp.notes = e.target.value;
+          saveState();
+          toast("Inspection notes saved");
+        });
+
+        drawer.querySelectorAll("[data-chk-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cid = btn.getAttribute("data-chk-id");
+            const val = btn.getAttribute("data-chk-val");
+            const item = insp.checklist.find((x) => x.id === cid);
+            if (item) {
+              item.status = val;
+              saveState();
+              renderInspectionDrawer();
+              renderAll();
+            }
+          });
+        });
+
+        drawer.querySelectorAll("[data-chk-note]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const item = insp.checklist.find((x) => x.id === inp.getAttribute("data-chk-note"));
+            if (item) {
+              item.note = inp.value;
+              saveState();
+            }
+          });
+        });
+
+        document.getElementById("addChkForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = document.getElementById("addChkInput").value.trim();
+          if (!val) return;
+          if (!insp.checklist) insp.checklist = [];
+          insp.checklist.push({ id: "c-" + Date.now(), text: val, status: "Pending", note: "" });
+          saveState();
+          renderInspectionDrawer();
+          renderAll();
+          toast("Checklist item added");
+        });
+
+        document.getElementById("photoFileInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const caption = document.getElementById("photoCaptionInput").value.trim() || file.name;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (!insp.photos) insp.photos = [];
+            insp.photos.unshift({
+              id: "p-" + Date.now(),
+              caption,
+              ts: nowEt(),
+              meta: `Local File · ${Math.round(file.size / 1024)} KB`,
+              dataUrl: reader.result,
+              provenance: "MANUAL IMPORT"
+            });
+            saveState();
+            renderInspectionDrawer();
+            renderAll();
+            toast("Photo attached (MANUAL IMPORT)");
+          };
+          window.slateShrink(file).then((blob) => reader.readAsDataURL(blob));
+        });
+
+        document.getElementById("caLogForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = document.getElementById("caLogInput").value.trim();
+          if (!val) return;
+          if (!insp.caLog) insp.caLog = [];
+          insp.caLog.unshift({ time: nowEt(), author: "Field User", text: val });
+          saveState();
+          renderInspectionDrawer();
+          toast("Corrective action update posted");
+        });
+      }
+
+      /* =================================================================
+         Site Quick Summary Slide-Over
+      ================================================================= */
+      function openSiteDrawer(code) {
+        const s = state.sites.find((x) => x.code === code);
+        if (!s) return;
+        activeSiteCode = code;
+        activeInspId = null;
+        document.getElementById("inspDrawer").classList.remove("open");
+
+        const sIssues = state.fieldIssues.filter((x) => x.siteCode === code && x.status !== "Resolved");
+        const sInsps = state.inspections.filter((i) => i.siteCode === code);
+        const sSubs = state.subcontractors.filter((b) => b.siteCode === code);
+        const sEquip = state.equipment.filter((e) => e.siteCode === code);
+
+        const drawer = document.getElementById("siteDrawer");
+        drawer.innerHTML = `
+          <div class="drawer-head">
+            <div>
+              <div style="display:flex; gap:6px; align-items:center;"><span class="site-code">${esc(s.code)}</span> ${provBadge(s.provenance)}</div>
+              <h2 style="margin:4px 0 0; font-size:15.5px;">${esc(s.name)}</h2>
+              <div style="font-size:11.5px; color:var(--text-secondary);">${esc(s.region)} · Supt: ${esc(s.superintendent)}</div>
+            </div>
+            <button type="button" class="btn btn-sm" data-close-drawer>✕</button>
+          </div>
+          <div class="drawer-body">
+            <div class="meta-grid" style="grid-template-columns:1fr 1fr;">
+              <div class="meta-box"><div class="meta-k">Completion</div><div class="meta-v mono">${s.progress === null ? "Not set" : s.progress + "%"}</div></div>
+              <div class="meta-box"><div class="meta-k">Weather</div><div class="meta-v">${esc(s.weather.temp)} · ${esc(s.weather.cond)}</div></div>
+              <div class="meta-box"><div class="meta-k">Open Issues</div><div class="meta-v mono">${sIssues.length}</div></div>
+              <div class="meta-box"><div class="meta-k">Subcontractors</div><div class="meta-v mono">${sSubs.length}</div></div>
+            </div>
+            <button type="button" class="btn btn-cyan" id="btnFilterThisSite" style="width:100%; justify-content:center;">Filter All Tabs to ${esc(s.code)}</button>
+            <div>
+              <div class="w-k" style="margin-bottom:6px;">Site Inspections (${sInsps.length})</div>
+              ${sInsps.map((i) => `<div class="mini-card clickable" style="margin-bottom:6px;" data-open-insp="${i.id}">
+                <div style="display:flex; justify-content:space-between;"><span class="mono" style="color:var(--cyan); font-size:11px;">${esc(i.id)}</span>${statusBadge(i.status)}</div>
+                <div style="font-weight:500; font-size:12px;">${esc(i.title)}</div>
+              </div>`).join("") || `<div style="font-size:12px; color:var(--text-muted);">No inspections logged.</div>`}
+            </div>
+            <div>
+              <div class="w-k" style="margin-bottom:6px;">Assigned Equipment (${sEquip.length})</div>
+              ${sEquip.map((e) => `<div style="font-size:12px; padding:5px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between;">
+                <span>${esc(e.id)} · ${esc(e.name)}</span>${statusBadge(e.status)}
+              </div>`).join("")}
+            </div>
+          </div>
+        `;
+        drawer.querySelector("[data-close-drawer]").addEventListener("click", closeDrawers);
+        document.getElementById("btnFilterThisSite").addEventListener("click", () => {
+          state.siteFilter = s.code;
+          saveState();
+          closeDrawers();
+          renderAll();
+          toast(`Filtered view to ${s.code}`);
+        });
+        drawer.querySelectorAll("[data-open-insp]").forEach((el) => {
+          el.addEventListener("click", () => openInspectionDrawer(el.getAttribute("data-open-insp")));
+        });
+        document.getElementById("drawerBackdrop").classList.add("open");
+        drawer.classList.add("open");
+      }
+
+      function closeDrawers() {
+        activeInspId = null;
+        activeSiteCode = null;
+        document.getElementById("drawerBackdrop").classList.remove("open");
+        document.getElementById("inspDrawer").classList.remove("open");
+        document.getElementById("siteDrawer").classList.remove("open");
+      }
+
+      function closeModals() {
+        document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+      }
+
+      /* =================================================================
+         Master Render & Dynamic Event Binding
+      ================================================================= */
+      function renderAll() {
+        populateSiteSelects();
+        document.getElementById("searchInput").value = state.search;
+        document.getElementById("provFilter").value = state.provFilter;
+
+        document.getElementById("cntLogs").textContent = state.dailyLogs.length;
+        document.getElementById("cntInsp").textContent = state.inspections.length;
+        document.getElementById("cntIssues").textContent = state.fieldIssues.length;
+        document.getElementById("cntEquip").textContent = state.equipment.length;
+        document.getElementById("cntSubs").textContent = state.subcontractors.length;
+
+        document.querySelectorAll("#navTabs .nav-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === state.activeTab);
+        });
+
+        const mount = document.getElementById("mainWorkspace");
+        if (state.activeTab === "dashboard") renderDashboard(mount);
+        else if (state.activeTab === "logs") renderLogs(mount);
+        else if (state.activeTab === "inspections") renderInspections(mount);
+        else if (state.activeTab === "issues") renderIssues(mount);
+        else if (state.activeTab === "equipment") renderEquipment(mount);
+        else if (state.activeTab === "subcontractors") renderSubcontractors(mount);
+
+        mount.querySelectorAll("[data-jump]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeTab = btn.getAttribute("data-jump");
+            saveState();
+            renderAll();
+          });
+        });
+        mount.querySelectorAll("[data-open-site]").forEach((el) => {
+          el.addEventListener("click", () => openSiteDrawer(el.getAttribute("data-open-site")));
+        });
+        mount.querySelectorAll("[data-open-insp]").forEach((el) => {
+          el.addEventListener("click", () => openInspectionDrawer(el.getAttribute("data-open-insp")));
+        });
+        mount.querySelectorAll("[data-resolve-issue]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const x = state.fieldIssues.find((i) => i.id === btn.getAttribute("data-resolve-issue"));
+            if (x) { x.status = "Resolved"; saveState(); renderAll(); toast(`${x.id} marked Resolved`); }
+          });
+        });
+        mount.querySelectorAll("[data-reopen-issue]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const x = state.fieldIssues.find((i) => i.id === btn.getAttribute("data-reopen-issue"));
+            if (x) { x.status = "Open"; saveState(); renderAll(); toast(`${x.id} reopened`, "#E0A13B"); }
+          });
+        });
+        document.getElementById("issSevSel")?.addEventListener("change", (e) => { state.issueSevFilter = e.target.value; renderAll(); });
+        document.getElementById("issStatSel")?.addEventListener("change", (e) => { state.issueStatusFilter = e.target.value; renderAll(); });
+        document.getElementById("btnNewIssue")?.addEventListener("click", () => {
+          populateSiteSelects();
+          document.getElementById("issueModal").classList.add("open");
+        });
+      }
+
+      /* =================================================================
+         Static Events
+      ================================================================= */
+      function updateClock() {
+        try {
+          const t = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit"
+          }).format(new Date());
+          document.getElementById("etClock").textContent = `${t} ET`;
+        } catch (e) {
+          document.getElementById("etClock").textContent = "ET Active";
+        }
+      }
+
+      document.querySelectorAll("#navTabs .nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.getAttribute("data-tab");
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("siteFilter").addEventListener("change", (e) => {
+        state.siteFilter = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("provFilter").addEventListener("change", (e) => {
+        state.provFilter = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("btnNewLog").addEventListener("click", () => {
+        populateSiteSelects();
+        document.getElementById("logModal").classList.add("open");
+      });
+
+      document.getElementById("btnNewInsp").addEventListener("click", () => {
+        populateSiteSelects();
+        document.getElementById("inspModal").classList.add("open");
+      });
+
+      document.getElementById("btnImportJson").addEventListener("click", () => {
+        document.getElementById("importModal").classList.add("open");
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ exportedAt: nowEt(), ...state }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "slate-construction-management.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast("Exported JSON snapshot");
+      });
+
+      document.getElementById("btnResetData").addEventListener("click", () => {
+        document.getElementById("resetModal").classList.add("open");
+      });
+
+      document.getElementById("btnConfirmReset").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = createSeedState();
+        saveState();
+        closeModals();
+        closeDrawers();
+        renderAll();
+        toast("Sample data restored", "#2EC4D6");
+      });
+
+      document.getElementById("btnConfirmImport").addEventListener("click", () => {
+        try {
+          const obj = JSON.parse(document.getElementById("importTextarea").value);
+          let count = 0;
+          if (Array.isArray(obj.dailyLogs)) {
+            obj.dailyLogs.forEach((l) => { state.dailyLogs.unshift({ id: l.id || "LOG-" + Date.now(), ...l, provenance: "MANUAL IMPORT" }); count++; });
+          }
+          if (Array.isArray(obj.inspections)) {
+            obj.inspections.forEach((i) => { state.inspections.unshift({ id: i.id || "INS-" + Date.now(), checklist: [], photos: [], caLog: [], ...i, provenance: "MANUAL IMPORT" }); count++; });
+          }
+          if (Array.isArray(obj.fieldIssues)) {
+            obj.fieldIssues.forEach((x) => { state.fieldIssues.unshift({ id: x.id || "ISS-" + Date.now(), status: "Open", ...x, provenance: "MANUAL IMPORT" }); count++; });
+          }
+          if (Array.isArray(obj.equipment)) {
+            obj.equipment.forEach((e) => { state.equipment.unshift({ id: e.id || "EQ-" + Date.now(), ...e, provenance: "MANUAL IMPORT" }); count++; });
+          }
+          if (Array.isArray(obj.subcontractors)) {
+            obj.subcontractors.forEach((b) => { state.subcontractors.unshift({ id: b.id || "SUB-" + Date.now(), ...b, provenance: "MANUAL IMPORT" }); count++; });
+          }
+          saveState();
+          closeModals();
+          renderAll();
+          toast(`Imported ${count} record(s) as MANUAL IMPORT`, "#2EC4D6");
+        } catch (err) {
+          toast("Invalid JSON — please check syntax", "#E05A5A");
+        }
+      });
+
+      document.getElementById("logForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const updates = document.getElementById("lfProgress").value.split("\n").map((s) => s.trim()).filter(Boolean);
+        const newLog = {
+          id: "LOG-" + Date.now().toString(36).toUpperCase(),
+          siteCode: document.getElementById("lfSite").value,
+          date: document.getElementById("lfDate").value,
+          author: document.getElementById("lfAuthor").value.trim(),
+          crewCount: Number(document.getElementById("lfCrew").value) || 0,
+          subCount: 0,
+          equipmentUsed: "Manual entry — see site log",
+          weather: {
+            highLow: document.getElementById("lfHigh").value.trim(),
+            wind: document.getElementById("lfWind").value.trim(),
+            precip: "Logged",
+            ground: document.getElementById("lfGround").value.trim(),
+            impact: "Logged manually"
+          },
+          progressUpdates: updates.length ? updates : ["Manual progress update logged."],
+          safetyNote: document.getElementById("lfSafety").value.trim(),
+          provenance: "MANUAL IMPORT"
+        };
+        state.dailyLogs.unshift(newLog);
+        state.activeTab = "logs";
+        saveState();
+        closeModals();
+        e.target.reset();
+        renderAll();
+        toast(`Saved ${newLog.id} (MANUAL IMPORT)`);
+      });
+
+      document.getElementById("inspForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newInsp = {
+          id: "INS-" + Date.now().toString(36).toUpperCase(),
+          title: document.getElementById("ifTitle").value.trim(),
+          siteCode: document.getElementById("ifSite").value,
+          category: document.getElementById("ifCat").value,
+          status: document.getElementById("ifStatus").value,
+          responsible: document.getElementById("ifOwner").value.trim(),
+          inspector: "Manual Entry",
+          scheduledDate: document.getElementById("ifDue").value,
+          dueDate: document.getElementById("ifDue").value,
+          zone: document.getElementById("ifLoc").value.trim(),
+          correctiveStatus: "N/A",
+          notes: document.getElementById("ifNotes").value.trim(),
+          checklist: [{ id: "c-" + Date.now(), text: "Verify primary inspection requirement", status: "Pending", note: "" }],
+          photos: [],
+          caLog: [],
+          provenance: "MANUAL IMPORT"
+        };
+        state.inspections.unshift(newInsp);
+        state.activeTab = "inspections";
+        saveState();
+        closeModals();
+        e.target.reset();
+        renderAll();
+        toast(`Created ${newInsp.id} (MANUAL IMPORT)`);
+      });
+
+      document.getElementById("issueForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newIss = {
+          id: "ISS-" + Date.now().toString(36).toUpperCase(),
+          title: document.getElementById("isfTitle").value.trim(),
+          siteCode: document.getElementById("isfSite").value,
+          severity: document.getElementById("isfSev").value,
+          status: "Open",
+          owner: document.getElementById("isfOwner").value.trim(),
+          dueDate: document.getElementById("isfDue").value,
+          linkedInsp: "",
+          provenance: "MANUAL IMPORT"
+        };
+        state.fieldIssues.unshift(newIss);
+        saveState();
+        closeModals();
+        e.target.reset();
+        renderAll();
+        toast(`Added ${newIss.id} (MANUAL IMPORT)`);
+      });
+
+      document.getElementById("drawerBackdrop").addEventListener("click", closeDrawers);
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => btn.addEventListener("click", closeModals));
+      document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+        bg.addEventListener("click", (e) => { if (e.target === bg) closeModals(); });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { closeModals(); closeDrawers(); }
+      });
+
+      document.getElementById("lfDate").defaultValue = new Date().toLocaleDateString("en-CA");
+
+      window.slatePanel = {
+        space: "construction",
+        projectKey: "siteCode",
+        keys: ["dailyLogs", "inspections", "fieldIssues", "equipment", "subcontractors"],
+        get: () => state,
+        show(lists, projects) {
+          Object.assign(state, lists);
+          // Sites are Slate projects; nothing about weather, crew or progress is invented.
+          state.sites = projects.map((p) => ({
+            code: p.projectId, name: p.name, region: "Region not set", superintendent: "Not set",
+            progress: null, weather: { temp: "Weather not set", wind: "—", cond: "—" },
+            lastUpdate: "Updated " + String(p.updatedAt || "").slice(0, 10), provenance: "SLATE"
+          }));
+          if (!state.sites.some((s) => s.code === state.siteFilter)) state.siteFilter = "ALL";
+          saveState();
+          renderAll();
+        }
+      };
+
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+    })();
+  </script>
+<script>
+// Added to integration copies only; the supplied originals are never edited.
+(function () {
+  var NAMES = { inspStatusSel: 'Document status', inspMtgStatus: 'Meeting status' };
+  function nameFields() {
+    document.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea').forEach(function (f) {
+      if ((f.labels && f.labels.length) || f.getAttribute('aria-label') || f.title || f.placeholder) return;
+      var prev = f.previousElementSibling;
+      var text = NAMES[f.id] || (prev && prev.textContent.trim().slice(0, 60)) || f.name || (f.options && f.options[0] && f.options[0].textContent.trim()) || f.type || 'Field';
+      f.setAttribute('aria-label', text);
+    });
+  }
+  function start() {
+    var pill = document.createElement('div');
+    pill.setAttribute('data-slate-sample', '');
+    pill.setAttribute('role', 'note');
+    pill.textContent = 'Sample data — not connected to live records';
+    pill.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;pointer-events:none;padding:3px 8px;border-radius:6px;background:#3a2c08;color:#ffd978;border:1px solid #8a6a18;font:600 11px system-ui,sans-serif';
+    document.body.appendChild(pill);
+    var drawer = document.getElementById('inspectorDrawer');
+    if (drawer) {
+      var sync = function () { drawer.inert = !drawer.classList.contains('open'); };
+      new MutationObserver(sync).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    }
+    if (innerWidth < 900) {
+      var close = document.querySelector('#inspectorPanel #btnCloseInsp, #inspectorPanel #btnCloseInspector');
+      if (close) close.click();
+    }
+    nameFields();
+    new MutationObserver(nameFields).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+</script>
+<script src="./records.js"></script>
+<script src="./panel.js"></script>
+</body>
+</html>

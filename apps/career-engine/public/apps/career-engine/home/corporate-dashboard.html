@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slate Workspace — Corporate Dashboard</title>
+  <style>
+    /* =====================================================================
+       Design Tokens — Minimalist Dark-Graphite Industrial UI (Slate OS)
+       Zero external dependencies; system font stacks only.
+    ===================================================================== */
+    :root {
+      --bg-base: #17191C;
+      --bg-panel: #222427;
+      --bg-elevated: #292C30;
+      --bg-hover: #30343A;
+      --bg-glass: rgba(23, 25, 28, 0.84);
+      --bg-drawer-glass: rgba(34, 36, 39, 0.94);
+
+      --border: #34383E;
+      --border-strong: #434952;
+
+      --text-primary: #C9D1D9;
+      --text-bright: #E6EDF3;
+      --text-secondary: #8B949E;
+      --text-muted: #6E7681;
+
+      --blue: #3B82F6;
+      --cyan: #06B6D4;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #EF4444;
+
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --cyan-soft: rgba(6, 182, 212, 0.14);
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose-soft: rgba(239, 68, 68, 0.14);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --radius-pill: 999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --transition: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #3A3F47; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4B525C; }
+
+    /* =====================================================================
+       Sticky Top Command Bar (Glassmorphic)
+    ===================================================================== */
+    .command-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .command-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 12px 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-bright);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .domain-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-tz {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), color var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-bright);
+    }
+
+    .btn-primary {
+      background: var(--blue-soft);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #93C5FD;
+    }
+
+    .btn-primary:hover {
+      background: rgba(59, 130, 246, 0.24);
+      color: var(--text-bright);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6EE7B7;
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.22);
+      color: var(--text-bright);
+    }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #FCD34D;
+    }
+
+    .btn-amber:hover {
+      background: rgba(245, 158, 11, 0.22);
+      color: var(--text-bright);
+    }
+
+    .btn-rose {
+      background: var(--rose-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+    }
+
+    .btn-rose:hover {
+      background: rgba(239, 68, 68, 0.22);
+      color: var(--text-bright);
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11.5px;
+    }
+
+    /* Global Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .filter-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .filter-select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      border-color: var(--blue);
+    }
+
+    /* Slate Tab Navigation */
+    .slate-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 0;
+    }
+
+    .slate-tab {
+      padding: 9px 14px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--transition), border-color var(--transition), background var(--transition);
+      border-radius: 6px 6px 0 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slate-tab:hover {
+      color: var(--text-bright);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .slate-tab.active {
+      color: var(--text-bright);
+      border-bottom-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.06);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .slate-tab.active .tab-count {
+      color: var(--cyan);
+      border-color: rgba(6, 182, 212, 0.35);
+      background: var(--cyan-soft);
+    }
+
+    /* =====================================================================
+       Main Workspace Container
+    ===================================================================== */
+    .workspace {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 6 Interactive KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color var(--transition), background var(--transition), transform var(--transition);
+    }
+
+    .kpi-card:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-icon {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-bright);
+      font-family: var(--font-mono);
+      line-height: 1.1;
+    }
+
+    .kpi-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .kpi-delta-good { color: var(--emerald); }
+    .kpi-delta-warn { color: var(--amber); }
+    .kpi-delta-info { color: var(--cyan); }
+    .kpi-delta-bad { color: var(--rose); }
+
+    .kpi-spark {
+      width: 100%;
+      height: 22px;
+      display: block;
+    }
+
+    .kpi-affordance {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-card:hover .kpi-affordance {
+      color: var(--cyan);
+    }
+
+    /* =====================================================================
+       Panels & Overview Grid
+    ===================================================================== */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .overview-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .b-emerald { background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.35); color: #6EE7B7; }
+    .b-emerald .badge-dot { background: var(--emerald); }
+
+    .b-blue { background: var(--blue-soft); border-color: rgba(59, 130, 246, 0.35); color: #93C5FD; }
+    .b-blue .badge-dot { background: var(--blue); }
+
+    .b-cyan { background: var(--cyan-soft); border-color: rgba(6, 182, 212, 0.35); color: #67E8F9; }
+    .b-cyan .badge-dot { background: var(--cyan); }
+
+    .b-amber { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.35); color: #FCD34D; }
+    .b-amber .badge-dot { background: var(--amber); }
+
+    .b-rose { background: var(--rose-soft); border-color: rgba(239, 68, 68, 0.35); color: #FCA5A5; }
+    .b-rose .badge-dot { background: var(--rose); }
+
+    .b-muted { background: var(--bg-elevated); border-color: var(--border); color: var(--text-secondary); }
+    .b-muted .badge-dot { background: var(--text-muted); }
+
+    /* Project Health Rows */
+    .health-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .health-row {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .health-row:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+
+    .health-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .health-name {
+      font-weight: 600;
+      color: var(--text-bright);
+      font-size: 13px;
+    }
+
+    .health-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-base);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 260ms ease;
+    }
+
+    /* Workload Summary */
+    .workload-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .workload-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .workload-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .workload-dept {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .workload-stats {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Approval Queue & Lists */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-card {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .list-card.clickable {
+      cursor: pointer;
+    }
+
+    .list-card.clickable:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+
+    .list-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .record-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .record-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin: 2px 0 0;
+    }
+
+    .record-meta {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .approval-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Activity Feed */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .activity-item {
+      display: flex;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .activity-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .activity-text {
+      font-size: 12.2px;
+      color: var(--text-primary);
+    }
+
+    .activity-time {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* Compact Calendar (December 2026) */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-month {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .cal-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-dow {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      position: relative;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .cal-day:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .cal-day.today {
+      border-color: rgba(6, 182, 212, 0.55);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .cal-day.selected {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--text-bright);
+    }
+
+    .cal-dots {
+      display: flex;
+      gap: 2px;
+      height: 5px;
+    }
+
+    .cal-events-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Crisp Data Tables (for Dedicated Slate Tabs) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.slate-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    table.slate-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      white-space: nowrap;
+    }
+
+    table.slate-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    table.slate-table tbody tr {
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    table.slate-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .empty-msg {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    /* =====================================================================
+       Right-Side Slide-Over Inspector Panel (Glassmorphic)
+    ===================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .inspector-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 70;
+      width: min(440px, 100vw);
+      height: 100vh;
+      background: var(--bg-drawer-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      transform: translateX(100%);
+      transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inspector-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title {
+      margin: 4px 0 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-bright);
+      line-height: 1.3;
+    }
+
+    .drawer-close {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .drawer-close:hover {
+      color: var(--text-bright);
+      border-color: var(--border-strong);
+    }
+
+    .drawer-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .meta-box {
+      padding: 9px 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .meta-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .meta-val {
+      font-size: 12.5px;
+      color: var(--text-bright);
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .drawer-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .drawer-textarea {
+      width: 100%;
+      min-height: 78px;
+      padding: 8px 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .drawer-textarea:focus {
+      border-color: var(--blue);
+    }
+
+    .drawer-note-item {
+      padding: 8px 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    .drawer-note-time {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-bright);
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       Responsive Breakpoints
+    ===================================================================== */
+    @media (max-width: 1280px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+      .filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .command-inner, .workspace {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+<style data-slate-theme>:root{--bg-base:#17191c!important;--bg:#17191c!important;--slate-bg:#17191c!important;--bg-surface:#222427!important;--surface:#222427!important;--slate-panel-solid:#222427!important;--bg-elevated:#292c30!important;--elevated:#292c30!important;--border:#35383c!important;--slate-border:#35383c!important;--border-strong:#4b4f55!important;--text-primary:#e5e7eb!important;--slate-text:#e5e7eb!important;--text-secondary:#9ca3af!important;--slate-muted:#9ca3af!important;}</style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       1. Sticky Top Command Bar
+  ==================================================================== -->
+  <header class="command-bar">
+    <div class="command-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Slate Workspace</h1>
+            <div class="brand-sub">Corporate Operations Dashboard</div>
+          </div>
+          <span class="domain-pill">CAD · BIM · Engineering · Construction</span>
+        </div>
+
+        <div class="header-actions">
+          <span class="live-tz">
+            <span class="live-dot"></span>
+            <span id="liveClock">ET (America/New_York)</span>
+          </span>
+          <button class="btn" id="btnResetFilters" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            Reset Filters
+          </button>
+          <button class="btn btn-primary" id="btnExportSnapshot" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Export Snapshot (JSON)
+          </button>
+        </div>
+      </div>
+
+      <!-- Global Filter Bar -->
+      <div class="filter-bar" role="region" aria-label="Global Filters">
+        <div class="filter-field">
+          <label class="filter-label" for="filterProject">Project</label>
+          <select class="filter-select" id="filterProject">
+            <option value="All">All Projects</option>
+            <option value="Columbus Substation Expansion">Columbus Substation Expansion</option>
+            <option value="Scioto Utility Corridor">Scioto Utility Corridor</option>
+            <option value="Northgate Mixed-Use BIM">Northgate Mixed-Use BIM</option>
+            <option value="Westerville Drainage Retrofit">Westerville Drainage Retrofit</option>
+            <option value="Buckeye Transmission Line">Buckeye Transmission Line</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label" for="filterDepartment">Department</label>
+          <select class="filter-select" id="filterDepartment">
+            <option value="All">All Departments</option>
+            <option value="CAD Drafting">CAD Drafting</option>
+            <option value="BIM / Revit">BIM / Revit</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+            <option value="Electrical Design">Electrical Design</option>
+            <option value="Field Operations">Field Operations</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label" for="filterStatus">Status</label>
+          <select class="filter-select" id="filterStatus">
+            <option value="All">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="In Review">In Review</option>
+            <option value="Pending Approval">Pending Approval</option>
+            <option value="At Risk">At Risk</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label" for="filterDateRange">Date Range</label>
+          <select class="filter-select" id="filterDateRange">
+            <option value="Last 7 Days">Last 7 Days</option>
+            <option value="Last 30 Days" selected>Last 30 Days</option>
+            <option value="Q4 2026">Q4 2026</option>
+            <option value="YTD">YTD</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 2. Tabbed Navigation Bar (Slate Tabs) -->
+      <nav class="slate-tabs" id="slateTabs" role="tablist" aria-label="Slate Workspace Tabs">
+        <button class="slate-tab active" data-tab="overview" role="tab" type="button">Overview</button>
+        <button class="slate-tab" data-tab="projects" role="tab" type="button">Projects <span class="tab-count" id="cnt-projects">0</span></button>
+        <button class="slate-tab" data-tab="work-orders" role="tab" type="button">Work Orders <span class="tab-count" id="cnt-wo">0</span></button>
+        <button class="slate-tab" data-tab="approvals" role="tab" type="button">Approvals <span class="tab-count" id="cnt-approvals">0</span></button>
+        <button class="slate-tab" data-tab="documents" role="tab" type="button">Documents <span class="tab-count" id="cnt-docs">0</span></button>
+        <button class="slate-tab" data-tab="deadlines" role="tab" type="button">Deadlines <span class="tab-count" id="cnt-deadlines">0</span></button>
+        <button class="slate-tab" data-tab="workload" role="tab" type="button">Time &amp; Workload</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       Main Workspace
+  ==================================================================== -->
+  <main class="workspace">
+    <!-- 3. 6 Interactive KPI Cards -->
+    <section class="kpi-grid" id="kpiGrid" aria-label="Key Performance Indicators"></section>
+
+    <!-- Dynamic Tab Content Mount -->
+    <section id="tabContent"></section>
+  </main>
+
+  <!-- ===================================================================
+       5. Right-Side Slide-Over Inspector Panel
+  ==================================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="inspector-drawer" id="inspectorDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <div>
+        <span class="record-id" id="drawerId">—</span>
+        <h2 class="drawer-title" id="drawerTitle">Inspector</h2>
+      </div>
+      <button class="drawer-close" id="btnCloseDrawer" type="button" aria-label="Close Inspector (Esc)">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "slate_workspace_corporate_dashboard_v1";
+      const TODAY_DAY = 26; // December 26, 2026
+
+      /* =================================================================
+         Pre-Populated Realistic Seed Data (CAD, BIM, Engineering, Field)
+      ================================================================= */
+      const SEED_DATA = {
+        projects: [
+          {
+            id: "PRJ-2601",
+            name: "Columbus Substation Expansion",
+            department: "Electrical Design",
+            lead: "M. Vance, PE",
+            status: "Active",
+            progress: 78,
+            bimCompletion: 84,
+            budgetStatus: "On Budget",
+            scheduleStatus: "On Track",
+            budgetUsed: "$2.42M / $3.10M",
+            dueDate: "2026-12-30",
+            revision: "Rev 4",
+            daysAgo: 3,
+            summary: "138kV switchgear bay expansion, protection relay panel wiring, and foundation conduit routing."
+          },
+          {
+            id: "PRJ-2602",
+            name: "Scioto Utility Corridor",
+            department: "Civil Engineering",
+            lead: "R. Patel, PE",
+            status: "In Review",
+            progress: 64,
+            bimCompletion: 71,
+            budgetStatus: "On Budget",
+            scheduleStatus: "Tight",
+            budgetUsed: "$1.18M / $1.85M",
+            dueDate: "2026-12-29",
+            revision: "Rev B",
+            daysAgo: 5,
+            summary: "Underground duct bank alignment, utility locate verification, and storm crossing profiles."
+          },
+          {
+            id: "PRJ-2603",
+            name: "Northgate Mixed-Use BIM",
+            department: "BIM / Revit",
+            lead: "E. Chen, RA",
+            status: "At Risk",
+            progress: 52,
+            bimCompletion: 59,
+            budgetStatus: "Watch",
+            scheduleStatus: "Behind 4d",
+            budgetUsed: "$1.64M / $2.70M",
+            dueDate: "2026-12-28",
+            revision: "Rev C",
+            daysAgo: 2,
+            summary: "LOD 350 federated Revit coordination model covering Level 3 MEP clash resolution and excavation reports."
+          },
+          {
+            id: "PRJ-2604",
+            name: "Westerville Drainage Retrofit",
+            department: "CAD Drafting",
+            lead: "J. Kowalski",
+            status: "Pending Approval",
+            progress: 86,
+            bimCompletion: 90,
+            budgetStatus: "Under Budget",
+            scheduleStatus: "On Track",
+            budgetUsed: "$640K / $780K",
+            dueDate: "2026-12-27",
+            revision: "Rev 2",
+            daysAgo: 1,
+            summary: "Roof slope drainage plan, detention basin grading, and storm sewer profile sheets for municipal sign-off."
+          },
+          {
+            id: "PRJ-2605",
+            name: "Buckeye Transmission Line",
+            department: "Field Operations",
+            lead: "T. Morales",
+            status: "Active",
+            progress: 91,
+            bimCompletion: 94,
+            budgetStatus: "On Budget",
+            scheduleStatus: "Ahead 2d",
+            budgetUsed: "$3.05M / $3.35M",
+            dueDate: "2027-01-12",
+            revision: "Rev 3",
+            daysAgo: 10,
+            summary: "69kV pole attachment CAD redlines, corridor easement staking, and final field inspection closeout."
+          }
+        ],
+
+        records: [
+          // CAD Packages
+          {
+            id: "CAD-2026-418",
+            kind: "Document",
+            category: "CAD Package",
+            title: "Grading & Roof Slope Drainage Plan",
+            revision: "Rev C",
+            project: "Westerville Drainage Retrofit",
+            department: "CAD Drafting",
+            owner: "J. Kowalski",
+            status: "In Review",
+            dueDate: "2026-12-27",
+            daysAgo: 2,
+            description: "Updated catch basin rim elevations and 2% roof slope discharge arrows per city reviewer comments."
+          },
+          {
+            id: "CAD-2026-421",
+            kind: "Document",
+            category: "CAD Package",
+            title: "Underground Duct Bank Layout",
+            revision: "Rev B",
+            project: "Scioto Utility Corridor",
+            department: "CAD Drafting",
+            owner: "S. Novak",
+            status: "Pending Approval",
+            dueDate: "2026-12-29",
+            daysAgo: 4,
+            description: "4-way concrete encased duct bank plan/profile sheets covering Station 12+00 to 19+50."
+          },
+          // Drawing Revisions
+          {
+            id: "DRW-E104",
+            kind: "Approval",
+            category: "Drawing Revision",
+            title: "One-Line Diagram — Substation Bay 2",
+            revision: "Rev 4",
+            project: "Columbus Substation Expansion",
+            department: "Electrical Design",
+            owner: "M. Vance, PE",
+            status: "Pending Approval",
+            dueDate: "2026-12-28",
+            daysAgo: 1,
+            description: "Added breaker 52-B2 CT ratio callouts and updated protective relay interlock notes."
+          },
+          {
+            id: "DRW-C202",
+            kind: "Approval",
+            category: "Drawing Revision",
+            title: "Storm Sewer Profile — Phase 1",
+            revision: "Rev 2",
+            project: "Westerville Drainage Retrofit",
+            department: "Civil Engineering",
+            owner: "R. Patel, PE",
+            status: "Pending Approval",
+            dueDate: "2026-12-27",
+            daysAgo: 2,
+            description: "Adjusted invert elevation at MH-14 to maintain minimum cover under existing gas main."
+          },
+          // Site Reports
+          {
+            id: "SR-882",
+            kind: "Document",
+            category: "Site Report",
+            title: "Northgate Excavation Inspection",
+            revision: "v1.0",
+            project: "Northgate Mixed-Use BIM",
+            department: "Field Operations",
+            owner: "D. Brooks",
+            status: "At Risk",
+            dueDate: "2026-12-26",
+            daysAgo: 0,
+            description: "Groundwater seepage observed along east shoring wall; dewatering pump recommended before footing pour."
+          },
+          {
+            id: "SR-885",
+            kind: "Document",
+            category: "Site Report",
+            title: "Scioto Corridor Utility Locate Verification",
+            revision: "v1.2",
+            project: "Scioto Utility Corridor",
+            department: "Field Operations",
+            owner: "T. Morales",
+            status: "Completed",
+            dueDate: "2026-12-23",
+            daysAgo: 3,
+            description: "Potholing completed at 6 crossing points. Fiber optic line verified 0.8 ft deeper than record drawings."
+          },
+          // Work Orders
+          {
+            id: "WO-3091",
+            kind: "Work Order",
+            category: "Work Order",
+            title: "Clash Detection Resolution — Level 3 MEP",
+            revision: "Rev 1",
+            project: "Northgate Mixed-Use BIM",
+            department: "BIM / Revit",
+            owner: "E. Chen, RA",
+            status: "At Risk",
+            dueDate: "2026-12-28",
+            daysAgo: 1,
+            description: "14 hard clashes remaining between primary HVAC trunk duct and structural steel transfer beams."
+          },
+          {
+            id: "WO-3094",
+            kind: "Work Order",
+            category: "Work Order",
+            title: "Pole Attachment CAD Redlines",
+            revision: "Rev 2",
+            project: "Buckeye Transmission Line",
+            department: "CAD Drafting",
+            owner: "K. Lindholm",
+            status: "Active",
+            dueDate: "2026-12-30",
+            daysAgo: 4,
+            description: "Incorporate field-marked guy wire anchor offsets into final as-built pole attachment sheets."
+          },
+          {
+            id: "WO-3097",
+            kind: "Work Order",
+            category: "Work Order",
+            title: "Switchgear Relay Coordination Study",
+            revision: "Rev 1",
+            project: "Columbus Substation Expansion",
+            department: "Electrical Design",
+            owner: "A. Okafor, PE",
+            status: "In Review",
+            dueDate: "2026-12-31",
+            daysAgo: 6,
+            description: "Verify arc-flash incident energy labels and time-current curves for upstream feeder breakers."
+          },
+          // Approvals (RFIs, Change Orders, Submittals)
+          {
+            id: "RFI-214",
+            kind: "Approval",
+            category: "RFI",
+            title: "Anchor Bolt Embedment Depth — North Wall",
+            revision: "Resp 1",
+            project: "Northgate Mixed-Use BIM",
+            department: "BIM / Revit",
+            owner: "E. Chen, RA",
+            status: "Pending Approval",
+            dueDate: "2026-12-27",
+            daysAgo: 2,
+            description: "Confirm whether 14-inch embedment satisfies wind uplift where edge distance is reduced by 1.5 inches."
+          },
+          {
+            id: "CO-048",
+            kind: "Approval",
+            category: "Change Order",
+            title: "Additional Dewatering Wellpoints (East Trench)",
+            revision: "Rev 1",
+            project: "Scioto Utility Corridor",
+            department: "Field Operations",
+            owner: "T. Morales",
+            status: "Pending Approval",
+            dueDate: "2026-12-29",
+            daysAgo: 1,
+            description: "$18,400 net add for 5-day dewatering equipment rental tied to SR-882 seepage findings."
+          },
+          // Contract Opportunities
+          {
+            id: "RFP-2026-19",
+            kind: "Document",
+            category: "Contract Opportunity",
+            title: "Municipal Substation Upgrade Phase II",
+            revision: "Draft",
+            project: "Columbus Substation Expansion",
+            department: "Electrical Design",
+            owner: "M. Vance, PE",
+            status: "In Review",
+            dueDate: "2027-01-08",
+            daysAgo: 8,
+            description: "Technical proposal and fee schedule for transformer pad civil/electrical engineering package."
+          },
+          {
+            id: "BID-2026-44",
+            kind: "Document",
+            category: "Contract Opportunity",
+            title: "Regional Waterline GIS Survey",
+            revision: "Draft",
+            project: "Westerville Drainage Retrofit",
+            department: "Civil Engineering",
+            owner: "R. Patel, PE",
+            status: "Active",
+            dueDate: "2027-01-15",
+            daysAgo: 14,
+            description: "Subsurface utility engineering (SUE) Level B mapping across 4.2 corridor miles."
+          }
+        ],
+
+        workload: [
+          { department: "CAD Drafting", logged: 312, capacity: 360, projects: ["Westerville Drainage Retrofit", "Scioto Utility Corridor", "Buckeye Transmission Line"] },
+          { department: "BIM / Revit", logged: 288, capacity: 320, projects: ["Northgate Mixed-Use BIM", "Westerville Drainage Retrofit"] },
+          { department: "Civil Engineering", logged: 245, capacity: 280, projects: ["Scioto Utility Corridor", "Westerville Drainage Retrofit"] },
+          { department: "Electrical Design", logged: 218, capacity: 260, projects: ["Columbus Substation Expansion"] },
+          { department: "Field Operations", logged: 264, capacity: 280, projects: ["Northgate Mixed-Use BIM", "Scioto Utility Corridor", "Buckeye Transmission Line"] }
+        ],
+
+        calendarEvents: [
+          { day: 18, type: "inspection", label: "Site Walk — Buckeye Corridor", refId: "WO-3094", project: "Buckeye Transmission Line", department: "Field Operations" },
+          { day: 22, type: "deadline", label: "CAD-2026-418 Internal Check", refId: "CAD-2026-418", project: "Westerville Drainage Retrofit", department: "CAD Drafting" },
+          { day: 23, type: "inspection", label: "SR-885 Utility Locate Sign-off", refId: "SR-885", project: "Scioto Utility Corridor", department: "Field Operations" },
+          { day: 26, type: "inspection", label: "SR-882 Northgate Shoring Inspection", refId: "SR-882", project: "Northgate Mixed-Use BIM", department: "Field Operations" },
+          { day: 27, type: "cutoff", label: "Approval Cutoff: DRW-C202 & RFI-214", refId: "DRW-C202", project: "Westerville Drainage Retrofit", department: "Civil Engineering" },
+          { day: 28, type: "deadline", label: "WO-3091 Level 3 MEP Clash Due", refId: "WO-3091", project: "Northgate Mixed-Use BIM", department: "BIM / Revit" },
+          { day: 28, type: "cutoff", label: "DRW-E104 Bay 2 One-Line Cutoff", refId: "DRW-E104", project: "Columbus Substation Expansion", department: "Electrical Design" },
+          { day: 29, type: "deadline", label: "CAD-2026-421 Duct Bank Issue", refId: "CAD-2026-421", project: "Scioto Utility Corridor", department: "CAD Drafting" },
+          { day: 30, type: "deadline", label: "Columbus Substation Phase Milestone", refId: "PRJ-2601", project: "Columbus Substation Expansion", department: "Electrical Design" }
+        ],
+
+        activity: [
+          {
+            id: "ACT-101",
+            initials: "DB",
+            actor: "D. Brooks",
+            action: "filed site report",
+            refId: "SR-882",
+            detail: "Northgate Excavation Inspection (seepage noted)",
+            project: "Northgate Mixed-Use BIM",
+            department: "Field Operations",
+            timestamp: "Dec 26, 2026 · 2:42 PM ET",
+            daysAgo: 0
+          },
+          {
+            id: "ACT-102",
+            initials: "MV",
+            actor: "M. Vance, PE",
+            action: "submitted drawing revision",
+            refId: "DRW-E104",
+            detail: "One-Line Diagram Rev 4 for approval",
+            project: "Columbus Substation Expansion",
+            department: "Electrical Design",
+            timestamp: "Dec 26, 2026 · 1:15 PM ET",
+            daysAgo: 0
+          },
+          {
+            id: "ACT-103",
+            initials: "EC",
+            actor: "E. Chen, RA",
+            action: "synced Revit central model",
+            refId: "WO-3091",
+            detail: "Resolved 6 HVAC clashes on Level 3 West",
+            project: "Northgate Mixed-Use BIM",
+            department: "BIM / Revit",
+            timestamp: "Dec 25, 2026 · 4:50 PM ET",
+            daysAgo: 1
+          },
+          {
+            id: "ACT-104",
+            initials: "JK",
+            actor: "J. Kowalski",
+            action: "uploaded CAD package",
+            refId: "CAD-2026-418",
+            detail: "Grading & Roof Slope Drainage Plan Rev C",
+            project: "Westerville Drainage Retrofit",
+            department: "CAD Drafting",
+            timestamp: "Dec 24, 2026 · 3:18 PM ET",
+            daysAgo: 2
+          },
+          {
+            id: "ACT-105",
+            initials: "TM",
+            actor: "T. Morales",
+            action: "completed utility locate",
+            refId: "SR-885",
+            detail: "Scioto Corridor — 6 pothole crossings verified",
+            project: "Scioto Utility Corridor",
+            department: "Field Operations",
+            timestamp: "Dec 23, 2026 · 11:05 AM ET",
+            daysAgo: 3
+          },
+          {
+            id: "ACT-106",
+            initials: "RP",
+            actor: "R. Patel, PE",
+            action: "updated opportunity brief",
+            refId: "BID-2026-44",
+            detail: "Regional Waterline GIS Survey scope matrix",
+            project: "Westerville Drainage Retrofit",
+            department: "Civil Engineering",
+            timestamp: "Dec 19, 2026 · 5:22 PM ET",
+            daysAgo: 7
+          }
+        ]
+      };
+
+      /* =================================================================
+         State & LocalStorage Persistence
+      ================================================================= */
+      function createDefaultState() {
+        return {
+          tab: "overview",
+          selectedDay: 26,
+          filters: {
+            project: "All",
+            department: "All",
+            status: "All",
+            dateRange: "Last 30 Days"
+          },
+          statusOverrides: {}, // { [id]: "Approved" | "Active" | ... }
+          notes: {},           // { [id]: [{ time, text }] }
+          customActivity: []   // prepended user actions
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            filters: { ...def.filters, ...(parsed.filters || {}) },
+            statusOverrides: parsed.statusOverrides || {},
+            notes: parsed.notes || {},
+            customActivity: Array.isArray(parsed.customActivity) ? parsed.customActivity : []
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let activeDrawerId = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore quota errors
+        }
+      }
+
+      /* =================================================================
+         Helpers
+      ================================================================= */
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function nowET() {
+        try {
+          return new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          }).format(new Date()) + " ET";
+        } catch (e) {
+          return "Dec 26, 2026 · 3:30 PM ET";
+        }
+      }
+
+      function toast(msg, tone = "emerald") {
+        const wrap = document.getElementById("toastWrap");
+        const el = document.createElement("div");
+        const color = tone === "amber" ? "#F59E0B" : tone === "rose" ? "#EF4444" : "#10B981";
+        el.className = "toast";
+        el.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${color};flex-shrink:0;"></span><span>${esc(msg)}</span>`;
+        wrap.appendChild(el);
+        requestAnimationFrame(() => el.classList.add("show"));
+        setTimeout(() => {
+          el.classList.remove("show");
+          setTimeout(() => el.remove(), 200);
+        }, 2600);
+      }
+
+      function getStatus(item) {
+        return state.statusOverrides[item.id] || item.status;
+      }
+
+      function badgeClassForStatus(status) {
+        switch (status) {
+          case "Completed":
+          case "Approved": return "b-emerald";
+          case "Active": return "b-blue";
+          case "In Review": return "b-cyan";
+          case "Pending Approval": return "b-amber";
+          case "At Risk":
+          case "Revision Requested": return "b-rose";
+          default: return "b-muted";
+        }
+      }
+
+      function renderBadge(status) {
+        return `<span class="badge ${badgeClassForStatus(status)}"><span class="badge-dot"></span>${esc(status)}</span>`;
+      }
+
+      function daysUntil(dateStr) {
+        const base = new Date("2026-12-26T12:00:00");
+        const target = new Date(dateStr + "T12:00:00");
+        return Math.round((target - base) / 86400000);
+      }
+
+      function dueCountdown(dateStr) {
+        const d = daysUntil(dateStr);
+        if (d < 0) return { label: `Overdue ${Math.abs(d)}d`, cls: "b-rose" };
+        if (d === 0) return { label: "Due Today", cls: "b-rose" };
+        if (d <= 2) return { label: `Due in ${d}d`, cls: "b-amber" };
+        if (d <= 7) return { label: `Due in ${d}d`, cls: "b-cyan" };
+        return { label: `Due ${dateStr.slice(5)}`, cls: "b-muted" };
+      }
+
+      function dateRangeLimit() {
+        switch (state.filters.dateRange) {
+          case "Last 7 Days": return 7;
+          case "Last 30 Days": return 30;
+          case "Q4 2026": return 92;
+          case "YTD":
+          default: return 365;
+        }
+      }
+
+      function rangeHourFactor() {
+        switch (state.filters.dateRange) {
+          case "Last 7 Days": return 0.28;
+          case "Last 30 Days": return 1.0;
+          case "Q4 2026": return 2.85;
+          case "YTD": return 10.4;
+          default: return 1.0;
+        }
+      }
+
+      /* =================================================================
+         Filtered Data Views
+      ================================================================= */
+      function getFilteredProjects() {
+        const { project, department, status, dateRange } = state.filters;
+        const maxDays = dateRangeLimit();
+        return SEED_DATA.projects.filter((p) => {
+          const st = getStatus(p);
+          if (project !== "All" && p.name !== project) return false;
+          if (department !== "All" && p.department !== department) return false;
+          if (status !== "All" && st !== status) return false;
+          if (p.daysAgo > maxDays) return false;
+          return true;
+        });
+      }
+
+      function getFilteredRecords() {
+        const { project, department, status } = state.filters;
+        const maxDays = dateRangeLimit();
+        return SEED_DATA.records.filter((r) => {
+          const st = getStatus(r);
+          if (project !== "All" && r.project !== project) return false;
+          if (department !== "All" && r.department !== department) return false;
+          if (status !== "All" && st !== status) return false;
+          if (r.daysAgo > maxDays) return false;
+          return true;
+        });
+      }
+
+      function getFilteredActivity() {
+        const { project, department } = state.filters;
+        const maxDays = dateRangeLimit();
+        const combined = [...state.customActivity, ...SEED_DATA.activity];
+        return combined.filter((a) => {
+          if (project !== "All" && a.project !== project) return false;
+          if (department !== "All" && a.department !== department) return false;
+          if (a.daysAgo > maxDays) return false;
+          return true;
+        });
+      }
+
+      function getFilteredWorkload() {
+        const { project, department } = state.filters;
+        const factor = rangeHourFactor();
+        return SEED_DATA.workload
+          .filter((w) => {
+            if (department !== "All" && w.department !== department) return false;
+            if (project !== "All" && !w.projects.includes(project)) return false;
+            return true;
+          })
+          .map((w) => {
+            const pScale = project === "All" ? 1 : (1 / Math.max(1, w.projects.length)) * 1.15;
+            const logged = Math.round(w.logged * factor * pScale);
+            const capacity = Math.round(w.capacity * factor * pScale);
+            const pct = Math.min(100, Math.round((logged / Math.max(1, capacity)) * 100));
+            return { ...w, logged, capacity, pct };
+          });
+      }
+
+      function findEntityById(id) {
+        const p = SEED_DATA.projects.find((x) => x.id === id);
+        if (p) return { ...p, _isProject: true };
+        const r = SEED_DATA.records.find((x) => x.id === id);
+        if (r) return { ...r, _isProject: false };
+        return null;
+      }
+
+      /* =================================================================
+         Mutations (Persisted to localStorage)
+      ================================================================= */
+      function setRecordStatus(id, newStatus, actionLabel) {
+        const item = findEntityById(id);
+        if (!item) return;
+        state.statusOverrides[id] = newStatus;
+        state.customActivity.unshift({
+          id: "ACT-" + Date.now(),
+          initials: "YO",
+          actor: "Operations Lead",
+          action: actionLabel || `updated status to ${newStatus}`,
+          refId: id,
+          detail: item.title || item.name,
+          project: item._isProject ? item.name : item.project,
+          department: item.department,
+          timestamp: nowET(),
+          daysAgo: 0
+        });
+        saveState();
+        renderAll();
+        if (activeDrawerId === id) renderDrawerContent(id);
+        toast(`${id} marked ${newStatus}`, newStatus === "At Risk" || newStatus === "Revision Requested" ? "amber" : "emerald");
+      }
+
+      function addNoteToRecord(id, text) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        if (!state.notes[id]) state.notes[id] = [];
+        state.notes[id].unshift({ time: nowET(), text: trimmed });
+        const item = findEntityById(id);
+        if (item) {
+          state.customActivity.unshift({
+            id: "ACT-" + Date.now(),
+            initials: "YO",
+            actor: "Operations Lead",
+            action: "added note on",
+            refId: id,
+            detail: trimmed.slice(0, 64) + (trimmed.length > 64 ? "…" : ""),
+            project: item._isProject ? item.name : item.project,
+            department: item.department,
+            timestamp: nowET(),
+            daysAgo: 0
+          });
+        }
+        saveState();
+        renderAll();
+        if (activeDrawerId === id) renderDrawerContent(id);
+        toast(`Note saved to ${id}`);
+      }
+
+      /* =================================================================
+         Sparkline Helper
+      ================================================================= */
+      function sparklineSvg(points, strokeColor) {
+        const max = Math.max(...points, 1);
+        const min = Math.min(...points, 0);
+        const span = Math.max(1, max - min);
+        const step = 100 / (points.length - 1);
+        const d = points.map((v, i) => {
+          const x = (i * step).toFixed(1);
+          const y = (19 - ((v - min) / span) * 15).toFixed(1);
+          return `${i === 0 ? "M" : "L"}${x},${y}`;
+        }).join(" ");
+        return `
+          <svg class="kpi-spark" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true">
+            <path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        `;
+      }
+
+      /* =================================================================
+         Render: KPI Cards & Tab Counts
+      ================================================================= */
+      function renderKPIsAndCounts() {
+        const projects = getFilteredProjects();
+        const records = getFilteredRecords();
+        const workload = getFilteredWorkload();
+
+        const activeProjects = projects.filter((p) => getStatus(p) !== "Completed").length;
+        const workOrders = records.filter((r) => r.kind === "Work Order" && getStatus(r) !== "Completed");
+        const pendingApprovals = records.filter((r) => getStatus(r) === "Pending Approval");
+        const docsInReview = records.filter((r) => r.kind === "Document" && ["In Review", "At Risk", "Pending Approval"].includes(getStatus(r)));
+        const upcomingDeadlines = [...projects, ...records].filter((x) => {
+          const st = getStatus(x);
+          if (st === "Completed" || st === "Approved") return false;
+          const d = daysUntil(x.dueDate);
+          return d >= 0 && d <= 14;
+        });
+        const totalHours = workload.reduce((s, w) => s + w.logged, 0);
+        const totalCap = workload.reduce((s, w) => s + w.capacity, 0);
+        const utilPct = totalCap ? Math.round((totalHours / totalCap) * 100) : 0;
+
+        // Tab Counts
+        document.getElementById("cnt-projects").textContent = projects.length;
+        document.getElementById("cnt-wo").textContent = records.filter((r) => r.kind === "Work Order").length;
+        document.getElementById("cnt-approvals").textContent = pendingApprovals.length;
+        document.getElementById("cnt-docs").textContent = records.filter((r) => r.kind === "Document").length;
+        document.getElementById("cnt-deadlines").textContent = upcomingDeadlines.length;
+
+        const kpis = [
+          {
+            label: "Active Projects",
+            val: activeProjects,
+            delta: `${projects.length} matching filter`,
+            deltaCls: "kpi-delta-good",
+            spark: [4, 4, 5, 4, 5, 5, Math.max(1, activeProjects)],
+            color: "#3B82F6",
+            tab: "projects"
+          },
+          {
+            label: "Open Work Orders",
+            val: workOrders.length,
+            delta: `${workOrders.filter((w) => getStatus(w) === "At Risk").length} at risk`,
+            deltaCls: workOrders.some((w) => getStatus(w) === "At Risk") ? "kpi-delta-bad" : "kpi-delta-good",
+            spark: [6, 5, 5, 4, 4, 3, Math.max(1, workOrders.length)],
+            color: "#06B6D4",
+            tab: "work-orders"
+          },
+          {
+            label: "Pending Approvals",
+            val: pendingApprovals.length,
+            delta: pendingApprovals.length ? "Action required" : "Queue clear",
+            deltaCls: pendingApprovals.length ? "kpi-delta-warn" : "kpi-delta-good",
+            spark: [5, 6, 5, 4, 5, 4, Math.max(0, pendingApprovals.length)],
+            color: "#F59E0B",
+            tab: "approvals"
+          },
+          {
+            label: "Docs Requiring Review",
+            val: docsInReview.length,
+            delta: "CAD · Site · RFP",
+            deltaCls: "kpi-delta-info",
+            spark: [3, 4, 4, 3, 5, 4, Math.max(0, docsInReview.length)],
+            color: "#06B6D4",
+            tab: "documents"
+          },
+          {
+            label: "Upcoming Deadlines",
+            val: upcomingDeadlines.length,
+            delta: "Next 14 days",
+            deltaCls: upcomingDeadlines.length > 4 ? "kpi-delta-warn" : "kpi-delta-info",
+            spark: [2, 3, 4, 3, 5, 6, Math.max(0, upcomingDeadlines.length)],
+            color: "#EF4444",
+            tab: "deadlines"
+          },
+          {
+            label: "Logged Hours",
+            val: totalHours.toLocaleString(),
+            delta: `${utilPct}% utilization`,
+            deltaCls: utilPct > 90 ? "kpi-delta-warn" : "kpi-delta-good",
+            spark: [180, 210, 240, 225, 270, 295, Math.max(10, totalHours / 5)],
+            color: "#10B981",
+            tab: "workload"
+          }
+        ];
+
+        const grid = document.getElementById("kpiGrid");
+        grid.innerHTML = kpis.map((k) => `
+          <button type="button" class="kpi-card" data-jump-tab="${k.tab}">
+            <div class="kpi-top">
+              <span class="kpi-label">${esc(k.label)}</span>
+              <svg class="kpi-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${k.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 14"></polyline>
+              </svg>
+            </div>
+            <div class="kpi-value">${esc(k.val)}</div>
+            <div class="kpi-meta">
+              <span class="${k.deltaCls}">${esc(k.delta)}</span>
+              <span>${esc(state.filters.dateRange)}</span>
+            </div>
+            ${sparklineSvg(k.spark, k.color)}
+            <div class="kpi-affordance">
+              <span>Click to inspect</span>
+              <span>→</span>
+            </div>
+          </button>
+        `).join("");
+
+        grid.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.tab = btn.getAttribute("data-jump-tab");
+            saveState();
+            renderTabsNav();
+            renderActiveTab();
+          });
+        });
+      }
+
+      function renderTabsNav() {
+        document.querySelectorAll("#slateTabs .slate-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === state.tab);
+        });
+      }
+
+      /* =================================================================
+         Render: Overview Tab
+      ================================================================= */
+      function renderOverview() {
+        const projects = getFilteredProjects();
+        const records = getFilteredRecords();
+        const workload = getFilteredWorkload();
+        const activity = getFilteredActivity();
+        const approvals = records.filter((r) => getStatus(r) === "Pending Approval");
+
+        const deadlines = [...projects, ...records]
+          .filter((x) => {
+            const st = getStatus(x);
+            return st !== "Completed" && st !== "Approved";
+          })
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+          .slice(0, 6);
+
+        // Build Calendar (December 2026 starts on Tuesday => index 2)
+        const calEvents = SEED_DATA.calendarEvents.filter((e) => {
+          if (state.filters.project !== "All" && e.project !== state.filters.project) return false;
+          if (state.filters.department !== "All" && e.department !== state.filters.department) return false;
+          return true;
+        });
+
+        let calCells = "";
+        for (let i = 0; i < 2; i++) calCells += `<div class="cal-day empty"></div>`;
+        for (let d = 1; d <= 31; d++) {
+          const dayEv = calEvents.filter((e) => e.day === d);
+          const dots = dayEv.slice(0, 3).map((e) => {
+            const c = e.type === "cutoff" ? "var(--amber)" : e.type === "inspection" ? "var(--emerald)" : "var(--cyan)";
+            return `<span class="cal-dot" style="background:${c};"></span>`;
+          }).join("");
+          calCells += `
+            <button type="button" class="cal-day ${d === TODAY_DAY ? "today" : ""} ${state.selectedDay === d ? "selected" : ""}" data-cal-day="${d}">
+              <span>${d}</span>
+              <span class="cal-dots">${dots}</span>
+            </button>
+          `;
+        }
+
+        const selectedEvents = calEvents.filter((e) => e.day === state.selectedDay);
+
+        return `
+          <div class="overview-grid">
+            <!-- Left Column -->
+            <div class="overview-col">
+              <!-- Project Health -->
+              <section class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Project Health</h2>
+                  <span class="panel-sub">${projects.length} projects</span>
+                </div>
+                <div class="panel-body">
+                  ${projects.length ? `
+                    <div class="health-list">
+                      ${projects.map((p) => {
+                        const st = getStatus(p);
+                        const barColor = st === "At Risk" ? "var(--rose)" : st === "Pending Approval" ? "var(--amber)" : "var(--blue)";
+                        return `
+                          <div class="health-row" data-open-id="${p.id}">
+                            <div class="health-top">
+                              <div>
+                                <span class="record-id">${esc(p.id)}</span>
+                                <div class="health-name">${esc(p.name)}</div>
+                              </div>
+                              ${renderBadge(st)}
+                            </div>
+                            <div class="health-sub">
+                              <span>Lead: <strong style="color:var(--text-primary);">${esc(p.lead)}</strong></span>
+                              <span>•</span>
+                              <span>${esc(p.budgetStatus)}</span>
+                              <span>•</span>
+                              <span>${esc(p.scheduleStatus)}</span>
+                              <span style="margin-left:auto;" class="mono">BIM/CAD ${p.bimCompletion}%</span>
+                            </div>
+                            <div class="bar-track">
+                              <div class="bar-fill" style="width:${p.progress}%; background:${barColor};"></div>
+                            </div>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  ` : `<div class="empty-msg">No projects match the active filters.</div>`}
+                </div>
+              </section>
+
+              <!-- Approval Queue -->
+              <section class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Approval Queue</h2>
+                  <span class="panel-sub">${approvals.length} pending</span>
+                </div>
+                <div class="panel-body">
+                  ${approvals.length ? `
+                    <div class="item-list">
+                      ${approvals.map((a) => `
+                        <div class="list-card">
+                          <div class="list-card-top">
+                            <div style="cursor:pointer;" data-open-id="${a.id}">
+                              <span class="record-id">${esc(a.id)} · ${esc(a.revision)}</span>
+                              <div class="record-title">${esc(a.title)}</div>
+                            </div>
+                            ${renderBadge(getStatus(a))}
+                          </div>
+                          <div class="record-meta">
+                            <span>${esc(a.category)}</span>
+                            <span>•</span>
+                            <span>${esc(a.project)}</span>
+                            <span>•</span>
+                            <span>${esc(a.owner)}</span>
+                          </div>
+                          <div class="approval-actions">
+                            <button type="button" class="btn btn-sm btn-emerald" data-approve-id="${a.id}">Approve</button>
+                            <button type="button" class="btn btn-sm btn-amber" data-revise-id="${a.id}">Request Revision</button>
+                            <button type="button" class="btn btn-sm" style="margin-left:auto;" data-open-id="${a.id}">Inspect →</button>
+                          </div>
+                        </div>
+                      `).join("")}
+                    </div>
+                  ` : `<div class="empty-msg">All matching approval items have been actioned.</div>`}
+                </div>
+              </section>
+
+              <!-- Workload Summary -->
+              <section class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Workload Summary</h2>
+                  <span class="panel-sub">${esc(state.filters.dateRange)}</span>
+                </div>
+                <div class="panel-body">
+                  ${workload.length ? `
+                    <div class="workload-list">
+                      ${workload.map((w) => {
+                        const color = w.pct >= 92 ? "var(--amber)" : w.pct >= 80 ? "var(--cyan)" : "var(--emerald)";
+                        return `
+                          <div class="workload-item">
+                            <div class="workload-head">
+                              <span class="workload-dept">${esc(w.department)}</span>
+                              <span class="workload-stats">${w.logged.toLocaleString()}h / ${w.capacity.toLocaleString()}h (${w.pct}%)</span>
+                            </div>
+                            <div class="bar-track">
+                              <div class="bar-fill" style="width:${w.pct}%; background:${color};"></div>
+                            </div>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  ` : `<div class="empty-msg">No department workload data matches the active filters.</div>`}
+                </div>
+              </section>
+            </div>
+
+            <!-- Right Column -->
+            <div class="overview-col">
+              <!-- Compact Calendar (December 2026) -->
+              <section class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Schedule Calendar</h2>
+                  <span class="panel-sub">December 2026</span>
+                </div>
+                <div class="panel-body">
+                  <div class="cal-header">
+                    <span class="cal-month">Dec 2026</span>
+                    <div class="cal-legend">
+                      <span><span class="cal-dot" style="background:var(--cyan);"></span>Due</span>
+                      <span><span class="cal-dot" style="background:var(--emerald);"></span>Site</span>
+                      <span><span class="cal-dot" style="background:var(--amber);"></span>Cutoff</span>
+                    </div>
+                  </div>
+                  <div class="cal-grid">
+                    ${["Su","Mo","Tu","We","Th","Fr","Sa"].map((d) => `<div class="cal-dow">${d}</div>`).join("")}
+                    ${calCells}
+                  </div>
+                  <div class="cal-events-box">
+                    <div class="filter-label">Dec ${state.selectedDay}, 2026 Events (${selectedEvents.length})</div>
+                    ${selectedEvents.length ? selectedEvents.map((ev) => `
+                      <div class="list-card clickable" style="padding:8px 10px;" data-open-id="${ev.refId}">
+                        <div class="record-meta" style="justify-content:space-between;">
+                          <strong style="color:var(--text-bright); font-size:12px;">${esc(ev.label)}</strong>
+                          <span class="record-id">${esc(ev.refId)}</span>
+                        </div>
+                        <div class="record-meta">${esc(ev.project)} · ${esc(ev.department)}</div>
+                      </div>
+                    `).join("") : `<div style="font-size:12px; color:var(--text-muted);">No milestones scheduled for Dec ${state.selectedDay}.</div>`}
+                  </div>
+                </div>
+              </section>
+
+              <!-- Upcoming Deadlines -->
+              <section class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Upcoming Deadlines</h2>
+                  <span class="panel-sub">Prioritized</span>
+                </div>
+                <div class="panel-body">
+                  ${deadlines.length ? `
+                    <div class="item-list">
+                      ${deadlines.map((d) => {
+                        const cd = dueCountdown(d.dueDate);
+                        const title = d.name || d.title;
+                        return `
+                          <div class="list-card clickable" data-open-id="${d.id}">
+                            <div class="list-card-top">
+                              <div>
+                                <span class="record-id">${esc(d.id)}</span>
+                                <div class="record-title">${esc(title)}</div>
+                              </div>
+                              <span class="badge ${cd.cls}">${esc(cd.label)}</span>
+                            </div>
+                            <div class="record-meta">
+                              <span>${esc(d.project || d.name)}</span>
+                              <span>•</span>
+                              <span>${esc(d.department)}</span>
+                            </div>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  ` : `<div class="empty-msg">No upcoming deadlines match the active filters.</div>`}
+                </div>
+              </section>
+
+              <!-- Recent Activity Feed -->
+              <section class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Recent Activity Feed</h2>
+                  <span class="panel-sub">${activity.length} events</span>
+                </div>
+                <div class="panel-body">
+                  ${activity.length ? `
+                    <div class="activity-list">
+                      ${activity.slice(0, 10).map((a) => `
+                        <div class="activity-item">
+                          <div class="avatar">${esc(a.initials)}</div>
+                          <div class="activity-body">
+                            <div class="activity-text">
+                              <strong style="color:var(--text-bright);">${esc(a.actor)}</strong>
+                              ${esc(a.action)}
+                              <span class="record-id" style="cursor:pointer;" data-open-id="${a.refId}">${esc(a.refId)}</span>
+                              — ${esc(a.detail)}
+                            </div>
+                            <div class="activity-time">${esc(a.timestamp)}</div>
+                          </div>
+                        </div>
+                      `).join("")}
+                    </div>
+                  ` : `<div class="empty-msg">No recent activity matches the active filters.</div>`}
+                </div>
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      /* =================================================================
+         Render: Dedicated Slate Tabs (Tables)
+      ================================================================= */
+      function renderTablePanel(title, headers, rowsHtml) {
+        return `
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">${esc(title)}</h2>
+              <span class="panel-sub">Click any row to inspect</span>
+            </div>
+            <div class="table-wrap">
+              <table class="slate-table">
+                <thead>
+                  <tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderActiveTab() {
+        const mount = document.getElementById("tabContent");
+        const projects = getFilteredProjects();
+        const records = getFilteredRecords();
+        const workload = getFilteredWorkload();
+
+        if (state.tab === "overview") {
+          mount.innerHTML = renderOverview();
+        } else if (state.tab === "projects") {
+          const rows = projects.length ? projects.map((p) => `
+            <tr data-open-id="${p.id}">
+              <td><span class="record-id">${esc(p.id)}</span></td>
+              <td style="font-weight:600; color:var(--text-bright);">${esc(p.name)}</td>
+              <td>${esc(p.department)}</td>
+              <td>${esc(p.lead)}</td>
+              <td>${renderBadge(getStatus(p))}</td>
+              <td class="mono">${p.bimCompletion}%</td>
+              <td class="mono">${esc(p.budgetUsed)}</td>
+              <td class="mono">${esc(p.dueDate)}</td>
+            </tr>
+          `).join("") : `<tr><td colspan="8" class="empty-msg">No matching projects.</td></tr>`;
+          mount.innerHTML = renderTablePanel("Projects Portfolio", ["ID", "Project", "Department", "Lead", "Status", "BIM/CAD", "Budget", "Target Date"], rows);
+        } else if (state.tab === "work-orders") {
+          const wos = records.filter((r) => r.kind === "Work Order");
+          const rows = wos.length ? wos.map((r) => `
+            <tr data-open-id="${r.id}">
+              <td><span class="record-id">${esc(r.id)}</span></td>
+              <td style="font-weight:600; color:var(--text-bright);">${esc(r.title)}</td>
+              <td>${esc(r.project)}</td>
+              <td>${esc(r.department)}</td>
+              <td>${esc(r.owner)}</td>
+              <td>${renderBadge(getStatus(r))}</td>
+              <td class="mono">${esc(r.dueDate)}</td>
+            </tr>
+          `).join("") : `<tr><td colspan="7" class="empty-msg">No matching work orders.</td></tr>`;
+          mount.innerHTML = renderTablePanel("Work Orders", ["WO ID", "Title", "Project", "Department", "Owner", "Status", "Due Date"], rows);
+        } else if (state.tab === "approvals") {
+          const apps = records.filter((r) => r.kind === "Approval" || getStatus(r) === "Pending Approval");
+          const rows = apps.length ? apps.map((r) => `
+            <tr data-open-id="${r.id}">
+              <td><span class="record-id">${esc(r.id)}</span></td>
+              <td style="font-weight:600; color:var(--text-bright);">${esc(r.title)}</td>
+              <td>${esc(r.category)}</td>
+              <td class="mono">${esc(r.revision)}</td>
+              <td>${esc(r.project)}</td>
+              <td>${renderBadge(getStatus(r))}</td>
+              <td>
+                <button type="button" class="btn btn-sm btn-emerald" data-approve-id="${r.id}">Approve</button>
+                <button type="button" class="btn btn-sm btn-amber" data-revise-id="${r.id}">Revise</button>
+              </td>
+            </tr>
+          `).join("") : `<tr><td colspan="7" class="empty-msg">No matching approvals.</td></tr>`;
+          mount.innerHTML = renderTablePanel("Approval Queue (Drawings, RFIs, Change Orders)", ["ID", "Title", "Type", "Rev", "Project", "Status", "Actions"], rows);
+        } else if (state.tab === "documents") {
+          const docs = records.filter((r) => r.kind === "Document");
+          const rows = docs.length ? docs.map((r) => `
+            <tr data-open-id="${r.id}">
+              <td><span class="record-id">${esc(r.id)}</span></td>
+              <td style="font-weight:600; color:var(--text-bright);">${esc(r.title)}</td>
+              <td>${esc(r.category)}</td>
+              <td class="mono">${esc(r.revision)}</td>
+              <td>${esc(r.project)}</td>
+              <td>${esc(r.owner)}</td>
+              <td>${renderBadge(getStatus(r))}</td>
+            </tr>
+          `).join("") : `<tr><td colspan="7" class="empty-msg">No matching CAD packages, site reports, or opportunities.</td></tr>`;
+          mount.innerHTML = renderTablePanel("Documents & Submittals", ["ID", "Title", "Category", "Rev", "Project", "Owner", "Status"], rows);
+        } else if (state.tab === "deadlines") {
+          const list = [...projects, ...records].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+          const rows = list.length ? list.map((x) => {
+            const cd = dueCountdown(x.dueDate);
+            return `
+              <tr data-open-id="${x.id}">
+                <td><span class="record-id">${esc(x.id)}</span></td>
+                <td style="font-weight:600; color:var(--text-bright);">${esc(x.name || x.title)}</td>
+                <td>${esc(x.project || x.name)}</td>
+                <td>${esc(x.department)}</td>
+                <td class="mono">${esc(x.dueDate)}</td>
+                <td><span class="badge ${cd.cls}">${esc(cd.label)}</span></td>
+                <td>${renderBadge(getStatus(x))}</td>
+              </tr>
+            `;
+          }).join("") : `<tr><td colspan="7" class="empty-msg">No matching deadlines.</td></tr>`;
+          mount.innerHTML = renderTablePanel("Upcoming Deadlines Schedule", ["ID", "Record", "Project", "Department", "Due Date", "Countdown", "Status"], rows);
+        } else if (state.tab === "workload") {
+          const rows = workload.length ? workload.map((w) => {
+            const color = w.pct >= 92 ? "var(--amber)" : w.pct >= 80 ? "var(--cyan)" : "var(--emerald)";
+            return `
+              <tr>
+                <td style="font-weight:600; color:var(--text-bright);">${esc(w.department)}</td>
+                <td class="mono">${w.logged.toLocaleString()} h</td>
+                <td class="mono">${w.capacity.toLocaleString()} h</td>
+                <td class="mono">${w.pct}%</td>
+                <td style="min-width:180px;">
+                  <div class="bar-track"><div class="bar-fill" style="width:${w.pct}%; background:${color};"></div></div>
+                </td>
+                <td style="color:var(--text-secondary);">${esc(w.projects.join(", "))}</td>
+              </tr>
+            `;
+          }).join("") : `<tr><td colspan="6" class="empty-msg">No matching department workload.</td></tr>`;
+          mount.innerHTML = renderTablePanel(`Time & Workload (${state.filters.dateRange})`, ["Department", "Logged", "Capacity", "Utilization", "Load Bar", "Active Projects"], rows);
+        }
+
+        bindDynamicActions(mount);
+      }
+
+      function bindDynamicActions(root) {
+        root.querySelectorAll("[data-open-id]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            if (e.target.closest("[data-approve-id]") || e.target.closest("[data-revise-id]")) return;
+            openDrawer(el.getAttribute("data-open-id"));
+          });
+        });
+
+        root.querySelectorAll("[data-approve-id]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setRecordStatus(btn.getAttribute("data-approve-id"), "Approved", "approved");
+          });
+        });
+
+        root.querySelectorAll("[data-revise-id]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setRecordStatus(btn.getAttribute("data-revise-id"), "Revision Requested", "requested revision on");
+          });
+        });
+
+        root.querySelectorAll("[data-cal-day]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedDay = Number(btn.getAttribute("data-cal-day"));
+            saveState();
+            renderActiveTab();
+          });
+        });
+      }
+
+      /* =================================================================
+         Right-Side Slide-Over Inspector Drawer
+      ================================================================= */
+      function openDrawer(id) {
+        const item = findEntityById(id);
+        if (!item) return;
+        activeDrawerId = id;
+        renderDrawerContent(id);
+        document.getElementById("drawerBackdrop").classList.add("open");
+        document.getElementById("inspectorDrawer").classList.add("open");
+      }
+
+      function closeDrawer() {
+        activeDrawerId = null;
+        document.getElementById("drawerBackdrop").classList.remove("open");
+        document.getElementById("inspectorDrawer").classList.remove("open");
+      }
+
+      function renderDrawerContent(id) {
+        const item = findEntityById(id);
+        if (!item) return;
+        const st = getStatus(item);
+        const notes = state.notes[id] || [];
+
+        document.getElementById("drawerId").textContent = `${item.id} · ${item.revision || "Current"}`;
+        document.getElementById("drawerTitle").textContent = item.name || item.title;
+
+        const statusOptions = ["Active", "In Review", "Pending Approval", "At Risk", "Approved", "Revision Requested", "Completed"];
+
+        document.getElementById("drawerBody").innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            ${renderBadge(st)}
+            <span class="mono" style="font-size:11px; color:var(--text-muted);">${esc(item.category || "Project")}</span>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-box">
+              <div class="meta-label">Project</div>
+              <div class="meta-val">${esc(item.project || item.name)}</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Department</div>
+              <div class="meta-val">${esc(item.department)}</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Owner / Lead</div>
+              <div class="meta-val">${esc(item.owner || item.lead)}</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Due Date</div>
+              <div class="meta-val mono">${esc(item.dueDate)}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="drawer-section-label">Scope / Summary</div>
+            <p style="margin:0; font-size:12.5px; color:var(--text-primary); line-height:1.55;">
+              ${esc(item.summary || item.description)}
+            </p>
+          </div>
+
+          <div>
+            <div class="drawer-section-label">Update Status</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select class="filter-select" id="drawerStatusSelect" style="flex:1; min-width:140px;">
+                ${statusOptions.map((opt) => `<option value="${esc(opt)}" ${st === opt ? "selected" : ""}>${esc(opt)}</option>`).join("")}
+              </select>
+              <button type="button" class="btn btn-emerald" id="drawerApproveBtn">Approve</button>
+              <button type="button" class="btn btn-rose" id="drawerRiskBtn">Flag At Risk</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="drawer-section-label">Add Note (Saved Locally)</div>
+            <textarea class="drawer-textarea" id="drawerNoteInput" placeholder="Enter review comments, clash notes, or field observations..."></textarea>
+            <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+              <button type="button" class="btn btn-primary btn-sm" id="drawerAddNoteBtn">Add Note</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="drawer-section-label">Notes History (${notes.length})</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${notes.length ? notes.map((n) => `
+                <div class="drawer-note-item">
+                  <div class="drawer-note-time">${esc(n.time)}</div>
+                  <div>${esc(n.text)}</div>
+                </div>
+              `).join("") : `<div style="font-size:12px; color:var(--text-muted);">No notes recorded yet.</div>`}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("drawerStatusSelect").addEventListener("change", (e) => {
+          setRecordStatus(id, e.target.value, `changed status to ${e.target.value} on`);
+        });
+        document.getElementById("drawerApproveBtn").addEventListener("click", () => {
+          setRecordStatus(id, "Approved", "approved");
+        });
+        document.getElementById("drawerRiskBtn").addEventListener("click", () => {
+          setRecordStatus(id, "At Risk", "flagged at risk");
+        });
+        document.getElementById("drawerAddNoteBtn").addEventListener("click", () => {
+          const input = document.getElementById("drawerNoteInput");
+          addNoteToRecord(id, input.value);
+        });
+      }
+
+      /* =================================================================
+         Snapshot Export & Init
+      ================================================================= */
+      function exportSnapshot() {
+        const snapshot = {
+          exportedAt: nowET(),
+          filters: state.filters,
+          statusOverrides: state.statusOverrides,
+          notes: state.notes,
+          projects: getFilteredProjects(),
+          records: getFilteredRecords(),
+          workload: getFilteredWorkload()
+        };
+        const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "slate-corporate-dashboard-snapshot.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast("Snapshot exported (JSON)");
+      }
+
+      function syncFilterControls() {
+        document.getElementById("filterProject").value = state.filters.project;
+        document.getElementById("filterDepartment").value = state.filters.department;
+        document.getElementById("filterStatus").value = state.filters.status;
+        document.getElementById("filterDateRange").value = state.filters.dateRange;
+      }
+
+      function renderAll() {
+        syncFilterControls();
+        renderTabsNav();
+        renderKPIsAndCounts();
+        renderActiveTab();
+      }
+
+      function bindStaticEvents() {
+        document.getElementById("filterProject").addEventListener("change", (e) => {
+          state.filters.project = e.target.value;
+          saveState();
+          renderAll();
+        });
+        document.getElementById("filterDepartment").addEventListener("change", (e) => {
+          state.filters.department = e.target.value;
+          saveState();
+          renderAll();
+        });
+        document.getElementById("filterStatus").addEventListener("change", (e) => {
+          state.filters.status = e.target.value;
+          saveState();
+          renderAll();
+        });
+        document.getElementById("filterDateRange").addEventListener("change", (e) => {
+          state.filters.dateRange = e.target.value;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById("btnResetFilters").addEventListener("click", () => {
+          state.filters = { project: "All", department: "All", status: "All", dateRange: "Last 30 Days" };
+          saveState();
+          renderAll();
+          toast("Filters reset");
+        });
+
+        document.getElementById("btnExportSnapshot").addEventListener("click", exportSnapshot);
+
+        document.querySelectorAll("#slateTabs .slate-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.tab = btn.getAttribute("data-tab");
+            saveState();
+            renderTabsNav();
+            renderActiveTab();
+          });
+        });
+
+        document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+        document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && activeDrawerId) closeDrawer();
+        });
+      }
+
+      bindStaticEvents();
+      renderAll();
+    })();
+  </script>
+<script>
+// Added to integration copies only; the supplied originals are never edited.
+(function () {
+  var NAMES = { inspStatusSel: 'Document status', inspMtgStatus: 'Meeting status' };
+  function nameFields() {
+    document.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea').forEach(function (f) {
+      if ((f.labels && f.labels.length) || f.getAttribute('aria-label') || f.title || f.placeholder) return;
+      var prev = f.previousElementSibling;
+      var text = NAMES[f.id] || (prev && prev.textContent.trim().slice(0, 60)) || f.name || (f.options && f.options[0] && f.options[0].textContent.trim()) || f.type || 'Field';
+      f.setAttribute('aria-label', text);
+    });
+  }
+  function start() {
+    var pill = document.createElement('div');
+    pill.setAttribute('data-slate-sample', '');
+    pill.setAttribute('role', 'note');
+    pill.textContent = 'Sample data — not connected to live records';
+    pill.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;pointer-events:none;padding:3px 8px;border-radius:6px;background:#3a2c08;color:#ffd978;border:1px solid #8a6a18;font:600 11px system-ui,sans-serif';
+    document.body.appendChild(pill);
+    var drawer = document.getElementById('inspectorDrawer');
+    if (drawer) {
+      var sync = function () { drawer.inert = !drawer.classList.contains('open'); };
+      new MutationObserver(sync).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    }
+    if (innerWidth < 900) {
+      var close = document.querySelector('#inspectorPanel #btnCloseInsp, #inspectorPanel #btnCloseInspector');
+      if (close) close.click();
+    }
+    nameFields();
+    new MutationObserver(nameFields).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+</script>
+</body>
+</html>

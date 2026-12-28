@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slate OS — Timesheets &amp; Daily Field Reports</title>
+  <style>
+    /* =====================================================================
+       Slate OS Design Tokens — Minimalist Dark-Graphite Industrial UI
+       Zero external CDN dependencies or fonts.
+    ===================================================================== */
+    :root {
+      --bg: #17191C;
+      --surface: #222427;
+      --elevated: #292C30;
+      --elevated-hover: #30343A;
+      --border: #34383E;
+      --border-strong: #454B54;
+
+      --text-primary: #E6E9ED;
+      --text-secondary: #9AA2AC;
+      --text-muted: #6B737D;
+
+      --blue: #3B82F6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --cyan: #06B6D4;
+      --cyan-soft: rgba(6, 182, 212, 0.14);
+      --silver: #CBD5E1;
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+
+      --glass-bg: rgba(23, 25, 28, 0.86);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #383D45; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4A505A; }
+
+    /* =====================================================================
+       App Shell: Sticky Top Bar + Split Workspace (Main + Inspector)
+    ===================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 1. Sticky Glassmorphic Top Command Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .brand-slash { color: var(--text-muted); font-weight: 400; }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .clock-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .week-picker {
+      display: inline-flex;
+      align-items: center;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .week-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 5px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .week-btn:hover { background: var(--elevated-hover); color: var(--text-primary); }
+
+    .week-label {
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .select-control {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+      max-width: 260px;
+    }
+
+    .select-control:focus { border-color: var(--blue); }
+
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 140ms ease;
+      white-space: nowrap;
+    }
+
+    .status-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .status-pill.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: #93C5FD;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--elevated-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: #2563EB; border-color: #2563EB; }
+
+    .btn-emerald {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6EE7B7;
+    }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.24); }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FCD34D;
+    }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.24); }
+
+    .btn-red {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #FCA5A5;
+    }
+    .btn-red:hover { background: rgba(239, 68, 68, 0.24); }
+
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+    /* =====================================================================
+       Split Body: Main Scrollable Pane + Right Fixed Inspector (360px)
+    ===================================================================== */
+    .workspace-split {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .main-pane {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 2. Financial Reconciliation Approval Gate Banner */
+    .gate-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gate-banner.all-clear { border-left-color: var(--emerald); }
+
+    .gate-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .gate-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .gate-notice {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pipeline-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .stage-box {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      position: relative;
+    }
+
+    .stage-box.stage-draft { border-top: 2px solid var(--silver); }
+    .stage-box.stage-submitted { border-top: 2px solid var(--cyan); }
+    .stage-box.stage-approved { border-top: 2px solid var(--emerald); }
+    .stage-box.stage-recon {
+      border-top: 2px solid var(--emerald);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .stage-name {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stage-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .gate-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label { font-size: 11px; color: var(--text-muted); }
+    .metric-num { font-family: var(--font-mono); font-size: 16px; font-weight: 600; }
+    .text-emerald { color: var(--emerald); }
+    .text-amber { color: var(--amber); }
+    .text-cyan { color: var(--cyan); }
+    .text-red { color: var(--red); }
+
+    /* Sub-view Tabs */
+    .view-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-buttons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 9px 14px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-draft { background: rgba(203, 213, 225, 0.1); border-color: rgba(203, 213, 225, 0.25); color: var(--silver); }
+    .badge-submitted { background: var(--cyan-soft); border-color: rgba(6, 182, 212, 0.35); color: #67E8F9; }
+    .badge-approved { background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.35); color: #6EE7B7; }
+    .badge-revision { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.35); color: #FCA5A5; }
+
+    /* =====================================================================
+       Tab 1: Weekly Timesheet Grid
+    ===================================================================== */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    .grid-table th,
+    .grid-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .grid-table th {
+      background: var(--elevated);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .grid-table th.col-left,
+    .grid-table td.col-left {
+      text-align: left;
+      padding-left: 14px;
+      min-width: 230px;
+    }
+
+    .grid-table tbody tr { transition: background 120ms ease; }
+    .grid-table tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+    .grid-table tbody tr.row-selected { background: rgba(59, 130, 246, 0.08); }
+
+    .proj-line { font-weight: 600; color: var(--text-primary); font-size: 12.5px; }
+    .cc-line { font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono); }
+
+    .cell-btn {
+      width: 100%;
+      min-width: 56px;
+      padding: 5px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: all 120ms ease;
+    }
+
+    .cell-btn.has-data {
+      background: var(--elevated);
+      border-color: var(--border);
+    }
+
+    .cell-btn.has-data:hover { border-color: var(--blue); }
+    .cell-btn.cell-selected {
+      border-color: var(--cyan) !important;
+      background: var(--cyan-soft) !important;
+    }
+
+    .cell-btn.cell-approved {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .cell-btn.cell-empty {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+    .cell-btn.cell-empty:hover {
+      background: var(--elevated);
+      border-color: dashed var(--border-strong);
+      color: var(--cyan);
+    }
+
+    .cell-reg { font-family: var(--font-mono); font-weight: 600; font-size: 12px; color: var(--text-primary); }
+    .cell-ot { font-family: var(--font-mono); font-size: 10px; color: var(--amber); }
+
+    .grid-table tfoot td {
+      background: var(--elevated);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 12px;
+      border-bottom: none;
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       Tab 2: Daily Field Reports (Work Log)
+    ===================================================================== */
+    .report-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .report-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .report-card:hover { border-color: var(--border-strong); }
+    .report-card.selected {
+      border-color: var(--cyan);
+      background: #25282D;
+    }
+
+    .report-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .report-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .report-notes {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .attach-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--silver);
+    }
+
+    .report-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       Tab 3: Audit Trail
+    ===================================================================== */
+    .audit-controls {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--elevated);
+    }
+
+    .input-control {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .input-control:focus { border-color: var(--blue); }
+
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    .audit-table th, .audit-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .audit-table th {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+
+    /* =====================================================================
+       Right-Side Fixed Inspector Panel (360px)
+    ===================================================================== */
+    .inspector-panel {
+      width: 360px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .insp-id { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--cyan); }
+    .insp-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin: 2px 0 0; }
+
+    .gate-status-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .gate-status-box.eligible {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6EE7B7;
+    }
+
+    .gate-status-box.blocked {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #FCD34D;
+    }
+
+    .gate-status-box.rejected {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+    }
+
+    .insp-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .insp-section-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 4px 8px;
+      font-size: 12px;
+    }
+
+    .kv-k { color: var(--text-secondary); }
+    .kv-v { color: var(--text-primary); word-break: break-word; }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 12px;
+      border-left: 1px solid var(--border-strong);
+      margin-left: 4px;
+    }
+
+    .tl-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -17px;
+      top: 4px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid var(--surface);
+    }
+
+    .tl-dot.approved { background: var(--emerald); }
+    .tl-dot.revision { background: var(--red); }
+    .tl-dot.submitted { background: var(--cyan); }
+    .tl-dot.draft { background: var(--silver); }
+
+    .tl-action { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+    .tl-meta { font-size: 10.5px; color: var(--text-muted); font-family: var(--font-mono); }
+    .tl-comment { font-size: 11.5px; color: var(--text-secondary); font-style: italic; }
+
+    .insp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       Modals & Toast Notifications
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-card.wide { max-width: 760px; }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field.full { grid-column: 1 / -1; }
+    .form-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+
+    textarea.input-control { resize: vertical; min-height: 70px; }
+
+    pre.json-box {
+      margin: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--silver);
+      overflow-x: auto;
+      max-height: 260px;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    /* Mobile & Tablet Responsiveness */
+    @media (max-width: 1080px) {
+      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .workspace-split { flex-direction: column; overflow: visible; }
+      .main-pane { overflow: visible; }
+      .inspector-panel {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .pipeline-row, .gate-metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .pipeline-row, .gate-metrics { grid-template-columns: 1fr; }
+    }
+  </style>
+<style data-slate-theme>:root{--bg-base:#17191c!important;--bg:#17191c!important;--slate-bg:#17191c!important;--bg-surface:#222427!important;--surface:#222427!important;--slate-panel-solid:#222427!important;--bg-elevated:#292c30!important;--elevated:#292c30!important;--border:#35383c!important;--slate-border:#35383c!important;--border-strong:#4b4f55!important;--text-primary:#e5e7eb!important;--slate-text:#e5e7eb!important;--text-secondary:#9ca3af!important;--slate-muted:#9ca3af!important;}</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =================================================================
+         1. Sticky Glassmorphic Top Command Bar
+    ================================================================== -->
+    <header class="top-bar">
+      <div class="top-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              Slate OS <span class="brand-slash">/</span> Timesheets &amp; Field Reports
+            </div>
+            <div class="brand-sub">Labor Capture, Field Logs &amp; Financial Reconciliation Gate</div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <span class="clock-pill" title="America/New_York">
+            <span class="clock-dot"></span>
+            <span id="etClock">ET --:--</span>
+          </span>
+          <button type="button" class="btn btn-primary" id="btnAddEntry">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Add Entry
+          </button>
+          <button type="button" class="btn btn-amber" id="btnSubmitDrafts">Submit All Drafts</button>
+          <button type="button" class="btn" id="btnJumpAudit">Audit Trail</button>
+          <button type="button" class="btn" id="btnExportJson">Export JSON</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-group">
+          <div class="week-picker">
+            <button type="button" class="week-btn" id="btnPrevWeek" title="Previous Week" aria-label="Previous Week">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <span class="week-label" id="weekLabel">Dec 21 – Dec 27, 2026</span>
+            <button type="button" class="week-btn" id="btnNextWeek" title="Next Week" aria-label="Next Week">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+
+          <select class="select-control" id="projectFilter" aria-label="Filter by Project">
+            <option value="ALL">All Projects</option>
+          </select>
+        </div>
+
+        <div class="pill-group" id="statusPills" role="group" aria-label="Filter by Status">
+          <button type="button" class="status-pill active" data-status="ALL">All</button>
+          <button type="button" class="status-pill" data-status="Draft">Draft</button>
+          <button type="button" class="status-pill" data-status="Submitted">Submitted</button>
+          <button type="button" class="status-pill" data-status="Approved">Approved</button>
+          <button type="button" class="status-pill" data-status="Revision Needed">Revision Needed</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         Split Workspace: Main Pane + Fixed Right Inspector
+    ================================================================== -->
+    <div class="workspace-split">
+      <main class="main-pane">
+        <!-- 2. Financial Reconciliation Approval Gate Banner -->
+        <section class="gate-banner" id="gateBanner" aria-label="Financial Reconciliation Approval Gate">
+          <div class="gate-top">
+            <div class="gate-title-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="gateIcon">
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Financial Reconciliation Approval Gate</span>
+            </div>
+            <button type="button" class="btn btn-emerald btn-sm" id="btnPreviewRecon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              Preview Reconciliation Payload
+            </button>
+          </div>
+
+          <div class="gate-notice">
+            <span>Reconciliation Gate: Only <strong>Approved</strong> hours pass to Financial Reconciliation (Draft, Submitted, and Revision Needed hours are strictly held back).</span>
+          </div>
+
+          <div class="pipeline-row">
+            <div class="stage-box stage-draft">
+              <span class="stage-name"><span>1. Draft</span><span class="mono" id="stDraftCnt">0</span></span>
+              <span class="stage-val" id="stDraftHrs">0.0 h</span>
+            </div>
+            <div class="stage-box stage-submitted">
+              <span class="stage-name"><span>2. Submitted</span><span class="mono" id="stSubCnt">0</span></span>
+              <span class="stage-val" id="stSubHrs">0.0 h</span>
+            </div>
+            <div class="stage-box stage-approved">
+              <span class="stage-name"><span>3. Approved</span><span class="mono" id="stAppCnt">0</span></span>
+              <span class="stage-val text-emerald" id="stAppHrs">0.0 h</span>
+            </div>
+            <div class="stage-box stage-recon">
+              <span class="stage-name"><span>4. Recon Ready</span><span class="mono text-emerald">PASS</span></span>
+              <span class="stage-val text-emerald" id="stReconHrs">0.0 h</span>
+            </div>
+          </div>
+
+          <div class="gate-metrics">
+            <div class="metric-item">
+              <span class="metric-label">Total Regular Hours</span>
+              <span class="metric-num" id="mRegHrs">0.0</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Total Overtime Hours</span>
+              <span class="metric-num text-amber" id="mOtHrs">0.0</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Approved (Recon-Eligible)</span>
+              <span class="metric-num text-emerald" id="mEligibleHrs">0.0</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Blocked by Gate</span>
+              <span class="metric-num text-red" id="mBlockedHrs">0.0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Sub-View Tabs -->
+        <div class="view-tabs">
+          <div class="tab-buttons" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="grid" role="tab">
+              Weekly Timesheet Grid
+              <span class="tab-count" id="tabCntGrid">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="reports" role="tab">
+              Daily Field Reports
+              <span class="tab-count" id="tabCntReports">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="audit" role="tab">
+              Audit Trail
+              <span class="tab-count" id="tabCntAudit">0</span>
+            </button>
+          </div>
+          <span style="font-size:11.5px; color:var(--text-muted);" id="showingCountLabel">Showing 0 entries</span>
+        </div>
+
+        <!-- Tab 1: Weekly Timesheet Grid -->
+        <section id="view-grid" class="panel-card">
+          <div class="table-wrap">
+            <table class="grid-table" id="timesheetGridTable">
+              <thead id="gridHead"></thead>
+              <tbody id="gridBody"></tbody>
+              <tfoot id="gridFoot"></tfoot>
+            </table>
+          </div>
+        </section>
+
+        <!-- Tab 2: Daily Field Reports -->
+        <section id="view-reports" style="display:none;">
+          <div class="report-list" id="reportList"></div>
+        </section>
+
+        <!-- Tab 3: Audit Trail -->
+        <section id="view-audit" class="panel-card" style="display:none;">
+          <div class="audit-controls">
+            <input type="text" class="input-control" id="auditSearch" placeholder="Search audit trail (entry ID, actor, details)..." style="flex:1; min-width:200px;" />
+            <select class="select-control" id="auditTypeFilter">
+              <option value="ALL">All Action Types</option>
+              <option value="Created">Created</option>
+              <option value="Edited">Edited</option>
+              <option value="Attachment Added">Attachment Added</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Approved">Approved</option>
+              <option value="Revision Requested">Revision Requested</option>
+              <option value="Gate Check">Gate Check</option>
+              <option value="Deleted">Deleted</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Timestamp (ET)</th>
+                  <th>Action</th>
+                  <th>Entry ID</th>
+                  <th>Actor</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="footer-bar">
+          <span>Slate OS v2.4 · Local persistence active (<span class="mono">localStorage</span>)</span>
+          <button type="button" class="btn btn-sm" id="btnResetDemo">Reset Demo Data</button>
+        </footer>
+      </main>
+
+      <!-- 4. Right-Side Inspector Panel (~360px fixed width on desktop) -->
+      <aside class="inspector-panel" id="inspectorPanel" aria-label="Entry Inspector">
+        <div id="inspectorContent"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       Modal: Add / Edit Entry
+  ================================================================== -->
+  <div class="modal-backdrop" id="entryModal" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="entryModalTitle">Add Timesheet &amp; Field Entry</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseEntryModal" aria-label="Close">✕</button>
+      </div>
+      <form id="entryForm" class="form-grid">
+        <input type="hidden" id="formEntryId" />
+        <div class="form-field">
+          <label class="form-label" for="formDate">Date</label>
+          <input type="date" class="input-control" id="formDate" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="formWorker">Worker / Crew</label>
+          <input type="text" class="input-control" id="formWorker" placeholder="e.g., Crew A — R. Patel" required />
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="formProject">Project</label>
+          <select class="select-control" id="formProject" style="max-width:none; width:100%;" required></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="formCostCode">Cost Code</label>
+          <select class="select-control" id="formCostCode" style="max-width:none; width:100%;" required></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="formSource">Source System</label>
+          <select class="select-control" id="formSource" style="max-width:none; width:100%;">
+            <option value="Manual Web Entry">Manual Web Entry</option>
+            
+            
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="formReg">Regular Hours</label>
+          <input type="number" step="0.5" min="0" max="16" class="input-control" id="formReg" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="formOt">Overtime Hours</label>
+          <input type="number" step="0.5" min="0" max="16" class="input-control" id="formOt" required />
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="formWeather">Weather / Site Conditions</label>
+          <input type="text" class="input-control" id="formWeather" placeholder="e.g., 38°F Overcast · Firm subgrade" />
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="formNotes">Work Notes / Field Log</label>
+          <textarea class="input-control" id="formNotes" placeholder="Describe work completed, safety observations, or drawing references..."></textarea>
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="formAttachInput">Attachments (filename tags, comma-separated, or pick local file metadata)</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" class="input-control" id="formAttachInput" placeholder="site_photo_05.jpg, grade_check.pdf" style="flex:1; min-width:180px;" />
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Pick File
+              <input type="file" id="formFilePicker" multiple style="display:none;" />
+            </label>
+          </div>
+        </div>
+        <div class="form-field full" style="display:flex; flex-direction:row; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" class="btn" id="btnCancelEntryModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveEntry">Save as Draft</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       Modal: Reconciliation Payload Preview
+  ================================================================== -->
+  <div class="modal-backdrop" id="reconModal" role="dialog" aria-modal="true" aria-labelledby="reconModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 class="modal-title" id="reconModalTitle">Financial Reconciliation Payload (Approved Only)</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseReconModal" aria-label="Close">✕</button>
+      </div>
+      <div id="reconSummary" style="font-size:12px; color:var(--text-secondary);"></div>
+      <div class="table-wrap" style="border:1px solid var(--border); border-radius:var(--radius-sm);">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Entry ID</th>
+              <th>Date</th>
+              <th>Project</th>
+              <th>Cost Code</th>
+              <th>Reg Hrs</th>
+              <th>OT Hrs</th>
+              <th>Hash</th>
+            </tr>
+          </thead>
+          <tbody id="reconTableBody"></tbody>
+        </table>
+      </div>
+      <pre class="json-box" id="reconJsonBox"></pre>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" id="btnCloseReconFooter">Close</button>
+        <button type="button" class="btn btn-emerald" id="btnDownloadRecon">Download Recon JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       Modal: Request Revision Comment
+  ================================================================== -->
+  <div class="modal-backdrop" id="revisionModal" role="dialog" aria-modal="true" aria-labelledby="revModalTitle">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <h2 class="modal-title" id="revModalTitle">Request Revision</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseRevModal">✕</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="revCommentInput">Reviewer Comment (Required)</label>
+        <textarea class="input-control" id="revCommentInput" placeholder="Specify what needs correction before approval..."></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" id="btnCancelRevModal">Cancel</button>
+        <button type="button" class="btn btn-red" id="btnConfirmRev">Request Revision</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       Modal: Generic Confirmation (Delete Draft / Reset Demo Data)
+  ================================================================== -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirmTitle">Confirm Action</h2>
+      </div>
+      <p id="confirmMessage" style="margin:0; font-size:12.5px; color:var(--text-secondary);"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" id="btnConfirmCancel">Cancel</button>
+        <button type="button" class="btn btn-red" id="btnConfirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "slate_os_timesheets_field_reports_v1";
+
+      const PROJECTS = [
+        { code: "PRJ-401", name: "Columbus Substation Expansion" },
+        { code: "PRJ-408", name: "Scioto River Utility Relocation" },
+        { code: "PRJ-412", name: "Westerville BIM Corridor" },
+        { code: "PRJ-419", name: "Northside Transmission Line" }
+      ];
+
+      const COST_CODES = [
+        { code: "CC-110", label: "Site Grading", category: "Civil / Earthwork" },
+        { code: "CC-240", label: "CAD Drafting", category: "Design / Drafting" },
+        { code: "CC-315", label: "BIM Coordination", category: "VDC / Revit" },
+        { code: "CC-402", label: "Field Inspection", category: "QA/QC Field" },
+        { code: "CC-510", label: "Safety & Mobilization", category: "General Conditions" }
+      ];
+
+      const TODAY = new Date().toLocaleDateString("en-CA");
+      const WEEKS = Array.from({ length: 53 }, (_, back) => {
+        const monday = new Date();
+        monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) - back * 7);
+        const days = Array.from({ length: 7 }, (__, i) => {
+          const d = new Date(monday);
+          d.setDate(monday.getDate() + i);
+          return { iso: d.toLocaleDateString("en-CA"), short: d.toLocaleDateString("en-US", { weekday: "short" }) + " " + d.getDate(), date: d };
+        });
+        const show = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        return { id: days[0].iso, label: `${show(days[0].date)} – ${show(days[6].date)}, ${days[6].date.getFullYear()}`, days };
+      });
+
+      function shortHash(seed) {
+        let h = 2166136261;
+        const s = String(seed);
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+        }
+        return (h >>> 0).toString(16).padStart(8, "0").toUpperCase();
+      }
+
+      function nowEtString() {
+        try {
+          return new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          }).format(new Date()) + " ET";
+        } catch (e) {
+          return "Dec 26, 2026, 3:31 PM ET";
+        }
+      }
+
+      function createSeedState() {
+        const entries = [
+          {
+            id: "TS-2601",
+            date: "2026-12-21",
+            projectCode: "PRJ-401",
+            costCode: "CC-110",
+            worker: "Crew A — M. Vance",
+            source: "Slate Field Mobile v2.4",
+            regHours: 8,
+            otHours: 1.5,
+            weather: "36°F Partly Cloudy · Frozen crust until 10 AM",
+            notes: "Rough-graded north transformer pad to -0.2 ft subgrade tolerance. Haul-off trucks cycled 14 loads.",
+            attachments: ["site_photo_04.jpg", "grade_survey_rev2.pdf"],
+            status: "Approved",
+            createdBy: "M. Vance",
+            createdAt: "Dec 21, 2026, 5:18 PM ET",
+            lastModified: "Dec 22, 2026, 9:04 AM ET",
+            deviceTag: "iPad Pro · Field-04",
+            hash: shortHash("TS-2601-PRJ-401-9.5"),
+            history: [
+              { timestamp: "Dec 21, 2026, 5:18 PM ET", actor: "M. Vance", role: "Field Lead", action: "Created", comment: "Logged daily grading report from mobile." },
+              { timestamp: "Dec 21, 2026, 5:25 PM ET", actor: "M. Vance", role: "Field Lead", action: "Submitted", comment: "Sent for PM review." },
+              { timestamp: "Dec 22, 2026, 9:04 AM ET", actor: "S. Novak, PE", role: "Project Manager", action: "Approved", comment: "Verified against survey stake sheet." }
+            ]
+          },
+          {
+            id: "TS-2602",
+            date: "2026-12-22",
+            projectCode: "PRJ-401",
+            costCode: "CC-110",
+            worker: "Crew A — M. Vance",
+            source: "Slate Field Mobile v2.4",
+            regHours: 8,
+            otHours: 0,
+            weather: "41°F Overcast · Firm subgrade",
+            notes: "Completed proof-roll inspection with geotech observer. Placed #57 aggregate base layer.",
+            attachments: ["proof_roll_log.pdf"],
+            status: "Approved",
+            createdBy: "M. Vance",
+            createdAt: "Dec 22, 2026, 4:52 PM ET",
+            lastModified: "Dec 23, 2026, 8:20 AM ET",
+            deviceTag: "iPad Pro · Field-04",
+            hash: shortHash("TS-2602-PRJ-401-8"),
+            history: [
+              { timestamp: "Dec 22, 2026, 4:52 PM ET", actor: "M. Vance", role: "Field Lead", action: "Created", comment: "Aggregate base placement complete." },
+              { timestamp: "Dec 22, 2026, 5:01 PM ET", actor: "M. Vance", role: "Field Lead", action: "Submitted", comment: "" },
+              { timestamp: "Dec 23, 2026, 8:20 AM ET", actor: "S. Novak, PE", role: "Project Manager", action: "Approved", comment: "Geotech sign-off attached." }
+            ]
+          },
+          {
+            id: "TS-2603",
+            date: "2026-12-21",
+            projectCode: "PRJ-408",
+            costCode: "CC-240",
+            worker: "J. Kowalski",
+            source: "CAD Workstation Sync",
+            regHours: 8,
+            otHours: 0,
+            weather: "Office / Remote CAD",
+            notes: "Updated 4-way duct bank plan & profile sheets (Sta. 12+00 to 19+50) per utility locate potholing data.",
+            attachments: ["as_built_cad_pack.dwg"],
+            status: "Approved",
+            createdBy: "J. Kowalski",
+            createdAt: "Dec 21, 2026, 6:05 PM ET",
+            lastModified: "Dec 22, 2026, 10:12 AM ET",
+            deviceTag: "WS-CAD-11 · AutoCAD 2026",
+            hash: shortHash("TS-2603-PRJ-408-8"),
+            history: [
+              { timestamp: "Dec 21, 2026, 6:05 PM ET", actor: "J. Kowalski", role: "CAD Designer", action: "Created", comment: "Synced from CAD workstation." },
+              { timestamp: "Dec 21, 2026, 6:10 PM ET", actor: "J. Kowalski", role: "CAD Designer", action: "Submitted", comment: "Ready for discipline check." },
+              { timestamp: "Dec 22, 2026, 10:12 AM ET", actor: "R. Patel, PE", role: "Dept Lead", action: "Approved", comment: "Cleared for reconciliation." }
+            ]
+          },
+          {
+            id: "TS-2604",
+            date: "2026-12-23",
+            projectCode: "PRJ-408",
+            costCode: "CC-240",
+            worker: "J. Kowalski",
+            source: "CAD Workstation Sync",
+            regHours: 7.5,
+            otHours: 1,
+            weather: "Office / Remote CAD",
+            notes: "Revised crossing detail at fiber conduit junction. Issued Rev B PDF check print.",
+            attachments: ["duct_bank_revB.pdf"],
+            status: "Submitted",
+            createdBy: "J. Kowalski",
+            createdAt: "Dec 23, 2026, 5:45 PM ET",
+            lastModified: "Dec 23, 2026, 5:50 PM ET",
+            deviceTag: "WS-CAD-11 · AutoCAD 2026",
+            hash: shortHash("TS-2604-PRJ-408-8.5"),
+            history: [
+              { timestamp: "Dec 23, 2026, 5:45 PM ET", actor: "J. Kowalski", role: "CAD Designer", action: "Created", comment: "Auto-captured from drawing revision." },
+              { timestamp: "Dec 23, 2026, 5:50 PM ET", actor: "J. Kowalski", role: "CAD Designer", action: "Submitted", comment: "Pending PE sign-off." }
+            ]
+          },
+          {
+            id: "TS-2605",
+            date: "2026-12-22",
+            projectCode: "PRJ-412",
+            costCode: "CC-315",
+            worker: "E. Chen, RA",
+            source: "Manual Web Entry",
+            regHours: 8,
+            otHours: 2,
+            weather: "Office / VDC Lab",
+            notes: "Federated Revit MEP model and resolved 14 hard clashes with structural transfer beams on Level 3.",
+            attachments: ["navis_clash_matrix_w52.xlsx"],
+            status: "Submitted",
+            createdBy: "E. Chen, RA",
+            createdAt: "Dec 22, 2026, 6:30 PM ET",
+            lastModified: "Dec 22, 2026, 6:35 PM ET",
+            deviceTag: "Chrome · Win11-VDC02",
+            hash: shortHash("TS-2605-PRJ-412-10"),
+            history: [
+              { timestamp: "Dec 22, 2026, 6:30 PM ET", actor: "E. Chen, RA", role: "BIM Lead", action: "Created", comment: "2 hrs OT authorized for clash sprint." },
+              { timestamp: "Dec 22, 2026, 6:35 PM ET", actor: "E. Chen, RA", role: "BIM Lead", action: "Submitted", comment: "Submitted with Navisworks export." }
+            ]
+          },
+          {
+            id: "TS-2606",
+            date: "2026-12-24",
+            projectCode: "PRJ-412",
+            costCode: "CC-315",
+            worker: "E. Chen, RA",
+            source: "Manual Web Entry",
+            regHours: 6,
+            otHours: 0,
+            weather: "Office / Remote",
+            notes: "Uploaded coordination viewpoints and updated ceiling hanger families for north corridor.",
+            attachments: ["bim_viewpoints_dec24.pdf"],
+            status: "Draft",
+            createdBy: "E. Chen, RA",
+            createdAt: "Dec 24, 2026, 2:15 PM ET",
+            lastModified: "Dec 24, 2026, 2:15 PM ET",
+            deviceTag: "Chrome · Win11-VDC02",
+            hash: shortHash("TS-2606-PRJ-412-6"),
+            history: [
+              { timestamp: "Dec 24, 2026, 2:15 PM ET", actor: "E. Chen, RA", role: "BIM Lead", action: "Created", comment: "Draft saved before holiday break." }
+            ]
+          },
+          {
+            id: "TS-2607",
+            date: "2026-12-23",
+            projectCode: "PRJ-419",
+            costCode: "CC-402",
+            worker: "T. Morales",
+            source: "Slate Field Mobile v2.4",
+            regHours: 8,
+            otHours: 1.5,
+            weather: "33°F Light Wind · Clear visibility",
+            notes: "Completed pole attachment vertical clearance inspection across structures #14 through #28.",
+            attachments: ["pole_clearance_photos.zip"],
+            status: "Revision Needed",
+            createdBy: "T. Morales",
+            createdAt: "Dec 23, 2026, 5:12 PM ET",
+            lastModified: "Dec 24, 2026, 9:40 AM ET",
+            deviceTag: "Slate Handheld · Field-09",
+            hash: shortHash("TS-2607-PRJ-419-9.5"),
+            history: [
+              { timestamp: "Dec 23, 2026, 5:12 PM ET", actor: "T. Morales", role: "Field Inspector", action: "Created", comment: "Field inspection complete." },
+              { timestamp: "Dec 23, 2026, 5:18 PM ET", actor: "T. Morales", role: "Field Inspector", action: "Submitted", comment: "" },
+              { timestamp: "Dec 24, 2026, 9:40 AM ET", actor: "S. Novak, PE", role: "Project Manager", action: "Revision Requested", comment: "Please split 1.5h OT travel vs. inspection and attach structure #22 measurement." }
+            ]
+          },
+          {
+            id: "TS-2608",
+            date: "2026-12-26",
+            projectCode: "PRJ-419",
+            costCode: "CC-402",
+            worker: "T. Morales",
+            source: "Slate Field Mobile v2.4",
+            regHours: 6.5,
+            otHours: 0,
+            weather: "39°F Cloudy · Dry access road",
+            notes: "Re-verified structure #22 clearance and logged easement gate access condition.",
+            attachments: ["struct_22_clearance.jpg"],
+            status: "Draft",
+            createdBy: "T. Morales",
+            createdAt: "Dec 26, 2026, 1:55 PM ET",
+            lastModified: "Dec 26, 2026, 2:10 PM ET",
+            deviceTag: "Slate Handheld · Field-09",
+            hash: shortHash("TS-2608-PRJ-419-6.5"),
+            history: [
+              { timestamp: "Dec 26, 2026, 1:55 PM ET", actor: "T. Morales", role: "Field Inspector", action: "Created", comment: "Draft follow-up inspection." }
+            ]
+          },
+          {
+            id: "TS-2609",
+            date: "2026-12-21",
+            projectCode: "PRJ-401",
+            costCode: "CC-510",
+            worker: "Crew B — D. Brooks",
+            source: "Slate Field Mobile v2.4",
+            regHours: 4,
+            otHours: 0,
+            weather: "34°F Clear · Site dry",
+            notes: "Morning safety tailboard, arc-flash boundary fencing check, and crane mat staging.",
+            attachments: ["tailboard_sign_dec21.pdf"],
+            status: "Approved",
+            createdBy: "D. Brooks",
+            createdAt: "Dec 21, 2026, 11:30 AM ET",
+            lastModified: "Dec 21, 2026, 3:05 PM ET",
+            deviceTag: "iPhone 15 Pro · Field-02",
+            hash: shortHash("TS-2609-PRJ-401-4"),
+            history: [
+              { timestamp: "Dec 21, 2026, 11:30 AM ET", actor: "D. Brooks", role: "Safety Lead", action: "Created", comment: "Mobilization & safety sign-off." },
+              { timestamp: "Dec 21, 2026, 11:35 AM ET", actor: "D. Brooks", role: "Safety Lead", action: "Submitted", comment: "" },
+              { timestamp: "Dec 21, 2026, 3:05 PM ET", actor: "S. Novak, PE", role: "Project Manager", action: "Approved", comment: "Verified." }
+            ]
+          },
+          {
+            id: "TS-2610",
+            date: "2026-12-26",
+            projectCode: "PRJ-408",
+            costCode: "CC-510",
+            worker: "Crew B — D. Brooks",
+            source: "Manual Web Entry",
+            regHours: 5,
+            otHours: 1,
+            weather: "39°F Overcast · Damp trench edge",
+            notes: "Winter dewatering pump setup and traffic control cone adjustment along Scioto trail crossing.",
+            attachments: ["dewatering_setup_01.jpg"],
+            status: "Draft",
+            createdBy: "D. Brooks",
+            createdAt: "Dec 26, 2026, 2:40 PM ET",
+            lastModified: "Dec 26, 2026, 2:40 PM ET",
+            deviceTag: "Edge · Field-Laptop-03",
+            hash: shortHash("TS-2610-PRJ-408-6"),
+            history: [
+              { timestamp: "Dec 26, 2026, 2:40 PM ET", actor: "D. Brooks", role: "Safety Lead", action: "Created", comment: "Saturday mobilization draft." }
+            ]
+          }
+        ];
+
+        const audit = [
+          { id: "AUD-101", timestamp: "Dec 26, 2026, 2:40 PM ET", action: "Created", entryId: "TS-2610", actor: "D. Brooks", details: "Created Draft entry (PRJ-408 / CC-510, 5.0h Reg, 1.0h OT)" },
+          { id: "AUD-102", timestamp: "Dec 26, 2026, 1:55 PM ET", action: "Created", entryId: "TS-2608", actor: "T. Morales", details: "Created Draft entry (PRJ-419 / CC-402, 6.5h Reg)" },
+          { id: "AUD-103", timestamp: "Dec 24, 2026, 2:15 PM ET", action: "Created", entryId: "TS-2606", actor: "E. Chen, RA", details: "Created Draft entry (PRJ-412 / CC-315, 6.0h Reg)" },
+          { id: "AUD-104", timestamp: "Dec 24, 2026, 9:40 AM ET", action: "Revision Requested", entryId: "TS-2607", actor: "S. Novak, PE", details: "Flagged Revision Needed — split 1.5h OT travel vs inspection" },
+          { id: "AUD-105", timestamp: "Dec 23, 2026, 5:50 PM ET", action: "Submitted", entryId: "TS-2604", actor: "J. Kowalski", details: "Submitted entry for PE review (Gate Hold active)" },
+          { id: "AUD-106", timestamp: "Dec 23, 2026, 8:20 AM ET", action: "Approved", entryId: "TS-2602", actor: "S. Novak, PE", details: "Approved TS-2602 — 8.0h released to Reconciliation Gate" },
+          { id: "AUD-107", timestamp: "Dec 22, 2026, 6:35 PM ET", action: "Submitted", entryId: "TS-2605", actor: "E. Chen, RA", details: "Submitted BIM clash sprint entry (8.0h Reg, 2.0h OT)" },
+          { id: "AUD-108", timestamp: "Dec 22, 2026, 10:12 AM ET", action: "Approved", entryId: "TS-2603", actor: "R. Patel, PE", details: "Approved TS-2603 — 8.0h released to Reconciliation Gate" },
+          { id: "AUD-109", timestamp: "Dec 22, 2026, 9:04 AM ET", action: "Approved", entryId: "TS-2601", actor: "S. Novak, PE", details: "Approved TS-2601 — 9.5h released to Reconciliation Gate" },
+          { id: "AUD-110", timestamp: "Dec 21, 2026, 3:05 PM ET", action: "Approved", entryId: "TS-2609", actor: "S. Novak, PE", details: "Approved TS-2609 — 4.0h released to Reconciliation Gate" }
+        ];
+
+        return {
+          weekIndex: 0,
+          projectFilter: "ALL",
+          statusFilter: "ALL",
+          activeTab: "grid",
+          selectedId: "TS-2601",
+          auditSearch: "",
+          auditType: "ALL",
+          entries,
+          audit
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createSeedState();
+          const parsed = JSON.parse(raw);
+          return { ...createSeedState(), ...parsed };
+        } catch (e) {
+          return createSeedState();
+        }
+      }
+
+      let state = loadState();
+      let pendingConfirmAction = null;
+      let pendingRevisionId = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { /* ignore quota errors */ }
+      }
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getProject(code) {
+        return PROJECTS.find((p) => p.code === code) || { code, name: code };
+      }
+
+      function getCostCode(code) {
+        return COST_CODES.find((c) => c.code === code) || { code, label: code, category: "General" };
+      }
+
+      function badgeClass(status) {
+        if (status === "Approved") return "badge-approved";
+        if (status === "Submitted") return "badge-submitted";
+        if (status === "Revision Needed") return "badge-revision";
+        return "badge-draft";
+      }
+
+      function toast(msg, color = "#10B981") {
+        const wrap = document.getElementById("toastWrap");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${color};flex-shrink:0;"></span><span>${esc(msg)}</span>`;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2800);
+      }
+
+      function addAudit(action, entryId, actor, details) {
+        state.audit.unshift({
+          id: "AUD-" + String(Date.now()).slice(-6),
+          timestamp: nowEtString(),
+          action,
+          entryId,
+          actor,
+          details
+        });
+      }
+
+      function getCurrentWeek() {
+        return WEEKS[state.weekIndex] || WEEKS[0];
+      }
+
+      function getWeekEntries() {
+        const week = getCurrentWeek();
+        const isoSet = new Set(week.days.map((d) => d.iso));
+        return state.entries.filter((e) => isoSet.has(e.date));
+      }
+
+      function getFilteredEntries() {
+        return getWeekEntries().filter((e) => {
+          if (state.projectFilter !== "ALL" && e.projectCode !== state.projectFilter) return false;
+          if (state.statusFilter !== "ALL" && e.status !== state.statusFilter) return false;
+          return true;
+        });
+      }
+
+      function populateDropdowns() {
+        const pf = document.getElementById("projectFilter");
+        pf.innerHTML = `<option value="ALL">All Projects</option>` +
+          PROJECTS.map((p) => `<option value="${p.code}">${p.code} — ${esc(p.name)}</option>`).join("");
+        pf.value = state.projectFilter;
+
+        document.getElementById("formProject").innerHTML = PROJECTS.map(
+          (p) => `<option value="${p.code}">${p.code} — ${esc(p.name)}</option>`
+        ).join("");
+
+        document.getElementById("formCostCode").innerHTML = COST_CODES.map(
+          (c) => `<option value="${c.code}">${c.code} — ${esc(c.label)}</option>`
+        ).join("");
+      }
+
+      /* =================================================================
+         Render: Reconciliation Gate Banner
+      ================================================================= */
+      function renderGateBanner() {
+        const weekEntries = getWeekEntries().filter(
+          (e) => state.projectFilter === "ALL" || e.projectCode === state.projectFilter
+        );
+
+        let draftCnt = 0, draftHrs = 0;
+        let subCnt = 0, subHrs = 0;
+        let appCnt = 0, appHrs = 0;
+        let revHrs = 0, releasedHrs = 0;
+        let totalReg = 0, totalOt = 0;
+
+        weekEntries.forEach((e) => {
+          const r = Number(e.regHours) || 0;
+          const o = Number(e.otHours) || 0;
+          const tot = r + o;
+          totalReg += r;
+          totalOt += o;
+          if (e.status === "Draft") { draftCnt++; draftHrs += tot; }
+          else if (e.status === "Submitted") { subCnt++; subHrs += tot; }
+          else if (e.status === "Approved") { appCnt++; appHrs += tot; if (!window.slateSaved || window.slateSaved(e.id)) releasedHrs += tot; }
+          else { revHrs += tot; }
+        });
+
+        const blockedHrs = draftHrs + subHrs + revHrs + (appHrs - releasedHrs);
+        const banner = document.getElementById("gateBanner");
+        banner.classList.toggle("all-clear", blockedHrs === 0 && appHrs > 0);
+
+        document.getElementById("stDraftCnt").textContent = draftCnt;
+        document.getElementById("stDraftHrs").textContent = draftHrs.toFixed(1) + " h";
+        document.getElementById("stSubCnt").textContent = subCnt;
+        document.getElementById("stSubHrs").textContent = subHrs.toFixed(1) + " h";
+        document.getElementById("stAppCnt").textContent = appCnt;
+        document.getElementById("stAppHrs").textContent = appHrs.toFixed(1) + " h";
+        document.getElementById("stReconHrs").textContent = releasedHrs.toFixed(1) + " h";
+
+        document.getElementById("mRegHrs").textContent = totalReg.toFixed(1);
+        document.getElementById("mOtHrs").textContent = totalOt.toFixed(1);
+        document.getElementById("mEligibleHrs").textContent = releasedHrs.toFixed(1);
+        document.getElementById("mBlockedHrs").textContent = blockedHrs.toFixed(1);
+      }
+
+      /* =================================================================
+         Render: Weekly Timesheet Grid
+      ================================================================= */
+      function renderGrid(filtered) {
+        const week = getCurrentWeek();
+        const head = document.getElementById("gridHead");
+        const body = document.getElementById("gridBody");
+        const foot = document.getElementById("gridFoot");
+
+        head.innerHTML = `<tr>
+          <th class="col-left">Project / Cost Code</th>
+          ${week.days.map((d) => `<th>${d.short}</th>`).join("")}
+          <th>Reg</th>
+          <th>OT</th>
+          <th>Status</th>
+        </tr>`;
+
+        // Group by projectCode + costCode
+        const groups = new Map();
+        filtered.forEach((e) => {
+          const key = `${e.projectCode}__${e.costCode}`;
+          if (!groups.has(key)) groups.set(key, { projectCode: e.projectCode, costCode: e.costCode, items: [] });
+          groups.get(key).items.push(e);
+        });
+
+        if (groups.size === 0) {
+          body.innerHTML = `<tr><td colspan="11" class="empty-state">No entries match the current week and filters. Click "+ Add Entry" to log hours.</td></tr>`;
+          foot.innerHTML = "";
+          return;
+        }
+
+        const dayRegTotals = week.days.map(() => 0);
+        const dayOtTotals = week.days.map(() => 0);
+        let grandReg = 0, grandOt = 0;
+
+        const rowsHtml = Array.from(groups.values()).map((g) => {
+          const p = getProject(g.projectCode);
+          const cc = getCostCode(g.costCode);
+          let rowReg = 0, rowOt = 0;
+          const isRowSelected = g.items.some((x) => x.id === state.selectedId);
+
+          // Rollup status badge for row
+          const statuses = new Set(g.items.map((x) => x.status));
+          let rowStatus = "Approved";
+          if (statuses.has("Revision Needed")) rowStatus = "Revision Needed";
+          else if (statuses.has("Draft")) rowStatus = "Draft";
+          else if (statuses.has("Submitted")) rowStatus = "Submitted";
+
+          const cellsHtml = week.days.map((d, idx) => {
+            const match = g.items.find((x) => x.date === d.iso);
+            if (!match) {
+              return `<td>
+                <button type="button" class="cell-btn cell-empty" data-quick-add="${d.iso}|${g.projectCode}|${g.costCode}" title="Log entry for ${d.short}">+ Log</button>
+              </td>`;
+            }
+            const r = Number(match.regHours) || 0;
+            const o = Number(match.otHours) || 0;
+            rowReg += r; rowOt += o;
+            dayRegTotals[idx] += r; dayOtTotals[idx] += o;
+            const sel = match.id === state.selectedId ? "cell-selected" : "";
+            const app = match.status === "Approved" ? "cell-approved" : "";
+            const lockIcon = match.status === "Approved" ? "🔒 " : "";
+            return `<td>
+              <button type="button" class="cell-btn has-data ${sel} ${app}" data-select-id="${match.id}" title="${match.id} (${match.status})">
+                <span class="cell-reg">${lockIcon}${r.toFixed(1)}</span>
+                ${o > 0 ? `<span class="cell-ot">+${o.toFixed(1)} OT</span>` : ""}
+              </button>
+            </td>`;
+          }).join("");
+
+          grandReg += rowReg;
+          grandOt += rowOt;
+
+          return `<tr class="${isRowSelected ? "row-selected" : ""}">
+            <td class="col-left">
+              <div class="proj-line">${esc(p.code)} — ${esc(p.name)}</div>
+              <div class="cc-line">${esc(cc.code)} · ${esc(cc.label)}</div>
+            </td>
+            ${cellsHtml}
+            <td class="mono">${rowReg.toFixed(1)}</td>
+            <td class="mono text-amber">${rowOt > 0 ? rowOt.toFixed(1) : "—"}</td>
+            <td><span class="badge ${badgeClass(rowStatus)}">${esc(rowStatus)}</span></td>
+          </tr>`;
+        }).join("");
+
+        body.innerHTML = rowsHtml;
+
+        foot.innerHTML = `<tr>
+          <td class="col-left">Daily Totals (Reg / OT)</td>
+          ${week.days.map((_, i) => `<td>${dayRegTotals[i].toFixed(1)}${dayOtTotals[i] > 0 ? `<div class="cell-ot">+${dayOtTotals[i].toFixed(1)}</div>` : ""}</td>`).join("")}
+          <td>${grandReg.toFixed(1)}</td>
+          <td class="text-amber">${grandOt.toFixed(1)}</td>
+          <td>${(grandReg + grandOt).toFixed(1)} h</td>
+        </tr>`;
+
+        body.querySelectorAll("[data-select-id]").forEach((btn) => {
+          btn.addEventListener("click", () => selectEntry(btn.getAttribute("data-select-id")));
+        });
+
+        body.querySelectorAll("[data-quick-add]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [date, proj, cc] = btn.getAttribute("data-quick-add").split("|");
+            openEntryModal(null, { date, projectCode: proj, costCode: cc });
+          });
+        });
+      }
+
+      /* =================================================================
+         Render: Daily Field Reports (Work Log)
+      ================================================================= */
+      function renderReports(filtered) {
+        const list = document.getElementById("reportList");
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="panel-card empty-state">No daily field reports match the current filters.</div>`;
+          return;
+        }
+
+        const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date));
+        list.innerHTML = sorted.map((e) => {
+          const p = getProject(e.projectCode);
+          const cc = getCostCode(e.costCode);
+          const sel = e.id === state.selectedId ? "selected" : "";
+          const canEdit = e.status === "Draft" || e.status === "Revision Needed";
+
+          return `<article class="report-card ${sel}" data-card-select="${e.id}">
+            <div class="report-head">
+              <div>
+                <div class="report-meta">
+                  <span class="mono" style="color:var(--cyan); font-weight:600;">${esc(e.id)}</span>
+                  <span>•</span>
+                  <span class="mono">${esc(e.date)}</span>
+                  <span>•</span>
+                  <strong>${esc(e.worker)}</strong>
+                  <span>•</span>
+                  <span>${esc(p.code)} (${esc(cc.code)})</span>
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${esc(e.weather || "Standard conditions")}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="mono" style="font-weight:600;">${Number(e.regHours).toFixed(1)}h Reg${e.otHours > 0 ? ` <span class="text-amber">+${Number(e.otHours).toFixed(1)}h OT</span>` : ""}</span>
+                <span class="badge ${badgeClass(e.status)}">${esc(e.status)}</span>
+              </div>
+            </div>
+
+            <p class="report-notes">${esc(e.notes || "No work notes recorded.")}</p>
+
+            ${e.attachments && e.attachments.length ? `
+              <div class="chip-row">
+                ${e.attachments.map((f) => `<span class="attach-chip">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                  ${esc(f)}
+                </span>`).join("")}
+              </div>
+            ` : ""}
+
+            <div class="report-footer">
+              <span style="font-size:11px; color:var(--text-muted);">Source: ${esc(e.source)}</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${canEdit ? `<button type="button" class="btn btn-sm" data-action="edit" data-id="${e.id}">Edit Draft</button>` : ""}
+                ${canEdit ? `<button type="button" class="btn btn-sm btn-amber" data-action="submit" data-id="${e.id}">Submit for Approval</button>` : ""}
+                ${e.status === "Submitted" ? `<button type="button" class="btn btn-sm btn-emerald" data-action="approve" data-id="${e.id}">Approve</button>` : ""}
+                ${e.status === "Submitted" ? `<button type="button" class="btn btn-sm btn-red" data-action="revise" data-id="${e.id}">Request Revision</button>` : ""}
+                <button type="button" class="btn btn-sm" data-action="inspect" data-id="${e.id}">Inspect</button>
+              </div>
+            </div>
+          </article>`;
+        }).join("");
+
+        list.querySelectorAll("[data-card-select]").forEach((card) => {
+          card.addEventListener("click", (ev) => {
+            if (ev.target.closest("[data-action]")) return;
+            selectEntry(card.getAttribute("data-card-select"));
+          });
+        });
+
+        list.querySelectorAll("[data-action]").forEach((btn) => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const act = btn.getAttribute("data-action");
+            const id = btn.getAttribute("data-id");
+            if (act === "inspect") selectEntry(id);
+            else if (act === "edit") openEntryModal(id);
+            else if (act === "submit") transitionEntry(id, "Submitted", "Submitted for PM approval.");
+            else if (act === "approve") transitionEntry(id, "Approved", "Approved and cleared for Financial Reconciliation.");
+            else if (act === "revise") openRevisionModal(id);
+          });
+        });
+      }
+
+      /* =================================================================
+         Render: Audit Trail
+      ================================================================= */
+      function renderAudit() {
+        const q = (state.auditSearch || "").trim().toLowerCase();
+        const typeFilter = state.auditType || "ALL";
+        const body = document.getElementById("auditBody");
+
+        const items = state.audit.filter((a) => {
+          if (typeFilter !== "ALL" && a.action !== typeFilter) return false;
+          if (!q) return true;
+          return `${a.entryId} ${a.actor} ${a.action} ${a.details}`.toLowerCase().includes(q);
+        });
+
+        document.getElementById("tabCntAudit").textContent = state.audit.length;
+
+        if (!items.length) {
+          body.innerHTML = `<tr><td colspan="5" class="empty-state">No audit records match your search.</td></tr>`;
+          return;
+        }
+
+        body.innerHTML = items.map((a) => `<tr>
+          <td class="mono" style="color:var(--text-secondary); white-space:nowrap;">${esc(a.timestamp)}</td>
+          <td><span class="badge ${a.action === "Approved" ? "badge-approved" : a.action === "Revision Requested" || a.action === "Deleted" ? "badge-revision" : a.action === "Submitted" ? "badge-submitted" : "badge-draft"}">${esc(a.action)}</span></td>
+          <td class="mono" style="color:var(--cyan);">${esc(a.entryId)}</td>
+          <td>${esc(a.actor)}</td>
+          <td>${esc(a.details)}</td>
+        </tr>`).join("");
+      }
+
+      /* =================================================================
+         Render: Right-Side Inspector Panel
+      ================================================================= */
+      function renderInspector() {
+        const container = document.getElementById("inspectorContent");
+        const entry = state.entries.find((e) => e.id === state.selectedId);
+
+        if (!entry) {
+          container.innerHTML = `<div class="empty-state" style="padding:60px 16px;">Select any cell in the Weekly Timesheet Grid or a Daily Field Report card to inspect provenance, cost code, attachments, and approval history.</div>`;
+          return;
+        }
+
+        const p = getProject(entry.projectCode);
+        const cc = getCostCode(entry.costCode);
+        const canEdit = entry.status === "Draft" || entry.status === "Revision Needed";
+
+        let gateClass = "blocked";
+        let gateText = "BLOCKED — Approval Required";
+        if (entry.status === "Approved" && window.slateSaved && !window.slateSaved(entry.id)) {
+          gateText = "NOT RELEASED — Save to Slate first";
+        } else if (entry.status === "Approved") {
+          gateClass = "eligible";
+          gateText = "ELIGIBLE — Reconciliation Ready";
+        } else if (entry.status === "Revision Needed") {
+          gateClass = "rejected";
+          gateText = "BLOCKED — Revision Requested";
+        }
+
+        container.innerHTML = `
+          <div class="inspector-header">
+            <div>
+              <div class="insp-id">${esc(entry.id)}</div>
+              <div class="insp-title">${esc(p.name)}</div>
+            </div>
+            <span class="badge ${badgeClass(entry.status)}">${esc(entry.status)}</span>
+          </div>
+
+          <div class="gate-status-box ${gateClass}" style="margin-top:12px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              ${entry.status === "Approved"
+                ? `<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>`
+                : `<rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>`}
+            </svg>
+            <span>${gateText}</span>
+          </div>
+
+          <div class="insp-section" style="margin-top:14px;">
+            <div class="insp-section-title">Provenance &amp; Source</div>
+            <div class="kv-grid">
+              <span class="kv-k">Source System</span><span class="kv-v">${esc(entry.source)}</span>
+              <span class="kv-k">Created By</span><span class="kv-v">${esc(entry.createdBy)}</span>
+              <span class="kv-k">Created At</span><span class="kv-v mono" style="font-size:11px;">${esc(entry.createdAt)}</span>
+              <span class="kv-k">Last Modified</span><span class="kv-v mono" style="font-size:11px;">${esc(entry.lastModified)}</span>
+              <span class="kv-k">Device/Session</span><span class="kv-v mono" style="font-size:11px;">${esc(entry.deviceTag || "Web Session")}</span>
+              <span class="kv-k">Integrity Hash</span><span class="kv-v mono" style="color:var(--cyan);">#${esc(entry.hash)}</span>
+            </div>
+          </div>
+
+          <div class="insp-section" style="margin-top:12px;">
+            <div class="insp-section-title">Assignment</div>
+            <div class="kv-grid">
+              <span class="kv-k">Project</span><span class="kv-v">${esc(p.code)} — ${esc(p.name)}</span>
+              <span class="kv-k">Cost Code</span><span class="kv-v mono">${esc(cc.code)} · ${esc(cc.label)}</span>
+              <span class="kv-k">Category</span><span class="kv-v">${esc(cc.category)}</span>
+              <span class="kv-k">Work Date</span><span class="kv-v mono">${esc(entry.date)}</span>
+              <span class="kv-k">Worker / Crew</span><span class="kv-v">${esc(entry.worker)}</span>
+              <span class="kv-k">Regular Hours</span><span class="kv-v mono">${Number(entry.regHours).toFixed(1)} h</span>
+              <span class="kv-k">Overtime Hours</span><span class="kv-v mono text-amber">${Number(entry.otHours).toFixed(1)} h</span>
+            </div>
+          </div>
+
+          <div class="insp-section" style="margin-top:12px;">
+            <div class="insp-section-title">Notes &amp; Attachments ${canEdit ? "" : "(Locked)"}</div>
+            <div style="font-size:12px; color:var(--text-primary);">${esc(entry.notes || "No notes.")}</div>
+            <div class="chip-row" style="margin-top:6px;">
+              ${(entry.attachments || []).length
+                ? entry.attachments.map((f, i) => `
+                  <span class="attach-chip">
+                    ${esc(f)}
+                    ${canEdit ? `<button type="button" data-rm-attach="${i}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:0 0 0 2px;" title="Remove">×</button>` : ""}
+                  </span>`).join("")
+                : `<span style="font-size:11px; color:var(--text-muted);">No attachments</span>`
+              }
+            </div>
+            ${canEdit ? `
+              <div style="display:flex; gap:6px; margin-top:6px;">
+                <input type="text" class="input-control" id="inspAddAttachInput" placeholder="Add attachment filename..." style="flex:1; padding:4px 8px; font-size:11.5px;" />
+                <button type="button" class="btn btn-sm" id="btnInspAddAttach">Add</button>
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="insp-section" style="margin-top:12px;">
+            <div class="insp-section-title">Approval History</div>
+            <div class="timeline">
+              ${(entry.history || []).map((h) => {
+                const dc = h.action === "Approved" ? "approved" : h.action.includes("Revision") ? "revision" : h.action === "Submitted" ? "submitted" : "draft";
+                return `<div class="tl-item">
+                  <span class="tl-dot ${dc}"></span>
+                  <div class="tl-action">${esc(h.action)}</div>
+                  <div class="tl-meta">${esc(h.timestamp)} · ${esc(h.actor)} (${esc(h.role)})</div>
+                  ${h.comment ? `<div class="tl-comment">"${esc(h.comment)}"</div>` : ""}
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="insp-actions" style="margin-top:12px;">
+            <button type="button" class="btn" id="btnInspEdit" ${canEdit ? "" : "disabled"}>Edit Entry</button>
+            <button type="button" class="btn btn-amber" id="btnInspSubmit" ${canEdit ? "" : "disabled"}>Submit</button>
+            <button type="button" class="btn btn-emerald" id="btnInspApprove" ${entry.status === "Submitted" ? "" : "disabled"}>Approve</button>
+            <button type="button" class="btn btn-red" id="btnInspRevise" ${entry.status === "Submitted" ? "" : "disabled"}>Req. Revision</button>
+            ${entry.status === "Draft" ? `<button type="button" class="btn btn-red" id="btnInspDelete" style="grid-column:1 / -1;">Delete Draft</button>` : ""}
+          </div>
+        `;
+
+        // Wire Inspector actions
+        const addAttBtn = document.getElementById("btnInspAddAttach");
+        if (addAttBtn) {
+          addAttBtn.addEventListener("click", () => {
+            const val = document.getElementById("inspAddAttachInput").value.trim();
+            if (!val) return;
+            if (!entry.attachments) entry.attachments = [];
+            entry.attachments.push(val);
+            entry.lastModified = nowEtString();
+            addAudit("Attachment Added", entry.id, "Current User", `Added attachment "${val}"`);
+            saveState();
+            renderAll();
+            toast(`Attached ${val}`);
+          });
+        }
+
+        container.querySelectorAll("[data-rm-attach]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-rm-attach"));
+            const removed = entry.attachments.splice(idx, 1)[0];
+            entry.lastModified = nowEtString();
+            addAudit("Edited", entry.id, "Current User", `Removed attachment "${removed}"`);
+            saveState();
+            renderAll();
+          });
+        });
+
+        document.getElementById("btnInspEdit")?.addEventListener("click", () => openEntryModal(entry.id));
+        document.getElementById("btnInspSubmit")?.addEventListener("click", () => transitionEntry(entry.id, "Submitted", "Submitted from Inspector."));
+        document.getElementById("btnInspApprove")?.addEventListener("click", () => transitionEntry(entry.id, "Approved", "Approved from Inspector — Reconciliation eligible."));
+        document.getElementById("btnInspRevise")?.addEventListener("click", () => openRevisionModal(entry.id));
+        document.getElementById("btnInspDelete")?.addEventListener("click", () => {
+          openConfirmModal(`Delete Draft ${entry.id}?`, "This will permanently remove this draft entry from local storage.", () => {
+            state.entries = state.entries.filter((x) => x.id !== entry.id);
+            addAudit("Deleted", entry.id, "Current User", `Deleted draft entry ${entry.id}`);
+            state.selectedId = state.entries[0]?.id || null;
+            saveState();
+            renderAll();
+            toast(`Deleted draft ${entry.id}`, "#EF4444");
+          });
+        });
+      }
+
+      /* =================================================================
+         Master Render & Actions
+      ================================================================= */
+      function renderAll() {
+        document.getElementById("weekLabel").textContent = getCurrentWeek().label;
+        document.getElementById("projectFilter").value = state.projectFilter;
+
+        document.querySelectorAll("#statusPills .status-pill").forEach((pill) => {
+          pill.classList.toggle("active", pill.getAttribute("data-status") === state.statusFilter);
+        });
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === state.activeTab);
+        });
+
+        document.getElementById("view-grid").style.display = state.activeTab === "grid" ? "block" : "none";
+        document.getElementById("view-reports").style.display = state.activeTab === "reports" ? "block" : "none";
+        document.getElementById("view-audit").style.display = state.activeTab === "audit" ? "block" : "none";
+
+        const filtered = getFilteredEntries();
+        document.getElementById("tabCntGrid").textContent = filtered.length;
+        document.getElementById("tabCntReports").textContent = filtered.length;
+        document.getElementById("showingCountLabel").textContent = `Showing ${filtered.length} entr${filtered.length === 1 ? "y" : "ies"}`;
+
+        renderGateBanner();
+        renderGrid(filtered);
+        renderReports(filtered);
+        renderAudit();
+        renderInspector();
+      }
+
+      function selectEntry(id) {
+        state.selectedId = id;
+        saveState();
+        renderAll();
+      }
+
+      function transitionEntry(id, newStatus, comment, actionName) {
+        const entry = state.entries.find((e) => e.id === id);
+        if (!entry) return;
+        const ts = nowEtString();
+        entry.status = newStatus;
+        entry.lastModified = ts;
+        entry.hash = shortHash(`${entry.id}-${entry.status}-${entry.regHours}-${entry.otHours}-${ts}`);
+
+        const actor = "You";
+        const role = newStatus === "Approved" || newStatus === "Revision Needed" ? "Local approval record — not a payroll authorization" : "Local user";
+        const actLabel = actionName || (newStatus === "Revision Needed" ? "Revision Requested" : newStatus);
+
+        entry.history.push({ timestamp: ts, actor, role, action: actLabel, comment });
+        addAudit(actLabel, entry.id, actor, `${actLabel}: ${comment || entry.projectCode}`);
+        saveState();
+        renderAll();
+
+        const toastColor = newStatus === "Approved" ? "#10B981" : newStatus === "Revision Needed" ? "#EF4444" : "#06B6D4";
+        toast(`${entry.id} → ${newStatus}`, toastColor);
+      }
+
+      /* =================================================================
+         Modals
+      ================================================================= */
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+        pendingConfirmAction = null;
+        pendingRevisionId = null;
+      }
+
+      function openConfirmModal(title, msg, onOk) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = msg;
+        pendingConfirmAction = onOk;
+        document.getElementById("confirmModal").classList.add("open");
+      }
+
+      function openRevisionModal(id) {
+        pendingRevisionId = id;
+        document.getElementById("revCommentInput").value = "";
+        document.getElementById("revisionModal").classList.add("open");
+      }
+
+      function openEntryModal(editId, defaults = null) {
+        const title = document.getElementById("entryModalTitle");
+        const idField = document.getElementById("formEntryId");
+        const saveBtn = document.getElementById("btnSaveEntry");
+
+        if (editId) {
+          const e = state.entries.find((x) => x.id === editId);
+          if (!e) return;
+          title.textContent = `Edit Entry — ${e.id}`;
+          saveBtn.textContent = "Save Changes";
+          idField.value = e.id;
+          document.getElementById("formDate").value = e.date;
+          document.getElementById("formWorker").value = e.worker;
+          document.getElementById("formProject").value = e.projectCode;
+          document.getElementById("formCostCode").value = e.costCode;
+          document.getElementById("formSource").value = e.source;
+          document.getElementById("formReg").value = e.regHours;
+          document.getElementById("formOt").value = e.otHours;
+          document.getElementById("formWeather").value = e.weather || "";
+          document.getElementById("formNotes").value = e.notes || "";
+          document.getElementById("formAttachInput").value = (e.attachments || []).join(", ");
+        } else {
+          title.textContent = "Add Timesheet & Field Entry";
+          saveBtn.textContent = "Save as Draft";
+          idField.value = "";
+          const week = getCurrentWeek();
+          document.getElementById("formDate").value = (defaults && defaults.date) || (week.days.some((d) => d.iso === TODAY) ? TODAY : week.days[0].iso);
+          document.getElementById("formDate").max = TODAY;
+          document.getElementById("formWorker").value = "";
+          document.getElementById("formProject").value = (defaults && defaults.projectCode) || PROJECTS[0].code;
+          document.getElementById("formCostCode").value = (defaults && defaults.costCode) || COST_CODES[0].code;
+          document.getElementById("formSource").value = "Manual Web Entry";
+          document.getElementById("formReg").value = "";
+          document.getElementById("formOt").value = "0";
+          document.getElementById("formWeather").value = "";
+          document.getElementById("formNotes").value = "";
+          document.getElementById("formAttachInput").value = "";
+        }
+        document.getElementById("entryModal").classList.add("open");
+      }
+
+      function openReconModal() {
+        const weekEntries = getWeekEntries().filter(
+          (e) => state.projectFilter === "ALL" || e.projectCode === state.projectFilter
+        );
+        const approved = weekEntries.filter((e) => e.status === "Approved" && (!window.slateSaved || window.slateSaved(e.id)));
+        const excludedCount = weekEntries.length - approved.length;
+
+        const payload = {
+          gate: "FINANCIAL_RECONCILIATION_EXPORT",
+          approval: "Recorded in Slate by the user; not a payroll authorization",
+          week: getCurrentWeek().label,
+          generatedAt: nowEtString(),
+          eligibleEntryCount: approved.length,
+          excludedUnapprovedCount: excludedCount,
+          totalApprovedRegHours: approved.reduce((s, e) => s + (Number(e.regHours) || 0), 0),
+          totalApprovedOtHours: approved.reduce((s, e) => s + (Number(e.otHours) || 0), 0),
+          records: approved.map((e) => ({
+            id: e.id,
+            date: e.date,
+            projectCode: e.projectCode,
+            costCode: e.costCode,
+            worker: e.worker,
+            regHours: Number(e.regHours) || 0,
+            otHours: Number(e.otHours) || 0,
+            integrityHash: e.hash
+          }))
+        };
+
+        document.getElementById("reconSummary").innerHTML =
+          `Passing <strong class="text-emerald">${approved.length} Approved</strong> entries to reconciliation. Strictly excluding <strong class="text-amber">${excludedCount}</strong> Draft/Submitted/Revision Needed entries.`;
+
+        document.getElementById("reconTableBody").innerHTML = approved.length
+          ? approved.map((e) => `<tr>
+              <td class="mono" style="color:var(--cyan);">${esc(e.id)}</td>
+              <td class="mono">${esc(e.date)}</td>
+              <td>${esc(e.projectCode)}</td>
+              <td class="mono">${esc(e.costCode)}</td>
+              <td class="mono">${Number(e.regHours).toFixed(1)}</td>
+              <td class="mono text-amber">${Number(e.otHours).toFixed(1)}</td>
+              <td class="mono">#${esc(e.hash)}</td>
+            </tr>`).join("")
+          : `<tr><td colspan="7" class="empty-state">No Approved entries eligible for reconciliation in this view.</td></tr>`;
+
+        document.getElementById("reconJsonBox").textContent = JSON.stringify(payload, null, 2);
+        addAudit("Gate Check", "SYSTEM", "Current User", `Previewed reconciliation payload (${approved.length} approved, ${excludedCount} blocked)`);
+        saveState();
+        renderAudit();
+        document.getElementById("reconModal").classList.add("open");
+      }
+
+      /* =================================================================
+         Download Helper
+      ================================================================= */
+      function downloadJson(filename, obj) {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      /* =================================================================
+         Event Listeners & Clock
+      ================================================================= */
+      function updateClock() {
+        try {
+          const t = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit"
+          }).format(new Date());
+          document.getElementById("etClock").textContent = `${t} ET`;
+        } catch (e) {
+          document.getElementById("etClock").textContent = "ET Active";
+        }
+      }
+
+      document.getElementById("btnPrevWeek").addEventListener("click", () => {
+        if (state.weekIndex < WEEKS.length - 1) {
+          state.weekIndex++;
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById("btnNextWeek").addEventListener("click", () => {
+        if (state.weekIndex > 0) {
+          state.weekIndex--;
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById("projectFilter").addEventListener("change", (e) => {
+        state.projectFilter = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      document.querySelectorAll("#statusPills .status-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          state.statusFilter = pill.getAttribute("data-status");
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.getAttribute("data-tab");
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById("btnJumpAudit").addEventListener("click", () => {
+        state.activeTab = "audit";
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("btnAddEntry").addEventListener("click", () => openEntryModal(null));
+      document.getElementById("btnCloseEntryModal").addEventListener("click", closeAllModals);
+      document.getElementById("btnCancelEntryModal").addEventListener("click", closeAllModals);
+
+      document.getElementById("formFilePicker").addEventListener("change", (e) => {
+        const names = Array.from(e.target.files || []).map((f) => f.name);
+        if (!names.length) return;
+        const inp = document.getElementById("formAttachInput");
+        const existing = inp.value.trim();
+        inp.value = existing ? `${existing}, ${names.join(", ")}` : names.join(", ");
+      });
+
+      document.getElementById("entryForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("formEntryId").value;
+        const ts = nowEtString();
+        const attachList = document.getElementById("formAttachInput").value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const data = {
+          date: document.getElementById("formDate").value,
+          worker: document.getElementById("formWorker").value.trim(),
+          projectCode: document.getElementById("formProject").value,
+          costCode: document.getElementById("formCostCode").value,
+          source: document.getElementById("formSource").value,
+          regHours: parseFloat(document.getElementById("formReg").value) || 0,
+          otHours: parseFloat(document.getElementById("formOt").value) || 0,
+          weather: document.getElementById("formWeather").value.trim(),
+          notes: document.getElementById("formNotes").value.trim(),
+          attachments: attachList
+        };
+
+        if (editId) {
+          const entry = state.entries.find((x) => x.id === editId);
+          if (entry) {
+            Object.assign(entry, data);
+            entry.lastModified = ts;
+            entry.hash = shortHash(`${entry.id}-${entry.regHours}-${entry.otHours}-${ts}`);
+            entry.history.push({ timestamp: ts, actor: "You", role: "Local user", action: "Edited", comment: "Updated draft entry." });
+            addAudit("Edited", entry.id, data.worker, `Edited ${entry.id} (${data.regHours}h Reg, ${data.otHours}h OT)`);
+            toast(`Updated ${entry.id}`);
+          }
+        } else {
+          const newId = "TS-" + Date.now().toString(36).toUpperCase();
+          const newEntry = {
+            id: newId,
+            ...data,
+            status: "Draft",
+            createdBy: data.worker,
+            createdAt: ts,
+            lastModified: ts,
+            deviceTag: "Web Browser · Local Session",
+            hash: shortHash(`${newId}-${data.projectCode}-${ts}`),
+            history: [{ timestamp: ts, actor: "You", role: "Local user", action: "Created", comment: "Saved as Draft." }]
+          };
+          state.entries.unshift(newEntry);
+          state.selectedId = newId;
+          addAudit("Created", newId, data.worker, `Created Draft entry (${data.projectCode} / ${data.costCode}, ${data.regHours}h Reg, ${data.otHours}h OT)`);
+          toast(`Created Draft ${newId}`);
+        }
+
+        saveState();
+        closeAllModals();
+        renderAll();
+      });
+
+      document.getElementById("btnSubmitDrafts").addEventListener("click", () => {
+        const drafts = getWeekEntries().filter(
+          (e) => e.status === "Draft" && (state.projectFilter === "ALL" || e.projectCode === state.projectFilter)
+        );
+        if (!drafts.length) {
+          toast("No Draft entries in current week/project.", "#F59E0B");
+          return;
+        }
+        drafts.forEach((d) => transitionEntry(d.id, "Submitted", "Batch submitted via Submit All Drafts."));
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        downloadJson("slate-timesheets-export.json", {
+          exportedAt: nowEtString(),
+          week: getCurrentWeek().label,
+          entries: getFilteredEntries(),
+          auditTrail: state.audit
+        });
+        toast("Exported JSON");
+      });
+
+      document.getElementById("btnPreviewRecon").addEventListener("click", openReconModal);
+      document.getElementById("btnCloseReconModal").addEventListener("click", closeAllModals);
+      document.getElementById("btnCloseReconFooter").addEventListener("click", closeAllModals);
+      document.getElementById("btnDownloadRecon").addEventListener("click", () => {
+        const text = document.getElementById("reconJsonBox").textContent;
+        downloadJson("slate-reconciliation-approved.json", JSON.parse(text));
+        toast("Downloaded Reconciliation Payload");
+      });
+
+      document.getElementById("btnCloseRevModal").addEventListener("click", closeAllModals);
+      document.getElementById("btnCancelRevModal").addEventListener("click", closeAllModals);
+      document.getElementById("btnConfirmRev").addEventListener("click", () => {
+        const comment = document.getElementById("revCommentInput").value.trim();
+        if (!comment) {
+          toast("Please enter a revision comment.", "#EF4444");
+          return;
+        }
+        const id = pendingRevisionId;
+        closeAllModals();
+        if (id) transitionEntry(id, "Revision Needed", comment, "Revision Requested");
+      });
+
+      document.getElementById("btnConfirmCancel").addEventListener("click", closeAllModals);
+      document.getElementById("btnConfirmOk").addEventListener("click", () => {
+        const fn = pendingConfirmAction;
+        closeAllModals();
+        if (typeof fn === "function") fn();
+      });
+
+      document.getElementById("btnResetDemo").addEventListener("click", () => {
+        openConfirmModal("Reset Demo Data?", "This clears localStorage and restores the original 10 seed records and audit log.", () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = createSeedState();
+          saveState();
+          renderAll();
+          toast("Demo data restored", "#06B6D4");
+        });
+      });
+
+      document.getElementById("auditSearch").addEventListener("input", (e) => {
+        state.auditSearch = e.target.value;
+        renderAudit();
+      });
+
+      document.getElementById("auditTypeFilter").addEventListener("change", (e) => {
+        state.auditType = e.target.value;
+        renderAudit();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAllModals();
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+
+      window.slatePanel = {
+        space: "timesheets",
+        projectKey: "projectCode",
+        keys: ["entries"],
+        guard: (current, changes) => window.SlateRecords.checkApprovals(current, changes),
+        get: () => state,
+        show(lists, projects) {
+          state.entries = lists.entries;
+          state.audit = lists.entries.flatMap((e) => (e.history || []).map((h) => ({
+            id: "AUD-" + e.id, timestamp: h.timestamp, action: h.action, entryId: e.id, actor: h.actor, details: h.comment || e.id
+          }))).sort((a, b) => Date.parse(String(b.timestamp).replace(" ET", "")) - Date.parse(String(a.timestamp).replace(" ET", "")));
+          PROJECTS.splice(0, PROJECTS.length, ...projects.map((p) => ({ code: p.projectId, name: p.name })));
+          if (!PROJECTS.some((p) => p.code === state.projectFilter)) state.projectFilter = "ALL";
+          if (!state.entries.some((e) => e.id === state.selectedId)) state.selectedId = state.entries[0]?.id || null;
+          saveState();
+          populateDropdowns();
+          renderAll();
+        }
+      };
+
+      populateDropdowns();
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+    })();
+  </script>
+<script>
+// Added to integration copies only; the supplied originals are never edited.
+(function () {
+  var NAMES = { inspStatusSel: 'Document status', inspMtgStatus: 'Meeting status' };
+  function nameFields() {
+    document.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea').forEach(function (f) {
+      if ((f.labels && f.labels.length) || f.getAttribute('aria-label') || f.title || f.placeholder) return;
+      var prev = f.previousElementSibling;
+      var text = NAMES[f.id] || (prev && prev.textContent.trim().slice(0, 60)) || f.name || (f.options && f.options[0] && f.options[0].textContent.trim()) || f.type || 'Field';
+      f.setAttribute('aria-label', text);
+    });
+  }
+  function start() {
+    var pill = document.createElement('div');
+    pill.setAttribute('data-slate-sample', '');
+    pill.setAttribute('role', 'note');
+    pill.textContent = 'Sample data — not connected to live records';
+    pill.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;pointer-events:none;padding:3px 8px;border-radius:6px;background:#3a2c08;color:#ffd978;border:1px solid #8a6a18;font:600 11px system-ui,sans-serif';
+    document.body.appendChild(pill);
+    var drawer = document.getElementById('inspectorDrawer');
+    if (drawer) {
+      var sync = function () { drawer.inert = !drawer.classList.contains('open'); };
+      new MutationObserver(sync).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    }
+    if (innerWidth < 900) {
+      var close = document.querySelector('#inspectorPanel #btnCloseInsp, #inspectorPanel #btnCloseInspector');
+      if (close) close.click();
+    }
+    nameFields();
+    new MutationObserver(nameFields).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+</script>
+<script src="./records.js"></script>
+<script src="./panel.js"></script>
+<script src="./recon.js"></script>
+</body>
+</html>

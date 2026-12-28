@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relationship Management (RM)</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101113; --surface:#17191c; --panel:#222427; --line:#2b2e32; --text:#e5e7eb; --muted:#9ca3af; --accent:#e58a45; }
+    * { box-sizing:border-box; } html,body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font:12px/1.4 "Plus Jakarta Sans", "Segoe UI", sans-serif; }
+    .rm-shell { height:100%; display:flex; flex-direction:column; min-width:0; }
+    .rm-tabs { display:flex; align-items:center; gap:2px; padding:7px 10px 0; background:var(--surface); border-bottom:1px solid var(--line); overflow:auto; }
+    .rm-tab { border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); padding:8px 12px; cursor:pointer; white-space:nowrap; font:600 11px inherit; }
+    .rm-tab:hover,.rm-tab.active { color:var(--text); } .rm-tab.active { border-bottom-color:var(--accent); }
+    .rm-view { flex:1; min-height:0; position:relative; } .rm-frame { position:absolute; inset:0; display:none; width:100%; height:100%; border:0; background:#fff; } .rm-frame.active { display:block; }
+    .rm-panel { height:100%; overflow:auto; padding:18px; background:var(--bg); }
+    .rm-card { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:12px; }
+    .rm-card h2 { margin:0 0 6px; font-size:15px; } .rm-card p { margin:4px 0; color:var(--muted); }
+    .rm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+    .rm-stat { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:12px; } .rm-stat strong { display:block; font-size:20px; }
+    .rm-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; } button.rm-action { border:1px solid var(--line); border-radius:6px; padding:7px 10px; background:var(--panel); color:var(--text); cursor:pointer; } button.rm-action.primary { background:#2c5f3b; border-color:#3c8a57; }
+    .rm-table { width:100%; border-collapse:collapse; } .rm-table th,.rm-table td { border-bottom:1px solid var(--line); padding:8px; text-align:left; vertical-align:top; } .rm-table th { color:var(--muted); font-size:10px; text-transform:uppercase; }
+    .rm-note { color:var(--muted); border-left:2px solid var(--accent); padding-left:9px; }
+    @media (max-width:640px) { .rm-tabs { padding-left:4px; } .rm-tab { padding:8px 9px; } .rm-panel { padding:10px; } }
+  </style>
+</head>
+<body>
+  <main class="rm-shell">
+    <nav class="rm-tabs" role="tablist" aria-label="Relationship Management views">
+      <button class="rm-tab active" data-view="dashboard" role="tab" aria-selected="true">Dashboard</button>
+      <button class="rm-tab" data-view="workspace" role="tab" aria-selected="false">Relationship Workspace</button>
+      <button class="rm-tab" data-view="clay" role="tab" aria-selected="false">Clay Pipeline</button>
+      <button class="rm-tab" data-view="integrations" role="tab" aria-selected="false">Integrations</button>
+    </nav>
+    <section class="rm-view">
+      <iframe id="dashboardFrame" class="rm-frame active" title="RM Dashboard" src="./rm-dashboard.html"></iframe>
+      <iframe id="workspaceFrame" class="rm-frame" title="Relationship Management Workspace" src="./rm-workspace.html"></iframe>
+      <section id="clayView" class="rm-panel" hidden aria-label="Clay Pipeline"></section>
+      <section id="integrationsView" class="rm-panel" hidden aria-label="RM Integrations"></section>
+    </section>
+  </main>
+  <script>
+    const RM_KEY = 'workspace_pro_relationship_management_v1';
+    const OPPS_KEY = 'workspace_pro_business_opportunities_v1';
+    const $ = (id) => document.getElementById(id);
+    const readJson = (key, fallback) => { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch (_) { return fallback; } };
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const rmStore = readJson(RM_KEY, { version:1, organizations:[], contacts:[], communications:[], history:[], dashboard:{customers:[],contacts:[],deals:[]} });
+    const oppStore = readJson(OPPS_KEY, { organizations:[], opportunities:[] });
+    let clay = { companies:[], leads:[], events:[], counts:{}, config:{}, webhookConfigured:false, ingestSecretConfigured:false };
+
+    function mapDashboard() {
+      const orgs = Array.isArray(rmStore.organizations) && rmStore.organizations.length ? rmStore.organizations : (oppStore.organizations || []);
+      const customers = (rmStore.dashboard?.customers?.length ? rmStore.dashboard.customers : orgs.map((o, i) => ({ id:o.id || `ORG-${i+1}`, name:o.name || 'Unnamed organization', industry:o.industry || 'Unknown', status:'Active', mrr:0 })));
+      const contacts = rmStore.dashboard?.contacts?.length ? rmStore.dashboard.contacts : (rmStore.contacts || []).map((p, i) => ({ id:p.id || `CONT-${i+1}`, name:p.name || 'Unnamed contact', title:p.title || p.role || '', customerId:p.organizationId || p.companyId || '', email:p.email || '', status:'Active', initials:(p.name || '?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), color:'bg-sky-400' }));
+      const deals = rmStore.dashboard?.deals?.length ? rmStore.dashboard.deals : (oppStore.opportunities || []).map((o, i) => ({ id:o.id || `OPP-${i+1}`, title:o.title || 'Untitled opportunity', customerId:o.organizationId || '', contactId:o.contactId || '', value:Number(o.estimatedValue || 0), stage:o.stage === 'awarded' ? 'Closed Won' : (o.stage || 'Qualified'), closeDate:o.deadline || '', notes:o.notes || '' }));
+      return { customers, contacts, deals };
+    }
+    window.__SLATE_RM_DATA__ = mapDashboard();
+    localStorage.setItem(RM_KEY, JSON.stringify({ ...rmStore, dashboard: window.__SLATE_RM_DATA__, updatedAt:new Date().toISOString() }));
+
+    function workspaceState() {
+      const d = window.__SLATE_RM_DATA__;
+      const companies = d.customers.map(c => ({ id:c.id, name:c.name, industry:c.industry || '', monogram:(c.name || '?').slice(0,2).toUpperCase(), color:'#F3F4F6' }));
+      const people = d.contacts.map(c => ({ id:c.id, name:c.name, role:c.title || '', companyId:c.customerId || '', email:c.email || '', initials:c.initials || (c.name || '?').slice(0,2).toUpperCase(), color:'#DBEAFE' }));
+      const records = d.deals.map((d,i) => ({ id:d.id, missionId:'mission-27', title:d.title, companyId:d.customerId, personId:d.contactId, tags:['RM'], stage:d.stage || 'Qualified', metricDisplay:`$${Number(d.value || 0).toLocaleString()}`, metricValue:Number(d.value || 0), closeDate:d.closeDate || '', notes:d.notes || '', evidence:'Slate RM record', nextAction:'Review relationship next step', trendData:[0,0,0,0,0,Number(d.value || 0)] }));
+      return { density:'comfortable', activeNav:'deals', displayMode:'table', sharedBadgeOn:true, companies, people, records, customCollections:[], savedViews:[], tasks:[], inbox:[], weights:{fit:40,timing:35,budget:25}, visibleColumns:{company:true,tags:true,people:true,stage:true,metric:true,closeDate:true} };
+    }
+    localStorage.setItem('bi_crm_workspace_v1', JSON.stringify(workspaceState()));
+
+    async function clayRequest(url, init) { const r = await fetch(url, init); const body = await r.json().catch(() => ({})); if (!r.ok) throw new Error(body.error || `Request failed (${r.status})`); return body; }
+    async function loadClay() { try { clay = await clayRequest('/api/ce/clay/status'); } catch (e) { clay = { error:e.message, companies:[], leads:[], events:[], counts:{} }; } renderClay(); renderIntegrations(); }
+    async function simulate(path) { try { await clayRequest(path, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' }); await loadClay(); } catch(e) { alert(e.message); } }
+    function renderClay() {
+      const c = clay.counts || {};
+      $('clayView').innerHTML = `<div class="rm-card"><h2>Clay Automated Pipeline (Companies &amp; Job Leads)</h2><p>Existing Clay ingestion and webhook routes remain the system of record. RM reads the durable Clay store; no credentials are exposed here.</p><div class="rm-actions"><button class="rm-action primary" id="simulateCompany">Simulate Company Row</button><button class="rm-action primary" id="simulateLead">Simulate Job Lead</button><button class="rm-action" id="refreshClay">Refresh</button></div><div class="rm-grid"><div class="rm-stat"><strong>${c.totalCompanies || 0}</strong>Companies</div><div class="rm-stat"><strong>${c.totalLeads || 0}</strong>Qualified leads</div><div class="rm-stat"><strong>${c.eventsCount || 0}</strong>Activity events</div></div></div><div class="rm-card"><h2>Companies</h2>${clay.companies?.length ? `<table class="rm-table"><thead><tr><th>Name</th><th>Industry</th><th>Openings</th><th>Status</th></tr></thead><tbody>${clay.companies.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.industry)}</td><td>${esc(x.openingsCount || x.jobOpeningsSummary || 0)}</td><td>${esc(x.status || 'Active')}</td></tr>`).join('')}</tbody></table>` : `<p class="rm-note">No companies ingested yet. Use the existing Clay endpoint or the simulation control to create a test record.</p>`}</div>`;
+      $('simulateCompany').onclick = () => simulate('/api/ce/clay/test-company-ingest'); $('simulateLead').onclick = () => simulate('/api/ce/clay/test-ingest'); $('refreshClay').onclick = loadClay;
+    }
+    function renderIntegrations() { const c=clay.counts||{}; $('integrationsView').innerHTML=`<div class="rm-card"><h2>Slate RM integrations</h2><p>Readiness is reported from the existing application stores and Clay service.</p><div class="rm-grid"><div class="rm-stat"><strong>${window.__SLATE_RM_DATA__.customers.length}</strong>Organizations</div><div class="rm-stat"><strong>${window.__SLATE_RM_DATA__.contacts.length}</strong>Contacts</div><div class="rm-stat"><strong>${window.__SLATE_RM_DATA__.deals.length}</strong>Referenced opportunities</div><div class="rm-stat"><strong>${c.totalLeads || 0}</strong>Clay leads</div></div></div><div class="rm-card"><p class="rm-note">Contracts &amp; Opportunities remains the owning store for opportunity records. RM keeps stable references and does not create a second opportunity database. Communications and relationship history are stored under ${RM_KEY}.</p></div>`; }
+    function selectView(view) { document.querySelectorAll('.rm-tab').forEach(b=>{ const on=b.dataset.view===view; b.classList.toggle('active',on); b.setAttribute('aria-selected',String(on)); }); $('dashboardFrame').classList.toggle('active',view==='dashboard'); $('workspaceFrame').classList.toggle('active',view==='workspace'); $('clayView').hidden=view!=='clay'; $('integrationsView').hidden=view!=='integrations'; if(view==='clay') loadClay(); if(view==='integrations') loadClay(); }
+    document.querySelectorAll('.rm-tab').forEach(b=>b.addEventListener('click',()=>selectView(b.dataset.view)));
+    loadClay();
+  </script>
+</body>
+</html>

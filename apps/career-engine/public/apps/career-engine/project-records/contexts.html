@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Projects in a work context</title>
+<style>
+  body { margin: 0; background: #14171b; color: #e6e8eb; font: 13px system-ui, sans-serif; }
+  label { display: block; margin: 4px 0; }
+  span { color: #9ca3af; }
+  button { background: #1b1f24; color: #e6e8eb; border: 1px solid #34383e; border-radius: 6px; padding: 5px 10px; margin-top: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="list"></div>
+<button type="button" id="assign">Save project assignments</button>
+<p id="status" role="status"></p>
+<script src="./records.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.SlateContext;
+  var chosen = new URLSearchParams(location.search).get('context');
+  var status = document.getElementById('status'), list = document.getElementById('list');
+  var projects = [];
+
+  function json(url, options) {
+    return fetch(url, options).then(function (r) {
+      if (!r.ok) throw new Error('Slate returned ' + r.status);
+      return r.json();
+    });
+  }
+  function contextOf(p) { return (p.metadata || {}).contextId || ''; }
+
+  function draw() {
+    return json('/api/projects').then(function (j) {
+      projects = j.projects;
+      var contexts = C.list();
+      list.replaceChildren.apply(list, projects.map(function (p) {
+        var label = document.createElement('label'), box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = contextOf(p) === chosen;
+        box.dataset.project = p.projectId;
+        label.append(box, ' ' + p.name);
+        var other = contexts.find(function (c) { return c.id === contextOf(p) && c.id !== chosen; });
+        if (other) {
+          var note = document.createElement('span');
+          note.textContent = ' (now in ' + other.name + ')';
+          label.append(note);
+        }
+        return label;
+      }));
+    }).catch(function (e) { status.textContent = 'Projects are unavailable. ' + e.message; });
+  }
+
+  document.getElementById('assign').addEventListener('click', function () {
+    var changed = [];
+    list.querySelectorAll('[data-project]').forEach(function (box) {
+      var current = contextOf(projects.find(function (p) { return p.projectId === box.dataset.project; }) || {});
+      if (box.checked && current !== chosen) changed.push([box.dataset.project, chosen]);
+      if (!box.checked && current === chosen) changed.push([box.dataset.project, '']);
+    });
+    if (!changed.length) { status.textContent = 'Nothing changed.'; return; }
+    if (!window.confirm('Change the work context of ' + changed.length + ' Slate project(s)?')) return;
+    changed.reduce(function (chain, pair) {
+      return chain.then(function () {
+        return json('/api/projects/' + encodeURIComponent(pair[0]), {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ metadata: { contextId: pair[1] } })
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      // Open record pages reload so they show the new assignment.
+      var active = localStorage.getItem(C.ACTIVE_KEY);
+      if (active) { localStorage.removeItem(C.ACTIVE_KEY); localStorage.setItem(C.ACTIVE_KEY, active); }
+      status.textContent = 'Saved.';
+    }).catch(function (e) { status.textContent = 'Not saved. ' + e.message; }).then(draw);
+  });
+
+  draw();
+})();
+</script>
+</body>
+</html>

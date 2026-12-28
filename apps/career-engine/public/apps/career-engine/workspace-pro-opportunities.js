@@ -260,9 +260,17 @@
   const touch = (o) => { o.updatedAt = nowIso(); };
   const persist = (o, action, note) => { if (action) recordHistory(o, action, note); touch(o); saveStore(); notify(action || 'update'); };
 
-  const getOpportunities = () => store.opportunities;
-  const getOpportunityById = (id) => store.opportunities.find((o) => o.id === id) || null;
-  const getActiveOpportunity = () => store.opportunities.find((o) => o.id === store.activeId) || store.opportunities[0] || null;
+  // A work context is a Business Profile, so in one only the opportunities assigned to that profile are
+  // listed, counted, exported or resolved by ID. One that no longer exists shows none.
+  const workContext = () => (window.SlateContext ? window.SlateContext.active() : { id: null, state: 'all' });
+  const visible = () => {
+    const now = workContext();
+    if (now.state === 'all') return store.opportunities;
+    return now.state === 'ok' ? store.opportunities.filter((o) => o.profileId === now.id) : [];
+  };
+  const getOpportunities = () => visible();
+  const getOpportunityById = (id) => visible().find((o) => o.id === id) || null;
+  const getActiveOpportunity = () => visible().find((o) => o.id === store.activeId) || visible()[0] || null;
   const setActiveOpportunity = (id) => {
     if (!store.opportunities.some((o) => o.id === id)) return;
     store.activeId = id; saveStore(); notify('select');
@@ -296,7 +304,7 @@
       id: uid('opp'),
       title: '',
       type: (snap && snap.activeMode && OPP_TYPES.some((t) => t.id === snap.activeMode)) ? snap.activeMode : 'business-contract',
-      profileId: (snap && snap.selectedProfileId) || 'personal-professional',
+      profileId: workContext().state === 'ok' ? workContext().id : ((snap && snap.selectedProfileId) || 'personal-professional'),
       stage: 'discovered',
       priority: 'medium',
       currency: 'USD',
@@ -373,7 +381,7 @@
     saveStore(); notify('org');
     return { ok: true };
   };
-  const opportunitiesForOrg = (orgId) => store.opportunities.filter((o) => o.organizationId === orgId);
+  const opportunitiesForOrg = (orgId) => visible().filter((o) => o.organizationId === orgId);
 
   // ── Source CRUD ──────────────────────────────────────────────────────────
   const getSources = () => store.sources;
@@ -450,7 +458,7 @@
   const filteredOpportunities = (includeArchived = false) => {
     const f = currentFilters();
     const q = (uiState.section === 'pipeline' ? uiState.pipelineQuery : uiState.query) || '';
-    return store.opportunities.filter((o) => {
+    return visible().filter((o) => {
       if (includeArchived ? !o.archived : o.archived) return false;
       if (!matchesFilters(o, f)) return false;
       if (!queryMatch(o, q)) return false;
@@ -465,7 +473,7 @@
     return Number.isFinite(n) ? n : 0;
   };
   const overviewMetrics = () => {
-    const active = store.opportunities.filter((o) => !o.archived);
+    const active = visible().filter((o) => !o.archived);
     const count = (pred) => active.filter(pred).length;
     const totalValue = active.reduce((sum, o) => sum + parseValue(o.estimatedValue), 0);
     const now = Date.now();
@@ -485,7 +493,7 @@
       totalValue,
       upcomingDeadlines: upcoming.length,
       upcoming,
-      archived: store.opportunities.length - active.length,
+      archived: visible().length - active.length,
     };
   };
 
@@ -595,7 +603,7 @@
   // ── Exports ──────────────────────────────────────────────────────────────
   const exportOpportunitiesJson = () => downloadBlob(
     `business-opportunities-${nowIso().slice(0, 10)}.json`,
-    JSON.stringify({ schema: EXPORT_SCHEMA, exportedAt: nowIso(), localOnly: true, store: deepClone({ opportunities: store.opportunities, organizations: store.organizations, sources: store.sources, savedSearches: store.savedSearches }) }, null, 2),
+    JSON.stringify({ schema: EXPORT_SCHEMA, exportedAt: nowIso(), localOnly: true, store: deepClone({ opportunities: visible(), organizations: store.organizations, sources: store.sources, savedSearches: store.savedSearches }) }, null, 2),
     'application/json'
   );
 
@@ -634,7 +642,7 @@
   };
   const exportOpportunitiesCsv = () => {
     const headers = ['id', 'title', 'type', 'profileId', 'organizationId', 'clientOrg', 'industry', 'serviceCategory', 'location', 'workMode', 'estimatedValue', 'currency', 'publishedAt', 'deadline', 'sourceName', 'sourceUrl', 'priority', 'stage', 'tags', 'archived', 'createdAt', 'updatedAt'];
-    const rows = store.opportunities.map((o) => headers.map((h) => csvCell(h === 'tags' ? (o.tags || []).join('; ') : o[h])).join(','));
+    const rows = visible().map((o) => headers.map((h) => csvCell(h === 'tags' ? (o.tags || []).join('; ') : o[h])).join(','));
     return downloadBlob(`business-opportunities-${nowIso().slice(0, 10)}.csv`, [headers.join(','), ...rows].join('\n'), 'text/csv');
   };
 
@@ -654,6 +662,12 @@
     const host = document.getElementById('workspace-pro-opportunities-host');
     if (!host || host.hidden) return;
     host.innerHTML = '';
+    const now = workContext();
+    if (now.state !== 'all') {
+      const note = el('p', 'swp-opp-sub', `Only opportunities assigned to the work context “${now.name || 'unavailable'}” are shown. Organizations, sources and saved searches are shared.`);
+      note.id = 'swp-opp-context';
+      host.appendChild(note);
+    }
     const layout = el('div', 'swp-opp-layout');
 
     layout.appendChild(renderLeftPane());
@@ -803,7 +817,7 @@
     body.appendChild(dl);
 
     const recent = card('Recent Activity');
-    const allHistory = store.opportunities.flatMap((o) => (o.history || []).map((h) => ({ ...h, oppTitle: o.title, oppId: o.id })))
+    const allHistory = visible().flatMap((o) => (o.history || []).map((h) => ({ ...h, oppTitle: o.title, oppId: o.id })))
       .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 10);
     if (!allHistory.length) recent.appendChild(el('p', 'swp-opp-sub', 'No activity recorded.'));
     else {
@@ -828,7 +842,7 @@
     bar.appendChild(btn('New', () => { const o = createOpportunity(); uiState.selectedId = o.id; setFeedback('Created — complete details in the inspector.'); renderWorkspace(); }, 'swp-opp-btn swp-opp-btn-sm swp-opp-btn-primary'));
     body.appendChild(bar);
 
-    if (!rows.length) { body.appendChild(el('p', 'swp-opp-sub', store.opportunities.length ? 'No opportunities match the current filters.' : 'No opportunities yet — use New or import JSON.')); return; }
+    if (!rows.length) { body.appendChild(el('p', 'swp-opp-sub', visible().length ? 'No opportunities match the current filters.' : 'No opportunities yet — use New or import JSON.')); return; }
 
     const wrap = el('div', 'swp-opp-table-wrap');
     const table = el('table', 'swp-opp-table');
@@ -1018,7 +1032,7 @@
     }
     const grid = el('div', 'swp-opp-org-grid');
     store.sources.forEach((s) => {
-      const usedBy = store.opportunities.filter((o) => o.sourceId === s.id).length;
+      const usedBy = visible().filter((o) => o.sourceId === s.id).length;
       const cardEl = el('div', `swp-opp-org-card${uiState.editingSourceId === s.id ? ' active' : ''}`);
       cardEl.appendChild(el('div', 'swp-opp-org-name', s.name || '(unnamed)'));
       cardEl.appendChild(el('div', 'swp-opp-sub', `${sourceCategoryLabel(s.category)} · ${({ 'manual-entry': 'Manual entry', 'link-only': 'Link only', unverified: 'Unverified' })[s.status] || s.status}`));
@@ -1065,7 +1079,7 @@
 
   // ── Archive ──────────────────────────────────────────────────────────────
   const renderArchive = (body) => {
-    const archived = store.opportunities.filter((o) => o.archived);
+    const archived = visible().filter((o) => o.archived);
     const bar = el('div', 'swp-opp-subbar');
     bar.appendChild(el('span', 'swp-opp-sub', `${archived.length} archived record(s)`));
     body.appendChild(bar);
@@ -1310,6 +1324,12 @@
   };
 
   // ── Public API ───────────────────────────────────────────────────────────
+  window.addEventListener('swp:work-context-changed', () => {
+    uiState.selectedId = null;
+    notify('context');
+    renderWorkspace();
+  });
+
   window.__SWP_OPPORTUNITIES__ = {
     getStorageKey: () => STORAGE_KEY,
     getOpportunities,

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>General Knowledge</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; display: grid; grid-template-columns: 220px 1fr 340px; height: 100vh; background: #14171b; color: #e6e8eb; font: 13px system-ui, sans-serif; }
+  aside, main, section { overflow: auto; padding: 12px; }
+  aside { border-right: 1px solid #34383e; }
+  section { border-left: 1px solid #34383e; }
+  h2 { font-size: 13px; margin: 14px 0 6px; }
+  p, .dim { color: #9ca3af; margin: 6px 0; }
+  input, button { font: inherit; color: #e6e8eb; background: #1b1f24; border: 1px solid #34383e; border-radius: 6px; padding: 5px 8px; }
+  input { width: 100%; }
+  button { cursor: pointer; display: block; width: 100%; text-align: left; margin-top: 5px; overflow-wrap: anywhere; }
+  button[aria-current="true"] { border-color: #e58a45; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 8px 0; }
+  dt { color: #9ca3af; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<aside>
+  <h2>Folders</h2>
+  <div id="folders"></div>
+  <h2>Source status</h2>
+  <dl id="status"></dl>
+</aside>
+<main>
+  <form id="search"><input id="q" type="search" placeholder="Search Slate knowledge" aria-label="Search Slate knowledge"></form>
+  <p id="note"></p>
+  <div id="results"></div>
+</main>
+<section id="inspector"><p>Choose a record to preview it.</p></section>
+<script src="./records.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.SlateContext;
+  var source = '', names = new Map(), run = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text) { var n = document.createElement(tag); if (text) n.textContent = text; return n; }
+  // Reads only; this page has no way to change the index.
+  function get(url) {
+    return fetch(url, { method: 'GET', cache: 'no-store', signal: AbortSignal.timeout(20000) }).then(function (r) {
+      if (!r.ok) throw new Error('Slate returned ' + r.status);
+      return r.json();
+    });
+  }
+  var idOf = function (r) { return r.knowledgeId || r.id; };
+  var words = function (v) { return String(v || '').replace(/_/g, ' ').toLowerCase(); };
+  // In a work context only records tied to one of its projects are shown; the rest carry no permission for it.
+  function visible(records) {
+    return C.active().state === 'all' ? records : records.filter(function (r) { return names.has(r.projectId); });
+  }
+  function button(r) {
+    var b = el('button', (r.title || idOf(r)) + ' — ' + r.source);
+    b.type = 'button';
+    b.addEventListener('click', function () { inspect(r); });
+    return b;
+  }
+  function show(records) {
+    var shown = visible(records), hidden = records.length - shown.length;
+    $('results').replaceChildren.apply($('results'), shown.map(button));
+    $('note').textContent = (shown.length ? shown.length + ' records' : 'No records found') +
+      (hidden ? ' · ' + hidden + ' outside this work context are not shown' : '');
+  }
+  function load() {
+    var mine = ++run, q = $('q').value.trim();
+    var url = q || source ? '/api/knowledge/search?limit=50&q=' + encodeURIComponent(q) + '&source=' + encodeURIComponent(source)
+      : '/api/knowledge/recent?limit=50';
+    $('note').textContent = 'Reading…';
+    get(url).then(function (j) { if (mine === run) show(j.results || j.records || []); }).catch(function () {
+      if (mine !== run) return;
+      $('results').replaceChildren();
+      $('note').textContent = 'The knowledge index could not be read.';
+    });
+  }
+  function inspect(r) {
+    var id = idOf(r), box = $('inspector');
+    var fields = el('dl');
+    [['Source', r.source], ['Source status', words(r.sourceStatus)], ['Type', words(r.type)], ['Project', names.get(r.projectId) || r.projectId],
+      ['Date', r.occurredAt ? new Date(r.occurredAt).toLocaleString() : ''], ['Reference', id]].forEach(function (f) {
+      if (f[1]) fields.append(el('dt', f[0]), el('dd', f[1]));
+    });
+    var related = el('div', 'Reading…');
+    related.className = 'dim';
+    box.replaceChildren(el('h2', r.title || id), el('p', r.summary || 'No preview text.'), fields, el('h2', 'Related'), related);
+    get('/api/knowledge/related?id=' + encodeURIComponent(id)).then(function (j) {
+      var list = visible(j.related || []);
+      related.textContent = list.length ? '' : 'Nothing related.';
+      related.append.apply(related, list.map(button));
+    }).catch(function () { related.textContent = 'Related records are unavailable.'; });
+  }
+  function folder(label, value) {
+    var b = el('button', label);
+    b.type = 'button';
+    b.setAttribute('aria-current', String(source === value));
+    b.addEventListener('click', function () {
+      source = value;
+      Array.prototype.forEach.call($('folders').children, function (other) { other.setAttribute('aria-current', String(other === b)); });
+      load();
+    });
+    return b;
+  }
+
+  $('search').addEventListener('submit', function (e) { e.preventDefault(); load(); });
+  C.follow();
+  // Projects come first: without them a work context cannot tell which records are its own.
+  get('/api/projects').then(function (j) {
+    names = new Map(C.scope(j.projects || []).map(function (p) { return [p.projectId, p.name]; }));
+    load();
+    return get('/api/knowledge/status').then(function (s) {
+      var counts = C.active().state === 'all' ? s.bySource || {} : {};
+      var sources = Object.keys(s.bySource || {}).sort();
+      $('folders').replaceChildren.apply($('folders'), [folder('All sources', '')].concat(sources.map(function (name) {
+        return folder(name + (counts[name] ? ' (' + counts[name] + ')' : ''), name);
+      })));
+      Object.keys(s.health || {}).forEach(function (name) {
+        $('status').append(el('dt', name), el('dd', words(s.health[name].status)));
+      });
+    });
+  }).catch(function () { $('note').textContent = 'The knowledge index could not be read.'; });
+})();
+</script>
+</body>
+</html>

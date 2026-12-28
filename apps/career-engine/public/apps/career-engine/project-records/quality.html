@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slate OS — Quality &amp; Safety</title>
+  <style>
+    /* =====================================================================
+       Slate OS Design Tokens — Minimalist Dark-Graphite Industrial Theme
+       Zero external CDN/font/library dependencies. No purple/neon gradients.
+    ===================================================================== */
+    :root {
+      --bg-base: #17191C;
+      --bg-surface: #222427;
+      --bg-elevated: #292C30;
+      --bg-hover: #31353B;
+      --bg-glass: rgba(23, 25, 28, 0.85);
+
+      --border: #34383E;
+      --border-strong: #464B54;
+
+      --text-primary: #E2E6EC;
+      --text-secondary: #9BA3AF;
+      --text-muted: #6C737F;
+
+      --blue: #4F8FEA;
+      --blue-soft: rgba(79, 143, 234, 0.14);
+      --cyan: #2FB8D0;
+      --cyan-soft: rgba(47, 184, 208, 0.14);
+      --emerald: #2FB380;
+      --emerald-soft: rgba(47, 179, 128, 0.14);
+      --amber: #E0A13B;
+      --amber-soft: rgba(224, 161, 59, 0.14);
+      --red: #E05A5A;
+      --red-soft: rgba(224, 90, 90, 0.14);
+      --slate: #7B8494;
+      --slate-soft: rgba(123, 132, 148, 0.16);
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-pill: 999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    .mono { font-family: var(--font-mono); }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #3A3F47; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4D535E; }
+
+    /* =====================================================================
+       1. Sticky Glassmorphic Top Command Bar
+    ===================================================================== */
+    .command-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 31px;
+      height: 31px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-sub { font-size: 11px; color: var(--text-secondary); }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      max-width: 340px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input, .select {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 9px;
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+    .input:focus, .select:focus { border-color: var(--blue); }
+    .search-box .input { width: 100%; padding-left: 30px; }
+
+    .cmd-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .clock-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #3D7EDB; border-color: #3D7EDB; }
+    .btn-cyan { background: var(--cyan-soft); border-color: rgba(47, 184, 208, 0.45); color: var(--cyan); }
+    .btn-cyan:hover { background: rgba(47, 184, 208, 0.24); }
+    .btn-emerald { background: var(--emerald-soft); border-color: rgba(47, 179, 128, 0.45); color: #7EE4BA; }
+    .btn-emerald:hover { background: rgba(47, 179, 128, 0.24); }
+    .btn-amber { background: var(--amber-soft); border-color: rgba(224, 161, 59, 0.45); color: #F2C97D; }
+    .btn-amber:hover { background: rgba(224, 161, 59, 0.24); }
+    .btn-danger { background: var(--red-soft); border-color: rgba(224, 90, 90, 0.45); color: #F5A3A3; }
+    .btn-danger:hover { background: rgba(224, 90, 90, 0.24); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-xs { padding: 2px 6px; font-size: 10.5px; }
+
+    /* =====================================================================
+       2. Persistent Collapsible Alert Area
+    ===================================================================== */
+    .alert-strip {
+      background: rgba(224, 90, 90, 0.06);
+      border-bottom: 1px solid rgba(224, 90, 90, 0.28);
+      padding: 8px 18px;
+    }
+    .alert-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .alert-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #F5A3A3;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .alert-pills {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+    .alert-strip.collapsed .alert-pills { display: none; }
+
+    .alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 120ms ease, opacity 120ms ease;
+    }
+    .alert-pill:hover { opacity: 0.92; transform: translateY(-1px); }
+    .alert-pill-red { background: var(--red-soft); border-color: rgba(224, 90, 90, 0.45); color: #F5A3A3; }
+    .alert-pill-amber { background: var(--amber-soft); border-color: rgba(224, 161, 59, 0.45); color: #F2C97D; }
+
+    /* =====================================================================
+       3. KPI Summary Strip
+    ===================================================================== */
+    .kpi-strip {
+      padding: 12px 18px 0;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(130px, 1fr));
+      gap: 9px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .kpi-card:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
+    .kpi-label { font-size: 10.5px; color: var(--text-secondary); }
+    .kpi-val { font-family: var(--font-mono); font-size: 19px; font-weight: 600; color: var(--text-primary); line-height: 1.2; }
+    .kpi-sub { font-size: 10px; color: var(--text-muted); }
+
+    /* =====================================================================
+       4. Sub-View Tabs & 5. Filter Bar
+    ===================================================================== */
+    .tabs-bar {
+      padding: 10px 18px 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 13px;
+      color: var(--text-secondary);
+      font-size: 12.2px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .nav-tab.active .tab-count {
+      background: var(--cyan-soft);
+      border-color: rgba(47, 184, 208, 0.4);
+      color: var(--cyan);
+    }
+
+    .filter-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .filter-bar .select { font-size: 11.5px; padding: 4px 8px; }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .toggle-pill.active {
+      background: var(--red-soft);
+      border-color: rgba(224, 90, 90, 0.5);
+      color: #F5A3A3;
+    }
+
+    .filter-count {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       Badges & Status Colors
+    ===================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .b-blue { background: var(--blue-soft); border-color: rgba(79, 143, 234, 0.35); color: #9FC4F2; }
+    .b-cyan { background: var(--cyan-soft); border-color: rgba(47, 184, 208, 0.35); color: var(--cyan); }
+    .b-emerald { background: var(--emerald-soft); border-color: rgba(47, 179, 128, 0.35); color: #7EE4BA; }
+    .b-amber { background: var(--amber-soft); border-color: rgba(224, 161, 59, 0.35); color: #F2C97D; }
+    .b-red { background: var(--red-soft); border-color: rgba(224, 90, 90, 0.35); color: #F5A3A3; }
+    .b-slate { background: var(--slate-soft); border-color: rgba(123, 132, 148, 0.35); color: #CBD2DC; }
+
+    .due-overdue { color: #F5A3A3; font-weight: 600; }
+    .due-soon { color: #F2C97D; font-weight: 600; }
+
+    /* =====================================================================
+       Main Split Workspace (Content + Fixed 380px Right Inspector)
+    ===================================================================== */
+    .workspace {
+      padding: 12px 18px 30px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 12px;
+      align-items: start;
+    }
+    .workspace.inspector-hidden { grid-template-columns: 1fr; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+    table.data-table th, table.data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+    table.data-table th {
+      background: var(--bg-elevated);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    table.data-table th:hover { color: var(--text-primary); }
+    table.data-table tbody tr {
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+    table.data-table tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+    table.data-table tbody tr.selected {
+      background: rgba(47, 184, 208, 0.09);
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+
+    .rec-id { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--cyan); white-space: nowrap; }
+
+    /* Cards Grid (Checklists, Punch List, Deficiencies, Safety) */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .item-card:hover { background: #26292E; border-color: var(--border-strong); }
+    .item-card.selected { border-color: var(--cyan); background: #282D34; }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-base);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .bar-fill { height: 100%; border-radius: var(--radius-pill); }
+
+    .chk-row {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chk-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .chk-toggles { display: inline-flex; gap: 3px; }
+    .chk-btn {
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-base);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .chk-btn.act-Pass { background: var(--emerald-soft); border-color: var(--emerald); color: #7EE4BA; }
+    .chk-btn.act-Fail { background: var(--red-soft); border-color: var(--red); color: #F5A3A3; }
+    .chk-btn.act-NA { background: var(--slate-soft); border-color: var(--slate); color: #E2E6EC; }
+    .chk-btn.act-Pending { background: var(--amber-soft); border-color: var(--amber); color: #F2C97D; }
+
+    /* Right-Side Fixed Inspector Panel (380px) */
+    .inspector {
+      position: sticky;
+      top: 102px;
+      width: 380px;
+      max-height: calc(100vh - 118px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .workspace.inspector-hidden .inspector { display: none; }
+
+    .insp-head {
+      padding: 12px 14px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .insp-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    .insp-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .insp-tab:hover { color: var(--text-primary); }
+    .insp-tab.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      background: rgba(47, 184, 208, 0.05);
+    }
+
+    .insp-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sec-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .insp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .workflow-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    /* Evidence Gallery */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .ev-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ev-thumb {
+      width: 100%;
+      height: 92px;
+      background: #1B1E22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .ev-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .ev-meta { padding: 6px 7px; display: flex; flex-direction: column; gap: 3px; }
+    .ev-name { font-size: 11px; color: var(--text-primary); font-weight: 500; word-break: break-word; }
+    .ev-sub { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); }
+
+    /* Verification History Timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-left: 14px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+    .tl-item { position: relative; padding: 0 0 10px 11px; }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -13px;
+      top: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg-surface);
+    }
+    .tl-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 11.5px;
+    }
+    .tl-time { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); margin-bottom: 2px; }
+
+    /* =====================================================================
+       Modals & Toast Notifications
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { margin: 0; font-size: 15px; font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-label { font-size: 11px; color: var(--text-secondary); }
+    textarea.input { resize: vertical; min-height: 66px; }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 1180px) {
+      .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+      .workspace { grid-template-columns: 1fr; }
+      .inspector {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        max-height: 100vh;
+        width: min(400px, 100vw);
+        z-index: 70;
+        border-radius: 0;
+        border-top: none;
+        border-bottom: none;
+        border-right: none;
+        box-shadow: -12px 0 32px rgba(0, 0, 0, 0.5);
+      }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .cards-grid, .form-grid { grid-template-columns: 1fr; }
+      .filter-count { margin-left: 0; width: 100%; }
+    }
+  </style>
+<style data-slate-theme>:root{--bg-base:#17191c!important;--bg:#17191c!important;--slate-bg:#17191c!important;--bg-surface:#222427!important;--surface:#222427!important;--slate-panel-solid:#222427!important;--bg-elevated:#292c30!important;--elevated:#292c30!important;--border:#35383c!important;--slate-border:#35383c!important;--border-strong:#4b4f55!important;--text-primary:#e5e7eb!important;--slate-text:#e5e7eb!important;--text-secondary:#9ca3af!important;--slate-muted:#9ca3af!important;}</style>
+</head>
+<body>
+
+  <!-- 1. Sticky Glassmorphic Top Command Bar -->
+  <header class="command-bar">
+    <div class="cmd-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Slate OS — Quality &amp; Safety</h1>
+          <div class="brand-sub">QA/QC Inspections · Punch List · CAPAs · HSE Compliance</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" class="input" id="searchInput" placeholder="Search ID, title, location, owner, project..." />
+      </div>
+
+      <div class="cmd-actions">
+        <span class="clock-pill" title="America/New_York">
+          <span class="clock-dot"></span>
+          <span id="etClock">ET --:--</span>
+        </span>
+        <button type="button" class="btn btn-primary" id="btnNewRecord">+ New Record</button>
+        <button type="button" class="btn" id="btnExportCsv">Export CSV</button>
+        <button type="button" class="btn" id="btnExportJson">Export JSON</button>
+        <button type="button" class="btn btn-danger" id="btnResetData">Reset Data</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Persistent Alert Area (Collapsible Banner Strip) -->
+  <section class="alert-strip" id="alertStrip" aria-label="Active Quality and Safety Alerts">
+    <div class="alert-header">
+      <div class="alert-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span id="alertSummaryText">Active Alerts</span>
+      </div>
+      <button type="button" class="btn btn-xs" id="btnToggleAlerts">Collapse</button>
+    </div>
+    <div class="alert-pills" id="alertPills"></div>
+  </section>
+
+  <!-- 3. KPI Summary Strip -->
+  <section class="kpi-strip" id="kpiStrip" aria-label="Quality and Safety KPIs"></section>
+
+  <!-- 4. Sub-View Tabs -->
+  <nav class="tabs-bar" id="tabsBar" role="tablist">
+    <button type="button" class="nav-tab active" data-tab="register" role="tab">All Register <span class="tab-count" id="cntRegister">0</span></button>
+    <button type="button" class="nav-tab" data-tab="checklists" role="tab">Inspection Checklists <span class="tab-count" id="cntChecklists">0</span></button>
+    <button type="button" class="nav-tab" data-tab="punch" role="tab">Punch List <span class="tab-count" id="cntPunch">0</span></button>
+    <button type="button" class="nav-tab" data-tab="capas" role="tab">Deficiencies &amp; CAPAs <span class="tab-count" id="cntCapas">0</span></button>
+    <button type="button" class="nav-tab" data-tab="safety" role="tab">Safety &amp; Incidents <span class="tab-count" id="cntSafety">0</span></button>
+    <button type="button" class="nav-tab" data-tab="compliance" role="tab">Compliance Matrix <span class="tab-count" id="cntCompliance">0</span></button>
+  </nav>
+
+  <!-- 5. Filter Bar -->
+  <section class="filter-bar" id="filterBar" aria-label="Filters">
+    <select class="select" id="fStatus" aria-label="Status Filter">
+      <option value="ALL">All Statuses</option>
+      <option>Open</option><option>Assigned</option><option>In Review</option>
+      <option>Corrected</option><option>Verified</option><option>Closed</option>
+    </select>
+    <select class="select" id="fPriority" aria-label="Priority Filter">
+      <option value="ALL">All Priorities</option>
+      <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+    </select>
+    <select class="select" id="fProject" aria-label="Project Filter"></select>
+    <select class="select" id="fType" aria-label="Record Type Filter">
+      <option value="ALL">All Types</option>
+      <option>Inspection Checklist</option><option>Punch List</option>
+      <option>Deficiency / CAPA</option><option>Safety Observation</option><option>Incident</option>
+    </select>
+    <select class="select" id="fOwner" aria-label="Responsible Person Filter"></select>
+    <button type="button" class="toggle-pill" id="btnOverdueToggle">Overdue Only</button>
+    <button type="button" class="btn btn-sm" id="btnClearFilters">Clear Filters</button>
+    <span class="filter-count" id="filterCount">0 / 0</span>
+  </section>
+
+  <!-- Main Split Workspace -->
+  <main class="workspace" id="mainWorkspace">
+    <div id="contentMount" style="min-width:0;"></div>
+    <aside class="inspector" id="inspectorPanel" aria-label="Record Inspector"></aside>
+  </main>
+
+  <!-- Modal: Add New Record -->
+  <div class="modal-backdrop" id="recordModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">+ New Quality / Safety Record</h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <form id="recordForm" class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="nrType">Record Type</label>
+          <select class="select" id="nrType">
+            <option>Inspection Checklist</option>
+            <option>Punch List</option>
+            <option>Deficiency / CAPA</option>
+            <option>Safety Observation</option>
+            <option>Incident</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nrPriority">Priority</label>
+          <select class="select" id="nrPriority">
+            <option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="nrTitle">Title</label>
+          <input type="text" class="input" id="nrTitle" placeholder="e.g., Anchor bolt torque check at bay 4 column" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nrProject">Project / Site</label>
+          <select class="select" id="nrProject" required></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nrStatus">Initial Status</label>
+          <select class="select" id="nrStatus">
+            <option>Open</option><option>Assigned</option><option>In Review</option>
+            <option>Corrected</option><option>Verified</option><option>Closed</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nrOwner">Responsible Person</label>
+          <input type="text" class="input" id="nrOwner" placeholder="e.g., M. Vance, PE" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="nrDue">Due Date</label>
+          <input type="date" class="input" id="nrDue" value="" required />
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="nrLocation">Location / Zone</label>
+          <input type="text" class="input" id="nrLocation" placeholder="e.g., Pad B — East Conduit Yard" required />
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="nrCapa">Root Cause / Corrective Action / Description</label>
+          <textarea class="input" id="nrCapa" placeholder="Describe finding, root cause, or required corrective action..."></textarea>
+        </div>
+        <div class="form-field full" style="flex-direction:row; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Delete / Reset -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirmTitle">Confirm Action</h2>
+        <button type="button" class="btn btn-sm" data-close-modal>✕</button>
+      </div>
+      <p id="confirmDesc" style="margin:0; font-size:12.5px; color:var(--text-secondary);"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "slate_quality_safety_v1";
+      const TODAY_ISO = "2026-12-26";
+      const STATUSES = ["Open", "Assigned", "In Review", "Corrected", "Verified", "Closed"];
+      const PROJECTS = [
+        "Scioto Riverfront Substation",
+        "Easton Data Center Phase II",
+        "Buckeye Transit Hub",
+        "Worthington Municipal Water"
+      ];
+
+      function nowEt() {
+        try {
+          return new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            month: "short", day: "numeric", year: "numeric",
+            hour: "numeric", minute: "2-digit"
+          }).format(new Date()) + " ET";
+        } catch (e) {
+          return "Dec 26, 2026, 3:47 PM ET";
+        }
+      }
+
+      function makeSvgThumb(label, sub, accent) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+          <rect width="320" height="180" fill="#181B20"/>
+          <g stroke="#282D34" stroke-width="1">
+            <line x1="0" y1="36" x2="320" y2="36"/><line x1="0" y1="72" x2="320" y2="72"/>
+            <line x1="0" y1="108" x2="320" y2="108"/><line x1="0" y1="144" x2="320" y2="144"/>
+            <line x1="64" y1="0" x2="64" y2="180"/><line x1="128" y1="0" x2="128" y2="180"/>
+            <line x1="192" y1="0" x2="192" y2="180"/><line x1="256" y1="0" x2="256" y2="180"/>
+          </g>
+          <rect x="28" y="24" width="264" height="106" rx="6" fill="none" stroke="${accent}" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="160" cy="77" r="20" fill="none" stroke="${accent}" stroke-width="2"/>
+          <line x1="142" y1="77" x2="178" y2="77" stroke="${accent}" stroke-width="1.5"/>
+          <line x1="160" y1="59" x2="160" y2="95" stroke="${accent}" stroke-width="1.5"/>
+          <text x="160" y="150" fill="#E2E6EC" font-family="monospace" font-size="11" text-anchor="middle">${label}</text>
+          <text x="160" y="166" fill="#6C737F" font-family="monospace" font-size="9.5" text-anchor="middle">${sub}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      function createSeedState() {
+        const records = [
+          {
+            id: "CHK-301", type: "Inspection Checklist", title: "138kV Trench Shoring & Egress Daily Audit",
+            project: "Scioto Riverfront Substation", location: "East Conduit Yard (Sta 4+20)",
+            owner: "M. Vance, PE", priority: "Critical", status: "Assigned", dueDate: "2026-12-24",
+            rootCause: "Groundwater seepage softened north edge near trench box.",
+            correctiveAction: "Pull spoil pile back to 36 in minimum and keep dewatering pump running.",
+            checklist: [
+              { id: "c1", text: "Trench box seated flush against soil face", status: "Pass", note: "Verified depth 6.5 ft." },
+              { id: "c2", text: "Ladder egress within 25 ft of active crew", status: "Pass", note: "2 ladders staged." },
+              { id: "c3", text: "Spoil pile setback >= 2 ft from trench edge", status: "Fail", note: "18 in measured on north side." },
+              { id: "c4", text: "Continuous dewatering pump operational", status: "Pending", note: "Monitor discharge turbidity." }
+            ],
+            evidence: [
+              { id: "ev1", name: "trench-shoring-sta420.svg", ts: "Dec 24, 10:15 AM ET", dataUrl: makeSvgThumb("TRENCH STA 4+20", "FIELD SCHEMATIC", "#E05A5A") }
+            ],
+            history: [
+              { time: "Dec 24, 9:40 AM ET", actor: "R. Patel, PE", text: "Created checklist with 1 failed item (spoil pile setback)." },
+              { time: "Dec 24, 10:20 AM ET", actor: "M. Vance, PE", text: "Status changed Open → Assigned to civil crew lead." }
+            ]
+          },
+          {
+            id: "CHK-302", type: "Inspection Checklist", title: "Data Hall A Cold-Aisle Containment QA",
+            project: "Easton Data Center Phase II", location: "Data Hall A — Row 1 to 6",
+            owner: "E. Chen, RA", priority: "High", status: "In Review", dueDate: "2026-12-28",
+            rootCause: "", correctiveAction: "Verify gasket continuity on end-of-row sliding doors.",
+            checklist: [
+              { id: "c5", text: "Overhead blanking panels sealed tight", status: "Pass", note: "" },
+              { id: "c6", text: "Sliding door magnetic latch alignment", status: "Pass", note: "" },
+              { id: "c7", text: "Floor grommet firestop caulk inspection", status: "Pending", note: "Pending QA sign-off." }
+            ],
+            evidence: [
+              { id: "ev2", name: "cold-aisle-row3.svg", ts: "Dec 25, 2:12 PM ET", dataUrl: makeSvgThumb("COLD AISLE ROW 3", "BIM QA CHECK", "#2FB8D0") }
+            ],
+            history: [
+              { time: "Dec 25, 2:15 PM ET", actor: "E. Chen, RA", text: "Submitted checklist for peer review." }
+            ]
+          },
+          {
+            id: "CHK-303", type: "Inspection Checklist", title: "Clarifier Basin Waterstop & Rebar Cover",
+            project: "Worthington Municipal Water", location: "Basin #2 West Wall",
+            owner: "D. Brooks", priority: "High", status: "Verified", dueDate: "2026-12-22",
+            rootCause: "", correctiveAction: "All 3 in clear cover readings verified prior to pour.",
+            checklist: [
+              { id: "c8", text: "Hydrophilic waterstop centered in keyway", status: "Pass", note: "" },
+              { id: "c9", text: "Rebar lap splice length >= 48 bar diameters", status: "Pass", note: "" },
+              { id: "c10", text: "Minimum 3 in clear cover verified", status: "Pass", note: "3.1 in avg." }
+            ],
+            evidence: [],
+            history: [
+              { time: "Dec 22, 3:05 PM ET", actor: "D. Brooks", text: "Status changed Corrected → Verified." }
+            ]
+          },
+          {
+            id: "PNL-401", type: "Punch List", title: "Missing firestop putty on conduit penetration C-14",
+            project: "Easton Data Center Phase II", location: "Electrical Room 1B — North Wall",
+            owner: "C. Dawson", priority: "High", status: "Open", dueDate: "2026-12-23",
+            trade: "Electrical",
+            rootCause: "Late conduit pull after drywall fire-caulking pass.",
+            correctiveAction: "Apply UL-listed intumescent putty pads and photograph.",
+            evidence: [
+              { id: "ev3", name: "penetration-c14.svg", ts: "Dec 23, 11:00 AM ET", dataUrl: makeSvgThumb("CONDUIT C-14", "PUNCH ITEM PHOTO", "#E0A13B") }
+            ],
+            history: [
+              { time: "Dec 23, 11:05 AM ET", actor: "E. Chen, RA", text: "Logged punch item during room walk." }
+            ]
+          },
+          {
+            id: "PNL-402", type: "Punch List", title: "Touch up scratched epoxy coating on steel stair S-2",
+            project: "Buckeye Transit Hub", location: "Concourse Mezzanine — Stair S-2",
+            owner: "J. Kowalski", priority: "Low", status: "Assigned", dueDate: "2027-01-04",
+            trade: "Painting",
+            rootCause: "Cart scuff during escalator trim installation.",
+            correctiveAction: "Prep and recoat 2 sq ft area with matching RAL 7016 epoxy.",
+            evidence: [],
+            history: [
+              { time: "Dec 24, 1:20 PM ET", actor: "J. Kowalski", text: "Assigned to finish painting subcontractor." }
+            ]
+          },
+          {
+            id: "PNL-403", type: "Punch List", title: "Align tactile warning strip at Platform 2 east ramp",
+            project: "Buckeye Transit Hub", location: "Platform 2 — East Ramp",
+            owner: "R. Patel, PE", priority: "Medium", status: "Corrected", dueDate: "2026-12-29",
+            trade: "Civil",
+            rootCause: "Minor edge lift along concrete control joint.",
+            correctiveAction: "Re-anchored strip and sealed perimeter with polyurethane bead.",
+            evidence: [],
+            history: [
+              { time: "Dec 25, 4:00 PM ET", actor: "R. Patel, PE", text: "Status changed Assigned → Corrected. Ready for verification." }
+            ]
+          },
+          {
+            id: "PNL-404", type: "Punch List", title: "Install missing valve tag #WV-214 on chemical feed line",
+            project: "Worthington Municipal Water", location: "Pump Building — Chemical Room",
+            owner: "D. Brooks", priority: "Medium", status: "Closed", dueDate: "2026-12-19",
+            trade: "Mechanical",
+            rootCause: "Tag backordered in shipping crate.",
+            correctiveAction: "Installed brass engraved tag #WV-214 matching P&ID.",
+            evidence: [],
+            history: [
+              { time: "Dec 19, 2:45 PM ET", actor: "S. Novak, PE", text: "Verified and closed punch item." }
+            ]
+          },
+          {
+            id: "CAP-501", type: "Deficiency / CAPA", title: "Anchor bolt projection short by 0.5 in on Tower #14",
+            project: "Scioto Riverfront Substation", location: "North Yard — Tower #14 Pad",
+            owner: "M. Vance, PE", priority: "Critical", status: "In Review", dueDate: "2026-12-25",
+            rootCause: "Template shifted slightly during concrete placement vibration.",
+            correctiveAction: "Issued PE-approved high-strength threaded coupler extension detail.",
+            evidence: [
+              { id: "ev4", name: "tower14-bolt-detail.svg", ts: "Dec 25, 9:30 AM ET", dataUrl: makeSvgThumb("TOWER #14 BOLT", "CAPA DETAIL REV 2", "#4F8FEA") }
+            ],
+            history: [
+              { time: "Dec 25, 9:40 AM ET", actor: "M. Vance, PE", text: "Uploaded coupler calc and submitted for review." }
+            ]
+          },
+          {
+            id: "CAP-502", type: "Deficiency / CAPA", title: "Subgrade compaction test failed (94.2% vs 98% spec)",
+            project: "Buckeye Transit Hub", location: "Bus Loop Bay 3",
+            owner: "R. Patel, PE", priority: "High", status: "Assigned", dueDate: "2026-12-28",
+            rootCause: "Excess soil moisture following overnight rain event.",
+            correctiveAction: "Disc, aerate, re-compact lift, and re-test with nuclear density gauge.",
+            evidence: [],
+            history: [
+              { time: "Dec 24, 3:15 PM ET", actor: "R. Patel, PE", text: "CAPA issued to earthwork foreman." }
+            ]
+          },
+          {
+            id: "CAP-503", type: "Deficiency / CAPA", title: "Missing torque witness marks on busbar splice bolts",
+            project: "Scioto Riverfront Substation", location: "Switchgear Lineup B",
+            owner: "S. Novak, PE", priority: "High", status: "Corrected", dueDate: "2026-12-27",
+            rootCause: "Crew interrupted prior to final QA torque stripe step.",
+            correctiveAction: "Re-torqued all 32 splice bolts to 55 ft-lbs and applied yellow lacquer.",
+            evidence: [],
+            history: [
+              { time: "Dec 26, 10:05 AM ET", actor: "S. Novak, PE", text: "Torque log signed and marked Corrected." }
+            ]
+          },
+          {
+            id: "CAP-504", type: "Deficiency / CAPA", title: "Revit clash: 24\" supply duct vs. steel beam B-14",
+            project: "Easton Data Center Phase II", location: "Level 3 Corridor Grid D-4",
+            owner: "E. Chen, RA", priority: "Medium", status: "Verified", dueDate: "2026-12-21",
+            rootCause: "Legacy ceiling elevation carried over from schematic model.",
+            correctiveAction: "Lowered duct invert 8 in and updated federated LOD 350 model.",
+            evidence: [],
+            history: [
+              { time: "Dec 21, 4:10 PM ET", actor: "S. Novak, PE", text: "Navisworks re-run shows zero clash; Verified." }
+            ]
+          },
+          {
+            id: "SAF-601", type: "Safety Observation", title: "Unsecured extension cord creating trip hazard near exit",
+            project: "Easton Data Center Phase II", location: "Loading Dock — Door 2",
+            owner: "T. Morales", priority: "Medium", status: "Corrected", dueDate: "2026-12-26",
+            oshaRecordable: false, severity: "Moderate",
+            rootCause: "Temporary lighting cord routed across walkway.",
+            correctiveAction: "Elevated cord overhead with insulated S-hooks.",
+            evidence: [],
+            history: [
+              { time: "Dec 26, 8:20 AM ET", actor: "T. Morales", text: "Observed during morning safety walk; corrected immediately." }
+            ]
+          },
+          {
+            id: "SAF-602", type: "Safety Observation", title: "Damaged fall-arrest harness webbing found in gang box",
+            project: "Buckeye Transit Hub", location: "Steel Laydown Yard",
+            owner: "T. Morales", priority: "Critical", status: "Open", dueDate: "2026-12-26",
+            oshaRecordable: false, severity: "High",
+            rootCause: "Abrasion from sharp steel edge during rigging.",
+            correctiveAction: "Tagged out of service and removed from site immediately.",
+            evidence: [
+              { id: "ev5", name: "harness-tagout.svg", ts: "Dec 26, 9:05 AM ET", dataUrl: makeSvgThumb("HARNESS TAG-OUT", "DO NOT USE", "#E05A5A") }
+            ],
+            history: [
+              { time: "Dec 26, 9:10 AM ET", actor: "T. Morales", text: "Harness quarantined; replacement requested." }
+            ]
+          },
+          {
+            id: "INC-701", type: "Incident", title: "Near-miss: Loose wrench dropped from scissor lift deck",
+            project: "Scioto Riverfront Substation", location: "Control House Interior",
+            owner: "M. Vance, PE", priority: "Critical", status: "In Review", dueDate: "2026-12-27",
+            oshaRecordable: false, severity: "High",
+            rootCause: "Tool tether was not clipped during overhead tray work.",
+            correctiveAction: "Mandatory tool lanyard stand-down briefing held for all crews.",
+            evidence: [],
+            history: [
+              { time: "Dec 25, 1:50 PM ET", actor: "T. Morales", text: "Zero injuries. Logged near-miss report for HSE review." }
+            ]
+          },
+          {
+            id: "INC-702", type: "Incident", title: "First-aid: Minor scrape on wrist during rebar tying",
+            project: "Worthington Municipal Water", location: "Basin #2 North Slab",
+            owner: "D. Brooks", priority: "Low", status: "Closed", dueDate: "2026-12-18",
+            oshaRecordable: false, severity: "Low",
+            rootCause: "Worker reached past protruding tie wire without cut-resistant cuff.",
+            correctiveAction: "First aid applied on site; issued ANSI A4 cut-resistant gloves.",
+            evidence: [],
+            history: [
+              { time: "Dec 18, 2:00 PM ET", actor: "D. Brooks", text: "Closed after supervisor review and PPE upgrade." }
+            ]
+          },
+          {
+            id: "SAF-603", type: "Safety Observation", title: "Perimeter guardrail toe-board verified at mezzanine",
+            project: "Buckeye Transit Hub", location: "Mezzanine Level 2",
+            owner: "J. Kowalski", priority: "Low", status: "Closed", dueDate: "2026-12-20",
+            oshaRecordable: false, severity: "Positive",
+            rootCause: "", correctiveAction: "Good catch — all toe-boards secured flush to deck.",
+            evidence: [],
+            history: [
+              { time: "Dec 20, 11:30 AM ET", actor: "J. Kowalski", text: "Positive observation logged and closed." }
+            ]
+          }
+        ];
+
+        const compliance = [
+          { id: "CMP-01", requirement: "OSHA 30-Hour Construction Card", holder: "T. Morales", project: "Scioto Riverfront Substation", category: "Training Cert", expires: "2026-12-24", status: "Expired" },
+          { id: "CMP-02", requirement: "NCCCO Crane Operator Certification", holder: "K. Lindholm", project: "Scioto Riverfront Substation", category: "Operator Cert", expires: "2026-12-31", status: "Expiring Soon" },
+          { id: "CMP-03", requirement: "Fall Protection Harness Quarterly Inspection", holder: "Steel Erection Crew", project: "Buckeye Transit Hub", category: "Equipment Insp", expires: "2027-01-10", status: "Expiring Soon" },
+          { id: "CMP-04", requirement: "Confined Space Entry Permit — Wet-Well", holder: "D. Brooks", project: "Worthington Municipal Water", category: "Site Permit", expires: "2027-01-18", status: "Expiring Soon" },
+          { id: "CMP-05", requirement: "NFPA 70E Arc-Flash Training Renewal", holder: "S. Novak, PE", project: "Easton Data Center Phase II", category: "Training Cert", expires: "2027-04-15", status: "Compliant" },
+          { id: "CMP-06", requirement: "OEPA Stormwater SWPPP Site Permit", holder: "R. Patel, PE", project: "Buckeye Transit Hub", category: "Site Permit", expires: "2027-08-30", status: "Compliant" }
+        ];
+
+        return { records, compliance, selectedId: "CHK-301", activeTab: "register" };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createSeedState();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.records)) return createSeedState();
+          return { ...createSeedState(), ...parsed };
+        } catch (e) {
+          return createSeedState();
+        }
+      }
+
+      let state = loadState();
+      let filters = { search: "", status: "ALL", priority: "ALL", project: "ALL", type: "ALL", owner: "ALL", overdueOnly: false };
+      let sortState = { key: "dueDate", dir: "asc" };
+      let inspectorTab = "details"; // details | evidence | history
+      let inspectorOpen = true;
+      let confirmCallback = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function toast(msg, color = "#2FB380") {
+        const wrap = document.getElementById("toastWrap");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${color};flex-shrink:0;"></span><span>${esc(msg)}</span>`;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function daysUntil(isoDate) {
+        const d1 = new Date(TODAY_ISO + "T12:00:00");
+        const d2 = new Date(isoDate + "T12:00:00");
+        return Math.round((d2 - d1) / 86400000);
+      }
+
+      function isOverdue(r) {
+        return r.status !== "Verified" && r.status !== "Closed" && r.dueDate < TODAY_ISO;
+      }
+
+      function statusBadge(st) {
+        const m = {
+          Open: "b-red", Assigned: "b-amber", "In Review": "b-blue",
+          Corrected: "b-cyan", Verified: "b-emerald", Closed: "b-slate"
+        };
+        return `<span class="badge ${m[st] || "b-slate"}">${esc(st)}</span>`;
+      }
+
+      function priorityBadge(p) {
+        const m = { Critical: "b-red", High: "b-amber", Medium: "b-blue", Low: "b-slate" };
+        return `<span class="badge ${m[p] || "b-slate"}">${esc(p)}</span>`;
+      }
+
+      function typeBadge(t) {
+        const m = {
+          "Inspection Checklist": "b-cyan",
+          "Punch List": "b-blue",
+          "Deficiency / CAPA": "b-amber",
+          "Safety Observation": "b-emerald",
+          "Incident": "b-red"
+        };
+        const short = t === "Inspection Checklist" ? "Checklist" : t === "Deficiency / CAPA" ? "CAPA" : t === "Safety Observation" ? "Safety" : t;
+        return `<span class="badge ${m[t] || "b-slate"}">${esc(short)}</span>`;
+      }
+
+      function checklistPct(r) {
+        const list = r.checklist || [];
+        if (!list.length) return 0;
+        const done = list.filter((c) => c.status === "Pass" || c.status === "Fail" || c.status === "N/A").length;
+        return Math.round((done / list.length) * 100);
+      }
+
+      function getFilteredRecords(baseList) {
+        const q = filters.search.trim().toLowerCase();
+        const list = baseList.filter((r) => {
+          if (filters.status !== "ALL" && r.status !== filters.status) return false;
+          if (filters.priority !== "ALL" && r.priority !== filters.priority) return false;
+          if (filters.project !== "ALL" && r.project !== filters.project) return false;
+          if (filters.type !== "ALL" && r.type !== filters.type) return false;
+          if (filters.owner !== "ALL" && r.owner !== filters.owner) return false;
+          if (filters.overdueOnly && !isOverdue(r)) return false;
+          if (!q) return true;
+          return `${r.id} ${r.title} ${r.type} ${r.project} ${r.location} ${r.owner} ${r.rootCause || ""} ${r.correctiveAction || ""}`.toLowerCase().includes(q);
+        });
+
+        const dir = sortState.dir === "asc" ? 1 : -1;
+        list.sort((a, b) => String(a[sortState.key] || "").localeCompare(String(b[sortState.key] || "")) * dir);
+        return list;
+      }
+
+      function populateFilterDropdowns() {
+        const fp = document.getElementById("fProject");
+        fp.innerHTML = `<option value="ALL">All Projects</option>` +
+          PROJECTS.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+        fp.value = filters.project;
+
+        document.getElementById("nrProject").innerHTML =
+          PROJECTS.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+
+        const owners = [...new Set(state.records.map((r) => r.owner))].sort();
+        const fo = document.getElementById("fOwner");
+        fo.innerHTML = `<option value="ALL">All Owners</option>` +
+          owners.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+        fo.value = owners.includes(filters.owner) ? filters.owner : "ALL";
+      }
+
+      /* =================================================================
+         Render Alert Area & KPI Strip
+      ================================================================= */
+      function renderAlerts() {
+        const overdue = state.records.filter(isOverdue);
+        const expiring = state.compliance.filter((c) => daysUntil(c.expires) <= 30);
+
+        document.getElementById("alertSummaryText").textContent =
+          `${overdue.length} Overdue Issue${overdue.length === 1 ? "" : "s"} · ${expiring.length} Expiring Safety Requirement${expiring.length === 1 ? "" : "s"} (≤30d)`;
+
+        const pills = document.getElementById("alertPills");
+        pills.innerHTML = [
+          overdue.length ? `<button type="button" class="alert-pill alert-pill-red" data-alert-overdue="1">Overdue Issues (${overdue.length}) — Click to Filter</button>` : "",
+          ...expiring.map((c) => {
+            const d = daysUntil(c.expires);
+            const lbl = d < 0 ? `EXPIRED ${Math.abs(d)}d ago` : `Due in ${d}d`;
+            const cls = d <= 7 ? "alert-pill-red" : "alert-pill-amber";
+            return `<button type="button" class="alert-pill ${cls}" data-alert-comp="${esc(c.id)}">${esc(c.requirement)} (${lbl})</button>`;
+          })
+        ].join("") || `<span style="font-size:11.5px; color:#7EE4BA;">${state.compliance.length ? "All issues on schedule and compliance requirements current." : "No overdue issues. Certifications are tracked in Human Core."}</span>`;
+
+        pills.querySelector("[data-alert-overdue]")?.addEventListener("click", () => {
+          filters.overdueOnly = true;
+          state.activeTab = "register";
+          saveState();
+          renderAll();
+          toast("Filtered to overdue issues", "#E05A5A");
+        });
+        pills.querySelectorAll("[data-alert-comp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeTab = "compliance";
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      function renderKPIs() {
+        const recs = state.records;
+        const openUnres = recs.filter((r) => r.status !== "Verified" && r.status !== "Closed").length;
+        const overdue = recs.filter(isOverdue).length;
+        const punch = recs.filter((r) => r.type === "Punch List").length;
+        const capas = recs.filter((r) => r.type === "Deficiency / CAPA").length;
+        const safety = recs.filter((r) => r.type === "Safety Observation" || r.type === "Incident").length;
+        const compliantCount = state.compliance.filter((c) => daysUntil(c.expires) > 0).length;
+        const compRate = state.compliance.length ? Math.round((compliantCount / state.compliance.length) * 100) : null;
+
+        document.getElementById("cntRegister").textContent = recs.length;
+        document.getElementById("cntChecklists").textContent = recs.filter((r) => r.type === "Inspection Checklist").length;
+        document.getElementById("cntPunch").textContent = punch;
+        document.getElementById("cntCapas").textContent = capas;
+        document.getElementById("cntSafety").textContent = safety;
+        document.getElementById("cntCompliance").textContent = state.compliance.length;
+
+        const strip = document.getElementById("kpiStrip");
+        strip.innerHTML = `
+          <button type="button" class="kpi-card" data-kpi="open">
+            <div><div class="kpi-label">Open / Unresolved</div><div class="kpi-val">${openUnres}</div><div class="kpi-sub">Active workflow</div></div>
+            <span class="badge b-blue">All</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi="overdue">
+            <div><div class="kpi-label">Overdue Issues</div><div class="kpi-val" style="color:${overdue ? "var(--red)" : "var(--emerald)"};">${overdue}</div><div class="kpi-sub">Past ${TODAY_ISO}</div></div>
+            <span class="badge b-red">Alert</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi="punch">
+            <div><div class="kpi-label">Punch-List Items</div><div class="kpi-val">${punch}</div><div class="kpi-sub">By trade / zone</div></div>
+            <span class="badge b-blue">Punch</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi="capas">
+            <div><div class="kpi-label">Deficiencies &amp; CAPAs</div><div class="kpi-val">${capas}</div><div class="kpi-sub">Root cause tracked</div></div>
+            <span class="badge b-amber">CAPA</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi="safety">
+            <div><div class="kpi-label">Safety &amp; Incidents</div><div class="kpi-val">${safety}</div><div class="kpi-sub">Obs. / Near-miss</div></div>
+            <span class="badge b-cyan">HSE</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi="compliance">
+            <div><div class="kpi-label">Compliance Rate</div><div class="kpi-val" style="color:${compRate !== null && compRate < 90 ? "var(--amber)" : "var(--emerald)"};">${compRate === null ? "—" : compRate + "%"}</div><div class="kpi-sub">${compRate === null ? "Tracked in Human Core" : compliantCount + "/" + state.compliance.length + " active"}</div></div>
+            <span class="badge b-emerald">Matrix</span>
+          </button>
+        `;
+
+        strip.querySelectorAll("[data-kpi]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.getAttribute("data-kpi");
+            filters.overdueOnly = false;
+            if (k === "open") { state.activeTab = "register"; filters.status = "ALL"; }
+            else if (k === "overdue") { state.activeTab = "register"; filters.overdueOnly = true; }
+            else if (k === "punch") { state.activeTab = "punch"; }
+            else if (k === "capas") { state.activeTab = "capas"; }
+            else if (k === "safety") { state.activeTab = "safety"; }
+            else if (k === "compliance") { state.activeTab = "compliance"; }
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      /* =================================================================
+         Render Active Tab Content
+      ================================================================= */
+      function renderContent() {
+        const mount = document.getElementById("contentMount");
+        const tab = state.activeTab;
+
+        if (tab === "compliance") {
+          document.getElementById("filterCount").textContent = `${state.compliance.length} requirements`;
+          mount.innerHTML = `<div class="card"><div class="table-wrap"><table class="data-table">
+            <thead><tr><th>ID</th><th>Requirement / Cert</th><th>Category</th><th>Holder / Crew</th><th>Project</th><th>Expiration</th><th>Countdown</th><th>Status</th></tr></thead>
+            <tbody>
+              ${state.compliance.map((c) => {
+                const d = daysUntil(c.expires);
+                const badge = d < 0
+                  ? `<span class="badge b-red">EXPIRED ${Math.abs(d)}d</span>`
+                  : d <= 30
+                    ? `<span class="badge b-amber">${d} days left</span>`
+                    : `<span class="badge b-emerald">${d} days left</span>`;
+                return `<tr>
+                  <td class="rec-id">${esc(c.id)}</td>
+                  <td style="font-weight:600;">${esc(c.requirement)}</td>
+                  <td>${esc(c.category)}</td>
+                  <td>${esc(c.holder)}</td>
+                  <td style="font-size:11.5px; color:var(--text-secondary);">${esc(c.project)}</td>
+                  <td class="mono">${esc(c.expires)}</td>
+                  <td>${badge}</td>
+                  <td><span class="badge ${d < 0 ? "b-red" : d <= 30 ? "b-amber" : "b-emerald"}">${esc(c.status)}</span></td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table></div></div>`;
+          return;
+        }
+
+        let base = state.records;
+        if (tab === "checklists") base = base.filter((r) => r.type === "Inspection Checklist");
+        else if (tab === "punch") base = base.filter((r) => r.type === "Punch List");
+        else if (tab === "capas") base = base.filter((r) => r.type === "Deficiency / CAPA");
+        else if (tab === "safety") base = base.filter((r) => r.type === "Safety Observation" || r.type === "Incident");
+
+        const list = getFilteredRecords(base);
+        document.getElementById("filterCount").textContent = `${list.length} / ${base.length} records`;
+
+        if (!list.length) {
+          mount.innerHTML = `<div class="card empty-state">No records match the current filters.</div>`;
+          return;
+        }
+
+        if (tab === "register") {
+          const arrow = (k) => sortState.key === k ? (sortState.dir === "asc" ? " ▲" : " ▼") : "";
+          mount.innerHTML = `<div class="card"><div class="table-wrap"><table class="data-table">
+            <thead><tr>
+              <th data-sort="id">ID${arrow("id")}</th>
+              <th data-sort="title">Title${arrow("title")}</th>
+              <th data-sort="type">Type${arrow("type")}</th>
+              <th data-sort="priority">Priority${arrow("priority")}</th>
+              <th data-sort="status">Status${arrow("status")}</th>
+              <th data-sort="owner">Owner${arrow("owner")}</th>
+              <th data-sort="location">Location${arrow("location")}</th>
+              <th data-sort="dueDate">Due Date${arrow("dueDate")}</th>
+            </tr></thead>
+            <tbody>
+              ${list.map((r) => {
+                const od = isOverdue(r);
+                return `<tr data-rec-id="${esc(r.id)}" class="${r.id === state.selectedId ? "selected" : ""}">
+                  <td class="rec-id">${esc(r.id)}</td>
+                  <td style="font-weight:600;">${esc(r.title)}</td>
+                  <td>${typeBadge(r.type)}</td>
+                  <td>${priorityBadge(r.priority)}</td>
+                  <td>${statusBadge(r.status)}</td>
+                  <td>${esc(r.owner)}</td>
+                  <td style="font-size:11.5px; color:var(--text-secondary);">${esc(r.location)}</td>
+                  <td class="mono ${od ? "due-overdue" : ""}">${od ? "OVERDUE " : ""}${esc(r.dueDate)}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table></div></div>`;
+
+          mount.querySelectorAll("th[data-sort]").forEach((th) => {
+            th.addEventListener("click", () => {
+              const k = th.getAttribute("data-sort");
+              if (sortState.key === k) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+              else { sortState.key = k; sortState.dir = "asc"; }
+              renderContent();
+            });
+          });
+        } else if (tab === "checklists") {
+          mount.innerHTML = `<div class="cards-grid">${list.map((r) => {
+            const pct = checklistPct(r);
+            return `<div class="item-card ${r.id === state.selectedId ? "selected" : ""}" data-rec-id="${esc(r.id)}">
+              <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+                <span class="rec-id">${esc(r.id)}</span>
+                <div style="display:flex; gap:5px;">${priorityBadge(r.priority)} ${statusBadge(r.status)}</div>
+              </div>
+              <div style="font-weight:600; font-size:13.5px;">${esc(r.title)}</div>
+              <div style="font-size:11.5px; color:var(--text-secondary);">${esc(r.project)} · ${esc(r.location)}</div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${pct === 100 ? "var(--emerald)" : "var(--cyan)"};"></div></div>
+                <span class="mono" style="font-size:11px; color:var(--cyan);">${pct}%</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                ${(r.checklist || []).map((c) => `
+                  <div class="chk-row" onclick="event.stopPropagation()">
+                    <div class="chk-top">
+                      <span style="font-size:11.5px; flex:1;">${esc(c.text)}</span>
+                      <div class="chk-toggles">
+                        ${["Pass", "Fail", "N/A", "Pending"].map((st) => {
+                          const key = st === "N/A" ? "NA" : st;
+                          return `<button type="button" class="chk-btn ${c.status === st ? `act-${key}` : ""}" data-chk-rec="${esc(r.id)}" data-chk-id="${esc(c.id)}" data-chk-val="${st}">${st}</button>`;
+                        }).join("")}
+                      </div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>`;
+          }).join("")}</div>`;
+
+          mount.querySelectorAll("[data-chk-id]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const rec = state.records.find((x) => x.id === btn.getAttribute("data-chk-rec"));
+              const item = rec?.checklist?.find((c) => c.id === btn.getAttribute("data-chk-id"));
+              if (item) {
+                item.status = btn.getAttribute("data-chk-val");
+                saveState();
+                renderContent();
+                renderInspector();
+              }
+            });
+          });
+        } else {
+          mount.innerHTML = `<div class="cards-grid">${list.map((r) => {
+            const od = isOverdue(r);
+            return `<div class="item-card ${r.id === state.selectedId ? "selected" : ""}" data-rec-id="${esc(r.id)}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="rec-id">${esc(r.id)}</span>
+                <div style="display:flex; gap:4px;">${typeBadge(r.type)} ${priorityBadge(r.priority)} ${statusBadge(r.status)}</div>
+              </div>
+              <div style="font-weight:600; font-size:13.5px;">${esc(r.title)}</div>
+              <div style="font-size:11.5px; color:var(--text-secondary);">${esc(r.project)} · ${esc(r.location)}</div>
+              ${r.rootCause ? `<div style="font-size:11.5px; color:var(--text-secondary);"><strong style="color:var(--text-primary);">Root Cause:</strong> ${esc(r.rootCause)}</div>` : ""}
+              ${r.correctiveAction ? `<div style="font-size:11.5px; color:var(--text-secondary);"><strong style="color:var(--text-primary);">Action:</strong> ${esc(r.correctiveAction)}</div>` : ""}
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:7px; border-top:1px solid var(--border); font-size:11px; color:var(--text-muted);">
+                <span>${esc(r.owner)}</span>
+                <span class="mono ${od ? "due-overdue" : ""}">${od ? "OVERDUE " : ""}Due ${esc(r.dueDate)}</span>
+              </div>
+            </div>`;
+          }).join("")}</div>`;
+        }
+
+        mount.querySelectorAll("[data-rec-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedId = el.getAttribute("data-rec-id");
+            inspectorOpen = true;
+            saveState();
+            renderContent();
+            renderInspector();
+          });
+        });
+      }
+
+      /* =================================================================
+         7. Right-Side Fixed Inspector Panel (380px)
+      ================================================================= */
+      function renderInspector() {
+        const ws = document.getElementById("mainWorkspace");
+        const panel = document.getElementById("inspectorPanel");
+        const r = state.records.find((x) => x.id === state.selectedId);
+
+        if (!inspectorOpen || !r) {
+          ws.classList.add("inspector-hidden");
+          return;
+        }
+        ws.classList.remove("inspector-hidden");
+
+        let bodyHtml = "";
+        if (inspectorTab === "details") {
+          bodyHtml = `
+            <div>
+              <span class="sec-label">Quick Workflow</span>
+              <div class="workflow-btns">
+                ${[
+                  ["Assigned", "Assign"],
+                  ["In Review", "Submit for Review"],
+                  ["Corrected", "Mark Corrected"],
+                  ["Verified", "Verify"],
+                  ["Closed", "Close Record"]
+                ].map(([st, lbl]) => `<button type="button" class="btn btn-xs ${r.status === st ? "btn-cyan" : ""}" data-wf-status="${st}">${lbl}</button>`).join("")}
+              </div>
+            </div>
+
+            <div class="insp-grid-2">
+              <div>
+                <label class="sec-label" for="inspStatus">Status</label>
+                <select class="select" id="inspStatus" style="width:100%;">
+                  ${STATUSES.map((s) => `<option ${r.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="sec-label" for="inspPriority">Priority</label>
+                <select class="select" id="inspPriority" style="width:100%;">
+                  ${["Critical", "High", "Medium", "Low"].map((p) => `<option ${r.priority === p ? "selected" : ""}>${p}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="sec-label" for="inspOwner">Responsible</label>
+                <input type="text" class="input" id="inspOwner" value="${esc(r.owner)}" style="width:100%;" />
+              </div>
+              <div>
+                <label class="sec-label" for="inspDue">Due Date</label>
+                <input type="date" class="input" id="inspDue" value="${esc(r.dueDate)}" style="width:100%;" />
+              </div>
+            </div>
+
+            <div>
+              <label class="sec-label" for="inspLoc">Location / Zone</label>
+              <input type="text" class="input" id="inspLoc" value="${esc(r.location)}" style="width:100%;" />
+            </div>
+
+            <div>
+              <label class="sec-label" for="inspRoot">Root Cause</label>
+              <textarea class="input" id="inspRoot" style="width:100%; min-height:54px;">${esc(r.rootCause || "")}</textarea>
+            </div>
+
+            <div>
+              <label class="sec-label" for="inspCapa">Corrective Action / Notes</label>
+              <textarea class="input" id="inspCapa" style="width:100%; min-height:60px;">${esc(r.correctiveAction || "")}</textarea>
+            </div>
+
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-sm btn-primary" id="btnSaveDetails" style="flex:1;">Save Changes</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btnDeleteRec">Delete</button>
+            </div>
+          `;
+        } else if (inspectorTab === "evidence") {
+          bodyHtml = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="sec-label" style="margin:0;">Evidence &amp; Photos (${(r.evidence || []).length})</span>
+              <label class="btn btn-sm btn-cyan" style="cursor:pointer;">
+                + Attach File
+                <input type="file" id="evFileInput" accept="image/*" style="display:none;" />
+              </label>
+            </div>
+            <div class="evidence-grid">
+              ${(r.evidence || []).length ? r.evidence.map((ev) => `
+                <div class="ev-card">
+                  <div class="ev-thumb"><img src="${ev.dataUrl}" alt="${esc(ev.name)}" /></div>
+                  <div class="ev-meta">
+                    <span class="ev-name">${esc(ev.name)}</span>
+                    <span class="ev-sub">${esc(ev.ts)}</span>
+                    <button type="button" class="btn btn-xs btn-danger" data-del-ev="${esc(ev.id)}" style="align-self:flex-start; margin-top:2px;">Remove</button>
+                  </div>
+                </div>
+              `).join("") : `<div style="grid-column:1/-1; font-size:12px; color:var(--text-muted); padding:18px 0; text-align:center;">No evidence attached yet.</div>`}
+            </div>
+          `;
+        } else {
+          bodyHtml = `
+            <form id="noteForm" style="display:flex; gap:6px;">
+              <input type="text" class="input" id="noteInput" placeholder="Add verification note..." style="flex:1;" />
+              <button type="submit" class="btn btn-sm btn-primary">Post</button>
+            </form>
+            <div class="timeline">
+              ${(r.history || []).length ? r.history.map((h) => `
+                <div class="tl-item">
+                  <div class="tl-card">
+                    <div class="tl-time">${esc(h.time)} · ${esc(h.actor)}</div>
+                    <div>${esc(h.text)}</div>
+                  </div>
+                </div>
+              `).join("") : `<div style="font-size:11.5px; color:var(--text-muted);">No verification history yet.</div>`}
+            </div>
+          `;
+        }
+
+        panel.innerHTML = `
+          <div class="insp-head">
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span class="rec-id">${esc(r.id)}</span>
+                ${typeBadge(r.type)}
+              </div>
+              <div style="font-weight:600; font-size:13px; margin-top:3px;">${esc(r.title)}</div>
+              <div style="display:flex; gap:5px; margin-top:5px;">${priorityBadge(r.priority)} ${statusBadge(r.status)}</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnCloseInsp" aria-label="Close Inspector">✕</button>
+          </div>
+          <div class="insp-tabs">
+            <button type="button" class="insp-tab ${inspectorTab === "details" ? "active" : ""}" data-itab="details">Details &amp; Actions</button>
+            <button type="button" class="insp-tab ${inspectorTab === "evidence" ? "active" : ""}" data-itab="evidence">Evidence (${(r.evidence || []).length})</button>
+            <button type="button" class="insp-tab ${inspectorTab === "history" ? "active" : ""}" data-itab="history">History (${(r.history || []).length})</button>
+          </div>
+          <div class="insp-body">${bodyHtml}</div>
+        `;
+
+        document.getElementById("btnCloseInsp").addEventListener("click", () => {
+          inspectorOpen = false;
+          renderInspector();
+        });
+
+        panel.querySelectorAll("[data-itab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            inspectorTab = btn.getAttribute("data-itab");
+            renderInspector();
+          });
+        });
+
+        function applyStatusChange(newStatus) {
+          if (r.status === newStatus) return;
+          const prev = r.status;
+          r.status = newStatus;
+          if (!r.history) r.history = [];
+          r.history.unshift({ time: nowEt(), actor: "You", text: `Status changed ${prev} → ${newStatus}` });
+          saveState();
+          renderAll();
+          toast(`${r.id} → ${newStatus}`, newStatus === "Verified" || newStatus === "Closed" ? "#2FB380" : "#2FB8D0");
+        }
+
+        panel.querySelectorAll("[data-wf-status]").forEach((btn) => {
+          btn.addEventListener("click", () => applyStatusChange(btn.getAttribute("data-wf-status")));
+        });
+
+        document.getElementById("inspStatus")?.addEventListener("change", (e) => applyStatusChange(e.target.value));
+
+        document.getElementById("btnSaveDetails")?.addEventListener("click", () => {
+          r.priority = document.getElementById("inspPriority").value;
+          r.owner = document.getElementById("inspOwner").value.trim() || r.owner;
+          r.dueDate = document.getElementById("inspDue").value;
+          r.location = document.getElementById("inspLoc").value.trim();
+          r.rootCause = document.getElementById("inspRoot").value.trim();
+          r.correctiveAction = document.getElementById("inspCapa").value.trim();
+          if (!r.history) r.history = [];
+          r.history.unshift({ time: nowEt(), actor: "You", text: "Updated record details and corrective action notes." });
+          saveState();
+          renderAll();
+          toast("Changes saved");
+        });
+
+        document.getElementById("btnDeleteRec")?.addEventListener("click", () => {
+          openConfirm(`Delete ${r.id}?`, `Permanently delete "${r.title}" from the Quality & Safety register?`, () => {
+            state.records = state.records.filter((x) => x.id !== r.id);
+            state.selectedId = state.records[0]?.id || null;
+            saveState();
+            renderAll();
+            toast(`Deleted ${r.id}`, "#E05A5A");
+          });
+        });
+
+        document.getElementById("evFileInput")?.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (!r.evidence) r.evidence = [];
+            r.evidence.unshift({
+              id: "ev-" + Date.now(),
+              name: file.name,
+              ts: nowEt(),
+              dataUrl: reader.result
+            });
+            if (!r.history) r.history = [];
+            r.history.unshift({ time: nowEt(), actor: "You", text: `Attached evidence file: ${file.name}` });
+            saveState();
+            renderInspector();
+            toast("Evidence attached");
+          };
+          window.slateShrink(file).then((blob) => reader.readAsDataURL(blob));
+        });
+
+        panel.querySelectorAll("[data-del-ev]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            r.evidence = (r.evidence || []).filter((ev) => ev.id !== btn.getAttribute("data-del-ev"));
+            saveState();
+            renderInspector();
+            toast("Evidence removed", "#E0A13B");
+          });
+        });
+
+        document.getElementById("noteForm")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = document.getElementById("noteInput").value.trim();
+          if (!val) return;
+          if (!r.history) r.history = [];
+          r.history.unshift({ time: nowEt(), actor: "You", text: val });
+          saveState();
+          renderInspector();
+          toast("Verification note posted");
+        });
+      }
+
+      function openConfirm(title, desc, cb) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmDesc").textContent = desc;
+        confirmCallback = cb;
+        document.getElementById("confirmModal").classList.add("open");
+      }
+
+      function closeModals() {
+        document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+        confirmCallback = null;
+      }
+
+      function triggerDownload(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function renderAll() {
+        populateFilterDropdowns();
+        renderAlerts();
+        renderKPIs();
+
+        document.querySelectorAll("#tabsBar .nav-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === state.activeTab);
+        });
+        document.getElementById("btnOverdueToggle").classList.toggle("active", filters.overdueOnly);
+        document.getElementById("fStatus").value = filters.status;
+        document.getElementById("fPriority").value = filters.priority;
+        document.getElementById("fType").value = filters.type;
+        document.getElementById("searchInput").value = filters.search;
+
+        renderContent();
+        renderInspector();
+      }
+
+      function updateClock() {
+        try {
+          const t = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            hour: "numeric", minute: "2-digit", second: "2-digit"
+          }).format(new Date());
+          document.getElementById("etClock").textContent = `Dec 26, 2026 · ${t} ET`;
+        } catch (e) {
+          document.getElementById("etClock").textContent = "Dec 26, 2026 ET";
+        }
+      }
+
+      /* =================================================================
+         Static Event Listeners
+      ================================================================= */
+      document.getElementById("btnToggleAlerts").addEventListener("click", (e) => {
+        const strip = document.getElementById("alertStrip");
+        const collapsed = strip.classList.toggle("collapsed");
+        e.target.textContent = collapsed ? "Expand" : "Collapse";
+      });
+
+      document.querySelectorAll("#tabsBar .nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.getAttribute("data-tab");
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => { filters.search = e.target.value; renderContent(); });
+      document.getElementById("fStatus").addEventListener("change", (e) => { filters.status = e.target.value; renderContent(); });
+      document.getElementById("fPriority").addEventListener("change", (e) => { filters.priority = e.target.value; renderContent(); });
+      document.getElementById("fProject").addEventListener("change", (e) => { filters.project = e.target.value; renderContent(); });
+      document.getElementById("fType").addEventListener("change", (e) => { filters.type = e.target.value; renderContent(); });
+      document.getElementById("fOwner").addEventListener("change", (e) => { filters.owner = e.target.value; renderContent(); });
+
+      document.getElementById("btnOverdueToggle").addEventListener("click", () => {
+        filters.overdueOnly = !filters.overdueOnly;
+        renderAll();
+      });
+
+      document.getElementById("btnClearFilters").addEventListener("click", () => {
+        filters = { search: "", status: "ALL", priority: "ALL", project: "ALL", type: "ALL", owner: "ALL", overdueOnly: false };
+        renderAll();
+        toast("Filters cleared", "#2FB8D0");
+      });
+
+      document.getElementById("btnNewRecord").addEventListener("click", () => {
+        populateFilterDropdowns();
+        document.getElementById("recordModal").classList.add("open");
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const header = ["ID", "Type", "Title", "Project", "Location", "Owner", "Priority", "Status", "Due Date"];
+        const rows = state.records.map((r) => [r.id, r.type, r.title, r.project, r.location, r.owner, r.priority, r.status, r.dueDate]
+          .map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+        triggerDownload([header.join(","), ...rows].join("\n"), "slate-quality-safety.csv", "text/csv");
+        toast("Exported CSV");
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        triggerDownload(JSON.stringify({ exportedAt: nowEt(), records: state.records, compliance: state.compliance }, null, 2), "slate-quality-safety.json", "application/json");
+        toast("Exported JSON");
+      });
+
+      document.getElementById("btnResetData").addEventListener("click", () => {
+        openConfirm("Reset Sample Data?", "This will clear all local changes and restore the 16 default records and 6 compliance items.", () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = createSeedState();
+          saveState();
+          renderAll();
+          toast("Sample data restored", "#2FB8D0");
+        });
+      });
+
+      document.getElementById("btnConfirmOk").addEventListener("click", () => {
+        const fn = confirmCallback;
+        closeModals();
+        if (typeof fn === "function") fn();
+      });
+
+      document.getElementById("recordForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const type = document.getElementById("nrType").value;
+        const prefix = type === "Inspection Checklist" ? "CHK" : type === "Punch List" ? "PNL" : type === "Deficiency / CAPA" ? "CAP" : type === "Safety Observation" ? "SAF" : "INC";
+        const id = `${prefix}-${Date.now().toString(36).toUpperCase()}`;
+        const newRec = {
+          id,
+          type,
+          title: document.getElementById("nrTitle").value.trim(),
+          project: document.getElementById("nrProject").value,
+          location: document.getElementById("nrLocation").value.trim(),
+          owner: document.getElementById("nrOwner").value.trim(),
+          priority: document.getElementById("nrPriority").value,
+          status: document.getElementById("nrStatus").value,
+          dueDate: document.getElementById("nrDue").value,
+          rootCause: "",
+          correctiveAction: document.getElementById("nrCapa").value.trim(),
+          checklist: type === "Inspection Checklist" ? [{ id: "c-" + Date.now(), text: "Verify primary requirement", status: "Pending", note: "" }] : [],
+          evidence: [],
+          history: [{ time: nowEt(), actor: "You", text: `Created ${type} record.` }]
+        };
+        state.records.unshift(newRec);
+        state.selectedId = id;
+        inspectorOpen = true;
+        inspectorTab = "details";
+        saveState();
+        closeModals();
+        e.target.reset();
+        renderAll();
+        toast(`Created ${id}`);
+      });
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => btn.addEventListener("click", closeModals));
+      document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+        bg.addEventListener("click", (e) => { if (e.target === bg) closeModals(); });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModals();
+      });
+
+      window.slatePanel = {
+        space: "quality",
+        projectKey: "project",
+        byName: true,
+        keys: ["records"],
+        get: () => state,
+        show(lists, projects, labels) {
+          state.records = lists.records;
+          state.compliance = []; // certification records belong to Human Core
+          PROJECTS.splice(0, PROJECTS.length, ...labels.map((l) => l.label));
+          if (!state.records.some((r) => r.id === state.selectedId)) state.selectedId = state.records[0]?.id || null;
+          if (!PROJECTS.includes(filters.project)) filters.project = "ALL";
+          saveState();
+          renderAll();
+        }
+      };
+
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+    })();
+  </script>
+<script>
+// Added to integration copies only; the supplied originals are never edited.
+(function () {
+  var NAMES = { inspStatusSel: 'Document status', inspMtgStatus: 'Meeting status' };
+  function nameFields() {
+    document.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea').forEach(function (f) {
+      if ((f.labels && f.labels.length) || f.getAttribute('aria-label') || f.title || f.placeholder) return;
+      var prev = f.previousElementSibling;
+      var text = NAMES[f.id] || (prev && prev.textContent.trim().slice(0, 60)) || f.name || (f.options && f.options[0] && f.options[0].textContent.trim()) || f.type || 'Field';
+      f.setAttribute('aria-label', text);
+    });
+  }
+  function start() {
+    var pill = document.createElement('div');
+    pill.setAttribute('data-slate-sample', '');
+    pill.setAttribute('role', 'note');
+    pill.textContent = 'Sample data — not connected to live records';
+    pill.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;pointer-events:none;padding:3px 8px;border-radius:6px;background:#3a2c08;color:#ffd978;border:1px solid #8a6a18;font:600 11px system-ui,sans-serif';
+    document.body.appendChild(pill);
+    var drawer = document.getElementById('inspectorDrawer');
+    if (drawer) {
+      var sync = function () { drawer.inert = !drawer.classList.contains('open'); };
+      new MutationObserver(sync).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    }
+    if (innerWidth < 900) {
+      var close = document.querySelector('#inspectorPanel #btnCloseInsp, #inspectorPanel #btnCloseInspector');
+      if (close) close.click();
+    }
+    nameFields();
+    new MutationObserver(nameFields).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+</script>
+<script src="./records.js"></script>
+<script src="./panel.js"></script>
+</body>
+</html>

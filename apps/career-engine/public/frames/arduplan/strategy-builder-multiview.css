@@ -1,0 +1,92 @@
+/*
+ * Strategy Builder multi-view workspace.
+ * The viewport/split geometry follows the existing Slate Data Atlas V4 layout
+ * system. Strategy Builder owns the panel content; this file owns only the
+ * layout surface and interaction chrome.
+ */
+.app-window{position:relative}
+
+#strategyMultiView{
+  position:absolute;
+  inset:60px 0 0;
+  z-index:80;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  padding:7px;
+  gap:7px;
+  background:#0f0f0f;
+  color:#d7d7d7;
+  font-family:Lucida Grande,Tahoma,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+#strategyMultiView[hidden]{display:none}
+#appWindow.sbmv-only > :not(#strategyMultiView){visibility:hidden}
+#appWindow.sbmv-only #strategyMultiView{inset:0;background:#0f0f0f}
+body[data-embedded-view="true"] #btnToolbarMultiView{display:none}
+#strategyMultiView .sbmv-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#161616;border:1px solid #3d3d3d;border-radius:6px;padding:5px 7px;flex:none}
+#strategyMultiView .sbmv-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+#strategyMultiView .sbmv-actions strong{font-size:10px;letter-spacing:1px;color:#a6a6a6;margin-right:5px}
+#strategyMultiView button,#strategyMultiView select,#strategyMultiView input,#strategyMultiView textarea{font:inherit}
+#strategyMultiView button,#strategyMultiView select{font-size:11px;padding:4px 7px;min-height:26px;border-radius:4px;background:#202020;border:1px solid #4a4a4a;color:#ddd}
+#strategyMultiView button{cursor:pointer}
+#strategyMultiView button:hover,#strategyMultiView select:hover{border-color:#8e8e8e;background:#292929}
+#strategyMultiView button:disabled{opacity:.35;cursor:not-allowed}
+#strategyMultiView .sbmv-stage{display:flex;flex:1;min-height:0;min-width:0;overflow:hidden;--sbmv-gap:5px}
+#strategyMultiView .sbmv-stage>*{flex:1;min-width:0;min-height:0}
+#strategyMultiView .sbmv-split{display:flex;gap:0;overflow:hidden}
+#strategyMultiView .sbmv-split.horizontal{flex-direction:row}
+#strategyMultiView .sbmv-split.vertical{flex-direction:column}
+#strategyMultiView .sbmv-split>:first-child{flex:var(--ratio) 1 0px}
+#strategyMultiView .sbmv-split>:last-child{flex:calc(1 - var(--ratio)) 1 0px}
+#strategyMultiView .sbmv-grip{flex:0 0 max(5px,var(--sbmv-gap));background:transparent;position:relative;touch-action:none;z-index:1}
+#strategyMultiView .sbmv-grip:after{content:"";position:absolute;background:#666;border-radius:3px;opacity:.85}
+#strategyMultiView .horizontal>.sbmv-grip{cursor:col-resize}
+#strategyMultiView .vertical>.sbmv-grip{cursor:row-resize}
+#strategyMultiView .horizontal>.sbmv-grip:after{width:2px;left:calc(50% - 1px);height:28px;top:calc(50% - 14px)}
+#strategyMultiView .vertical>.sbmv-grip:after{height:2px;top:calc(50% - 1px);width:28px;left:calc(50% - 14px)}
+#strategyMultiView .sbmv-grip:hover,#strategyMultiView .sbmv-grip:focus-visible{background:#777;outline:none}
+#strategyMultiView .locked .sbmv-grip{cursor:default}
+#strategyMultiView .sbmv-panel{display:flex;flex-direction:column;overflow:hidden;background:#161616;border:1px solid #3d3d3d;border-radius:5px;min-width:0;min-height:0}
+#strategyMultiView .sbmv-panel.focused{border-color:#a5a5a5}
+#strategyMultiView .sbmv-panel.drop{outline:2px solid #bfbfbf;outline-offset:-3px}
+#strategyMultiView .sbmv-panelhead,#strategyMultiView .sbmv-paneltools{display:flex;align-items:center;gap:4px;padding:4px 5px;border-bottom:1px solid #3d3d3d;background:#1c1c1c;flex:none;min-width:0;flex-wrap:wrap}
+#strategyMultiView .sbmv-panelhead select{flex:1;min-width:70px;max-width:100%;padding:3px 4px}
+#strategyMultiView .sbmv-panelhead select:first-of-type{flex:1.5}
+#strategyMultiView .sbmv-panelhead button{padding:3px 6px;min-width:24px}
+#strategyMultiView .sbmv-paneltools{padding:3px 5px;background:#1b231f}
+#strategyMultiView .sbmv-paneltools select{min-width:65px;flex:1;max-width:100%;padding:3px 4px}
+#strategyMultiView .sbmv-handle{font:10px monospace;color:#a1a1a1;white-space:nowrap;user-select:none}
+#strategyMultiView .editing .sbmv-handle{cursor:grab;color:#cdcdcd}
+#strategyMultiView .sbmv-body{flex:1;min-height:0;min-width:0;overflow:auto;position:relative;padding:9px;font-size:11px;scrollbar-width:thin}
+#strategyMultiView .sbmv-body.sbmv-full-ui-body{padding:0;overflow:hidden;background:#e6e6e6}
+#strategyMultiView .sbmv-original-frame{display:block;width:100%;height:100%;min-height:0;border:0;background:#e6e6e6}
+#strategyMultiView .sbmv-body h3{font-size:12px;margin:0 0 7px;font-weight:600}
+#strategyMultiView .sbmv-body p{margin:5px 0;line-height:1.5;overflow-wrap:anywhere}
+#strategyMultiView .sbmv-body table{width:100%;border-collapse:collapse;font-size:10px}
+#strategyMultiView .sbmv-body th,#strategyMultiView .sbmv-body td{padding:5px 6px;text-align:left;border-bottom:1px solid #343434;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#strategyMultiView .sbmv-body tr{cursor:pointer}
+#strategyMultiView .sbmv-body tr:hover{background:#222}
+#strategyMultiView .sbmv-cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#strategyMultiView .sbmv-card{padding:7px;border:1px solid #3d3d3d;border-radius:5px;background:#1c1c1c;min-width:0}
+#strategyMultiView .sbmv-card strong,#strategyMultiView .sbmv-card small{display:block}
+#strategyMultiView .sbmv-card strong{font-size:18px;color:#ddd;margin:5px 0}
+#strategyMultiView .sbmv-card small{color:#aaa;line-height:1.3}
+#strategyMultiView .sbmv-bar{display:grid;grid-template-columns:minmax(72px,1fr) minmax(30px,2fr) 34px;gap:5px;align-items:center;margin:5px 0}
+#strategyMultiView .sbmv-bar i{height:8px;background:#7898c9;display:block;border-radius:2px}
+#strategyMultiView .sbmv-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#strategyMultiView .sbmv-note{width:100%;height:100%;min-height:80px;resize:none;background:#141414;border:1px solid #3f3f3f;color:#ddd;padding:8px}
+#strategyMultiView .sbmv-status{font-size:10px;color:#9f9f9f;padding:2px 5px;flex:none}
+#strategyMultiView .sbmv-manager{position:absolute;right:12px;top:12px;bottom:12px;width:270px;max-width:calc(100% - 24px);background:#161616;border:1px solid #555;border-radius:7px;padding:10px;overflow:auto;z-index:5;box-shadow:0 18px 40px #000b}
+#strategyMultiView .sbmv-manager[hidden]{display:none}
+#strategyMultiView .sbmv-manager h2{font-size:12px;margin:0}
+#strategyMultiView .sbmv-managerhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#strategyMultiView .sbmv-manager p{font-size:11px;line-height:1.5;color:#aaa}
+#strategyMultiView .sbmv-mansection{padding:10px 0;border-top:1px solid #3d3d3d;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#strategyMultiView .sbmv-mansection h3{flex-basis:100%;margin:0 0 3px;font-size:12px}
+#strategyMultiView .sbmv-manrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:7px;background:#1a211d;border:1px solid #3d3d3d;border-radius:5px;width:100%;font-size:11px}
+#strategyMultiView .sbmv-manrow strong{flex-basis:100%;color:#c8c8c8}
+#strategyMultiView .sbmv-footer-note{font-size:10px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#strategyMultiView .sbmv-hidden-original{display:none!important}
+@media(max-width:760px){#strategyMultiView{inset:60px 0 0;padding:4px}.sbmv-panelhead select{min-width:55px}.sbmv-paneltools{flex-wrap:wrap}.sbmv-stage{min-height:460px;overflow:auto}}

@@ -260,13 +260,6 @@ body,
   border-bottom-color: var(--swp-accent);
 }
 
-.wp-home-tab {
-  margin-right: var(--swp-space-2);
-  border-right: 1px solid var(--swp-border);
-  padding-right: calc(var(--swp-space-3) + var(--swp-space-2));
-  color: var(--swp-text);
-}
-
 #workspace-pro-app-bar {
   display: flex;
   align-items: center;
@@ -598,6 +591,12 @@ footer.ce-footer > .wp-legacy-footer-hidden {
 
 .wp-footer-item[data-wp-service-status="unavailable"] {
   color: #fca5a5;
+}
+
+.wp-home-tab {
+  margin-right: 8px;
+  padding-right: 14px;
+  border-right: 1px solid var(--swp-border-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {

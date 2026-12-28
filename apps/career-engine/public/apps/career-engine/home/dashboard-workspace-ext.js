@@ -673,7 +673,47 @@
   ];
 
   // Authoritative 9 Home HTML Component Families (35 components; Studio Sphere & Countdown left untouched)
+  // Controls taken from the education widget, routed to existing Workspace Pro apps.
+  // placements says where a control may appear; only the dashboard viewport renders it today.
+  const WORKSPACE_CONTROLS = [
+    { id: 'ctl-profile', label: 'Profile', appIds: ['human-core'], view: 'centerHomeView', placements: ['floating-tools-menu', 'right-panel', 'dashboard-viewport', 'expanded-app'] },
+    { id: 'ctl-courses', label: 'Projects', appIds: ['smart-sheets'], view: 'centerHomeView', placements: ['left-panel', 'bottom-panel', 'dashboard-viewport', 'expanded-app'] },
+    { id: 'ctl-institution', label: 'Organization', appIds: ['clay'], view: 'centerInstitutionView', placements: ['left-panel', 'right-panel', 'dashboard-viewport', 'expanded-app'] },
+    { id: 'ctl-assignments', label: 'Assignments', appIds: ['steps', 'slate-regimen'], view: 'centerHomeView', placements: ['left-panel', 'bottom-panel', 'dashboard-viewport', 'expanded-app'] },
+    { id: 'ctl-calendar', label: 'Calendar', appIds: ['slate-calendar'], view: 'centerHomeView', placements: ['floating-tools-menu', 'right-panel', 'dashboard-viewport', 'expanded-app'] },
+    { id: 'ctl-documents', label: 'Documents', appIds: ['fileBrowser', 'slate-notes'], view: 'centerHomeView', placements: ['floating-tools-menu', 'left-panel', 'dashboard-viewport', 'expanded-app'] },
+    { id: 'ctl-planner', label: 'Planner', appIds: ['arduplan', 'slate-regimen'], view: 'centerHomeView', placements: ['right-panel', 'bottom-panel', 'dashboard-viewport', 'expanded-app'] },
+    { id: 'ctl-settings', label: 'Settings', appIds: [], settings: true, view: 'centerHomeView', placements: ['floating-tools-menu', 'dashboard-viewport', 'expanded-app'] },
+  ];
+
+  // Apps a control opens that the dashboard does not list among its own applications.
+  const CONTROL_ONLY_APP_NAMES = { steps: 'Checklist Steps' };
+
+  function toControlComponent(c) {
+    return {
+      id: c.id,
+      sourceApp: 'Workspace Controls',
+      sourceAppId: 'eduWin',
+      label: c.label,
+      typeName: `Home · Controls — ${c.label}`,
+      mountTarget: `#eduWin #${c.view}`,
+      dataSource: 'Workspace Pro app registry',
+      connectionStatus: 'live-local',
+      themeMode: 'dark',
+      supportedSizes: ['compact', 'medium'],
+      displayModes: ['component', 'compact'],
+      defaultView: 'cards',
+      viewModes: ['cards'],
+      supportedInteractions: ['open-source'],
+      placements: c.placements,
+      appIds: c.appIds,
+      settings: Boolean(c.settings),
+      note: 'Opens the app home. The selected record is not carried over.',
+    };
+  }
+
   const HOME_COMPONENTS = [
+    ...WORKSPACE_CONTROLS.map(toControlComponent),
     // 1. Knowledge Base (light theme preserved inside dark viewport border)
     {
       id: 'kb-tree',
@@ -903,7 +943,7 @@
       sourceAppId: 'eduWin',
       label: 'Academic Progress',
       typeName: 'Home · Education — Academic Progress',
-      mountTarget: '#eduWin #centerGradesView',
+      mountTarget: '#eduWin #centerReviewView',
       dataSource: 'Home DOM: #eduWin Grades & Milestones',
       connectionStatus: 'live-local',
       themeMode: 'dark',
@@ -1496,6 +1536,7 @@
       supportedInteractions: h.supportedInteractions || ['filter'],
       contextEmits: h.contextEmits || [],
       contextAccepts: h.contextAccepts || [],
+      placements: h.placements || [],
     })),
     ...COMBINED_VIEWS.map((cv) => ({
       id: cv.id,
@@ -2842,6 +2883,24 @@
     const home = getHomeData();
     const displayMode = cfg.displayMode || homeComp.defaultDisplayMode || 'component';
     const isReadonly = displayMode === 'readonly';
+
+    // Workspace controls open an existing app; no record context is passed.
+    if (homeComp.sourceApp === 'Workspace Controls') {
+      const list = el('div', 'wp-card-list');
+      const open = (label, run) => {
+        const button = el('button', 'wp-btn', label);
+        button.addEventListener('click', run);
+        list.appendChild(button);
+      };
+      homeComp.appIds.forEach((appId) => {
+        const name = appById.get(appId)?.label || CONTROL_ONLY_APP_NAMES[appId] || appId;
+        open(`Open ${name} home`, () => findShell()?.activateApp(appId));
+      });
+      if (homeComp.settings) open('Open Workspace Pro Settings', () => findShell()?.openSettings?.());
+      list.appendChild(el('div', 'wp-item-sub', homeComp.note));
+      container.appendChild(list);
+      return;
+    }
 
     // Handle Unavailable / Placeholder Components explicitly (Q4)
     if (homeComp.connectionStatus === 'unavailable' && !prototypePreviewIds.has(p.id)) {

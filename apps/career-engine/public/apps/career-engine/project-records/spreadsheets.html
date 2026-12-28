@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spreadsheets</title>
+<style>
+  body { margin: 0; padding: 20px; background: #14171b; color: #e6e8eb; font: 13px system-ui, sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 12px; }
+  h2 { font-size: 13px; margin: 0 0 8px; }
+  p { color: #9ca3af; margin: 0 0 10px; }
+  section { border: 1px solid #34383e; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  button, .open { display: inline-block; background: #1b1f24; color: #e6e8eb; border: 1px solid #34383e; border-radius: 6px; padding: 5px 12px; cursor: pointer; text-decoration: none; }
+  a { color: #7ab7ff; }
+  ul { list-style: none; margin: 10px 0 0; padding: 0; }
+  li { display: flex; gap: 12px; justify-content: space-between; border-top: 1px solid #34383e; padding: 7px 0; }
+  li span:first-child { flex: 1; overflow-wrap: anywhere; }
+  li span:last-child, li span:nth-child(2) { color: #9ca3af; }
+</style>
+</head>
+<body>
+<h1>Spreadsheets</h1>
+
+<section>
+  <h2>Trinity workbook</h2>
+  <p>Opens Trinity Financial's own spreadsheet view in one separate browser tab. The workbook stays Trinity's; this page does not open, copy or change it.</p>
+  <a class="open" href="/apps/trinity-finance/index.html?screen=spreadsheet" target="slate-trinity">Open Trinity spreadsheet</a>
+</section>
+
+<section>
+  <h2>Google Sheets</h2>
+  <p>Spreadsheets among your most recently viewed Google Drive files. Read-only; each one opens in Google.</p>
+  <button type="button" id="btnRefresh">Refresh</button>
+  <p id="status" role="status"></p>
+  <ul id="sheets"></ul>
+</section>
+
+<script src="./records.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.SlateContext;
+  var status = document.getElementById('status'), list = document.getElementById('sheets'), refresh = document.getElementById('btnRefresh');
+  var SHEET = 'application/vnd.google-apps.spreadsheet';
+
+  function cell(text) { var s = document.createElement('span'); s.textContent = text; return s; }
+  function row(file) {
+    var li = document.createElement('li');
+    li.dataset.sheet = file.id;
+    var when = cell(String(file.modifiedTime || '').slice(0, 10) || 'No date');
+    var open = cell('');
+    // Only links that lead to Google are offered.
+    if (/^https:\/\/(docs|drive)\.google\.com\//.test(file.webViewLink || '')) {
+      var a = document.createElement('a');
+      a.href = file.webViewLink; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open';
+      open.appendChild(a);
+    } else open.textContent = 'No link';
+    li.append(cell(file.name), when, open);
+    return li;
+  }
+  function load() {
+    list.replaceChildren();
+    // Drive files belong to no work context, so they are listed in All work only.
+    if (!C.allows('google-drive')) {
+      refresh.disabled = true;
+      status.textContent = 'Your Google Drive files are not part of this work context. Switch to All work to list them.';
+      return;
+    }
+    status.textContent = 'Reading Google Drive…';
+    fetch('/api/filebridge/drive?category=recent', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+      .then(function (body) {
+        if (body.error === 'AUTH_REQUIRED') { status.textContent = 'Google is not signed in, so no sheets can be listed. Sign in to Google again in Slate’s Settings, then press Refresh.'; return; }
+        if (!body.connected) throw new Error('unreadable');
+        var sheets = body.files.filter(function (f) { return f.mimeType === SHEET; });
+        status.textContent = sheets.length ? sheets.length + ' spreadsheet' + (sheets.length === 1 ? '' : 's') : 'No spreadsheets were found among your recent Drive files.';
+        list.replaceChildren.apply(list, sheets.map(row));
+      })
+      .catch(function () { status.textContent = 'Google Drive could not be read. Check the Google connection in Slate, then press Refresh.'; });
+  }
+  C.follow();
+  refresh.addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

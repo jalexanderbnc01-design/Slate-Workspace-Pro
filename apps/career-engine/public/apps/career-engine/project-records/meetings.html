@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meetings</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; display: grid; grid-template-columns: 280px 1fr; height: 100vh; background: #14171b; color: #e6e8eb; font: 13px system-ui, sans-serif; }
+  aside { border-right: 1px solid #34383e; padding: 12px; overflow: auto; }
+  main { padding: 16px 20px; overflow: auto; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  h2 { font-size: 13px; margin: 18px 0 6px; }
+  p { color: #9ca3af; margin: 0 0 10px; }
+  label { display: block; color: #9ca3af; margin: 8px 0 3px; }
+  input, select, textarea, button { font: inherit; color: #e6e8eb; background: #1b1f24; border: 1px solid #34383e; border-radius: 6px; padding: 5px 8px; }
+  input:not([type=checkbox]), select, textarea { width: 100%; }
+  textarea { min-height: 62px; resize: vertical; }
+  button { cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 12px; }
+  #list button { display: block; width: 100%; text-align: left; margin-top: 6px; }
+  #list button[aria-current="true"] { border-color: #e58a45; }
+  .check { display: flex; gap: 8px; align-items: baseline; color: #e6e8eb; margin: 4px 0; }
+  #msg { min-height: 1.4em; color: #e5b45a; margin: 10px 0; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Meetings</h1>
+  <p>Saved to your Slate Calendar on this computer only. Nothing is sent to attendees or Google.</p>
+  <button type="button" id="btnNew">New meeting</button>
+  <div id="list"></div>
+</aside>
+<main>
+  <form id="form" hidden>
+    <label for="fTitle">Title</label><input id="fTitle" maxlength="200">
+    <div class="cols">
+      <div><label for="fProject">Project</label><select id="fProject"></select></div>
+      <div><label for="fStart">Starts</label><input type="datetime-local" id="fStart"></div>
+      <div><label for="fEnd">Ends</label><input type="datetime-local" id="fEnd"></div>
+      <div><label for="fLocation">Location</label><input id="fLocation" maxlength="500"></div>
+      <div><label for="fReminder">Reminder (minutes before)</label><input type="number" min="0" id="fReminder"></div>
+    </div>
+    <label for="fAttendees">Attendees, one per line</label><textarea id="fAttendees"></textarea>
+    <label for="fAgenda">Agenda</label><textarea id="fAgenda"></textarea>
+    <label for="fNotes">Notes</label><textarea id="fNotes"></textarea>
+    <label for="fMinutes">Minutes</label><textarea id="fMinutes"></textarea>
+    <label for="fMinutesStatus">Minutes status</label>
+    <select id="fMinutesStatus"><option value="draft">Draft</option><option value="final">Final</option></select>
+    <label for="fDecisions">Decisions</label><textarea id="fDecisions"></textarea>
+
+    <h2>Action items</h2>
+    <div id="actions"></div>
+    <div class="cols">
+      <div><label for="actionText">Action</label><input id="actionText"></div>
+      <div><label for="actionOwner">Owner</label><input id="actionOwner"></div>
+      <div><label for="actionDue">Due</label><input type="date" id="actionDue"></div>
+      <div><label for="actionLink">Linked work order</label><select id="actionLink"></select></div>
+    </div>
+    <p></p><button type="button" id="btnAddAction">Add action item</button>
+
+    <h2>Calendar references (within a week)</h2>
+    <div id="fRefs"></div>
+    <div id="followUp"></div>
+
+    <div id="msg" role="status"></div>
+    <button type="submit" id="btnSave">Save meeting</button>
+    <button type="button" id="btnFollowUp">Schedule follow-up</button>
+    <button type="button" id="btnCancelMeeting">Cancel meeting</button>
+  </form>
+  <p id="empty">Choose a meeting, or start a new one.</p>
+</main>
+<script src="./records.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.SlateContext;
+  var SOURCE = 'slate-meetings';
+  var events = [], projects = [], current = null, actions = [], refs = new Set(), followUpOf = null, dirty = false;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text) { var n = document.createElement(tag); if (text) n.textContent = text; return n; }
+  function say(text) { $('msg').textContent = text || ''; }
+  function api(url, method, body) {
+    var options = { method: method || 'GET', cache: 'no-store', signal: AbortSignal.timeout(10000) };
+    if (body) { options.headers = { 'Content-Type': 'application/json' }; options.body = JSON.stringify(body); }
+    return fetch(url, options).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || 'Slate returned ' + r.status);
+        return j;
+      });
+    });
+  }
+  var meetingOf = function (e) { return (e.metadata && e.metadata.meeting) || {}; };
+  var inView = function (projectId) { return projects.some(function (p) { return p.projectId === projectId; }); };
+  function meetings() {
+    var all = C.active().state === 'all';
+    return events.filter(function (e) { return e.source === SOURCE && (all || inView(meetingOf(e).projectId)); });
+  }
+  function when(iso) { return new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); }
+  function localValue(iso) {
+    var d = new Date(iso);
+    return iso ? new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+  }
+  function load() {
+    // The default list length is 100, oldest first, which would hide the newest meetings.
+    return Promise.all([api('/api/calendar/events?limit=5000'), api('/api/projects')]).then(function (r) {
+      events = r[0].events || [];
+      projects = C.scope(r[1].projects || []);
+      renderList();
+    });
+  }
+  function renderList() {
+    $('list').replaceChildren.apply($('list'), meetings().slice().reverse().map(function (e) {
+      var b = el('button', e.title + ' — ' + when(e.start));
+      b.type = 'button';
+      b.setAttribute('aria-current', String(!!current && current.id === e.id));
+      b.addEventListener('click', function () { if (leave()) edit(e); });
+      return b;
+    }));
+  }
+  function leave() { return !dirty || window.confirm('Discard the changes you have not saved?'); }
+
+  function workOrders() {
+    var p = projects.find(function (x) { return x.projectId === $('fProject').value; });
+    return (p && p.metadata && p.metadata.workOrders) || [];
+  }
+  function orderName(id) {
+    var found = null;
+    projects.forEach(function (p) {
+      ((p.metadata && p.metadata.workOrders) || []).forEach(function (w) { if (w.id === id) found = w; });
+    });
+    return found ? (found.title || found.name || id) : id;
+  }
+  function fillOrders() {
+    $('actionLink').replaceChildren.apply($('actionLink'), [new Option('None', '')].concat(workOrders().map(function (w) {
+      return new Option(w.title || w.name || w.id, w.id);
+    })));
+  }
+  function renderActions() {
+    $('actions').replaceChildren.apply($('actions'), actions.map(function (a) {
+      var label = el('label'), box = el('input');
+      label.className = 'check';
+      box.type = 'checkbox';
+      box.checked = !!a.done;
+      box.addEventListener('change', function () { a.done = box.checked; dirty = true; });
+      label.append(box, el('span', [a.text, a.owner, a.due, a.workOrderId ? 'Work order: ' + orderName(a.workOrderId) : ''].filter(Boolean).join(' · ')));
+      return label;
+    }));
+  }
+  function renderRefs() {
+    var start = Date.parse($('fStart').value) || Date.now();
+    var all = C.active().state === 'all' || C.allows('slate-calendar');
+    var near = !all ? [] : events.filter(function (e) {
+      return e.source !== SOURCE && (refs.has(e.id) || Math.abs(Date.parse(e.start) - start) <= 7 * 86400000);
+    });
+    $('fRefs').replaceChildren.apply($('fRefs'), near.length ? near.map(function (e) {
+      var label = el('label'), box = el('input');
+      label.className = 'check';
+      box.type = 'checkbox';
+      box.checked = refs.has(e.id);
+      box.addEventListener('change', function () { if (box.checked) refs.add(e.id); else refs.delete(e.id); dirty = true; });
+      label.append(box, el('span', e.title + ' — ' + when(e.start)));
+      return label;
+    }) : [el('p', all ? 'No calendar entries near this date.' : 'Calendar entries are not part of this work context.')]);
+  }
+  function edit(event, draft) {
+    current = event;
+    var e = event || draft || {}, m = meetingOf(e);
+    actions = structuredClone(m.actions || []);
+    refs = new Set(m.references || []);
+    followUpOf = m.followUpOf || null;
+    var options = [new Option('None', '')].concat(projects.map(function (p) { return new Option(p.name, p.projectId); }));
+    $('fProject').replaceChildren.apply($('fProject'), options);
+    $('fProject').value = m.projectId || '';
+    $('fTitle').value = e.title || '';
+    $('fStart').value = localValue(e.start);
+    $('fEnd').value = localValue(e.end);
+    $('fLocation').value = e.location || '';
+    $('fReminder').value = e.reminders && e.reminders[0] ? e.reminders[0].minutes : 15;
+    $('fAttendees').value = (e.attendees || []).map(function (a) { return typeof a === 'string' ? a : a.name || a.email || ''; }).join('\n');
+    $('fAgenda').value = m.agenda || '';
+    $('fNotes').value = m.notes || '';
+    $('fMinutes').value = m.minutes || '';
+    $('fMinutesStatus').value = m.minutesStatus || 'draft';
+    $('fDecisions').value = m.decisions || '';
+    var earlier = followUpOf && events.find(function (x) { return x.id === followUpOf && meetings().indexOf(x) >= 0; });
+    $('followUp').replaceChildren.apply($('followUp'), earlier ? [el('p', 'Follow-up to ' + earlier.title + ' — ' + when(earlier.start))] : []);
+    $('btnFollowUp').disabled = !event;
+    $('btnCancelMeeting').disabled = !event;
+    fillOrders();
+    renderActions();
+    renderRefs();
+    say('');
+    $('form').hidden = false;
+    $('empty').hidden = true;
+    dirty = false;
+    renderList();
+  }
+
+  function save() {
+    var title = $('fTitle').value.trim(), start = new Date($('fStart').value), end = new Date($('fEnd').value);
+    var projectId = $('fProject').value;
+    if (!title) return say('Give the meeting a title.');
+    if (C.active().state !== 'all' && !projectId) return say('Choose a project so this meeting stays in this work context.');
+    if (!(end > start)) return say('Set a start, and an end after it.');
+    var meeting = {
+      projectId: projectId, agenda: $('fAgenda').value, notes: $('fNotes').value, minutes: $('fMinutes').value,
+      minutesStatus: $('fMinutesStatus').value, decisions: $('fDecisions').value, actions: actions,
+      references: Array.from(refs), followUpOf: followUpOf
+    };
+    var minutes = $('fReminder').value === '' ? null : Math.max(0, Number($('fReminder').value) || 0);
+    var body = {
+      title: title, start: start.toISOString(), end: end.toISOString(), type: 'meeting', source: SOURCE, syncTarget: 'none',
+      aiManaged: false, location: $('fLocation').value,
+      attendees: $('fAttendees').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
+      reminders: minutes === null ? [] : [{ method: 'popup', minutes: minutes }],
+      metadata: Object.assign({}, current && current.metadata, { meeting: meeting })
+    };
+    $('btnSave').disabled = true;
+    say('Saving…');
+    var request = current ? api('/api/calendar/events/' + encodeURIComponent(current.id), 'PATCH', body) : api('/api/calendar/events', 'POST', body);
+    request.then(function (j) {
+      dirty = false;
+      return load().then(function () {
+        edit(events.find(function (e) { return e.id === j.event.id; }) || j.event);
+        say(j.conflictInfo && j.conflictInfo.hasFixedConflict ? 'Saved. It overlaps another fixed calendar entry.' : 'Saved.');
+      });
+    }).catch(function (error) {
+      say('Not saved: ' + error.message);
+    }).then(function () { $('btnSave').disabled = false; });
+  }
+
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); save(); });
+  $('form').addEventListener('input', function (e) { if (!/^action/.test(e.target.id)) dirty = true; });
+  $('fProject').addEventListener('change', fillOrders);
+  $('fStart').addEventListener('change', renderRefs);
+  $('btnNew').addEventListener('click', function () { if (leave()) edit(null); });
+  $('btnAddAction').addEventListener('click', function () {
+    var text = $('actionText').value.trim();
+    if (!text) return say('Describe the action first.');
+    actions.push({ id: 'act-' + Date.now().toString(36) + actions.length, text: text, owner: $('actionOwner').value.trim(),
+      due: $('actionDue').value, workOrderId: $('actionLink').value, done: false });
+    $('actionText').value = $('actionOwner').value = $('actionDue').value = $('actionLink').value = '';
+    dirty = true;
+    say('');
+    renderActions();
+  });
+  $('btnFollowUp').addEventListener('click', function () {
+    if (!current || !leave()) return;
+    var m = meetingOf(current);
+    edit(null, {
+      title: 'Follow-up: ' + current.title, location: current.location, attendees: current.attendees,
+      metadata: { meeting: { projectId: m.projectId, followUpOf: current.id,
+        agenda: (m.actions || []).filter(function (a) { return !a.done; }).map(function (a) { return 'Open: ' + a.text; }).join('\n') } }
+    });
+    dirty = true;
+  });
+  $('btnCancelMeeting').addEventListener('click', function () {
+    if (!current || !window.confirm('Cancel "' + current.title + '"? It leaves the calendar; the record is kept.')) return;
+    api('/api/calendar/events/' + encodeURIComponent(current.id), 'PATCH', { status: 'CANCELLED' }).then(function () {
+      current = null;
+      dirty = false;
+      $('form').hidden = true;
+      $('empty').hidden = false;
+      return load();
+    }).catch(function (error) { say('Not cancelled: ' + error.message); });
+  });
+
+  C.follow();
+  if (C.active().state === 'unavailable') {
+    $('btnNew').disabled = true;
+    $('empty').textContent = 'This work context is no longer available. Switch to All work.';
+  } else {
+    load().catch(function () { $('empty').textContent = 'Meetings could not be read from Slate.'; });
+  }
+})();
+</script>
+</body>
+</html>
